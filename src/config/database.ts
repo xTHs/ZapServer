@@ -1,0 +1,30 @@
+import { DataSource } from 'typeorm';
+import { Usuario } from '@/models/entities/Usuario';
+import { Categoria } from '@/models/entities/Categoria';
+import { Servico } from '@/models/entities/Servico';
+import { ServiceCounters } from '@/models/entities/ServiceCounters';
+import { Mensagem } from '@/models/entities/Mensagem';
+import { MensagemRead } from '@/models/entities/MensagemRead';
+import { Avaliacao } from '@/models/entities/Avaliacao';
+import { Midia } from '@/models/entities/Midia';
+import { PaymentMethod } from '@/models/entities/PaymentMethod';
+
+export const AppDataSource = new DataSource({
+  type: 'postgres',
+  url: process.env.DATABASE_URL,
+  synchronize: false,
+  logging: process.env.NODE_ENV === 'development',
+  entities: [
+    Usuario,
+    Categoria,
+    Servico,
+    ServiceCounters,
+    Mensagem,
+    MensagemRead,
+    Avaliacao,
+    Midia,
+    PaymentMethod
+  ],
+  migrations: [],
+  subscribers: []
+});
