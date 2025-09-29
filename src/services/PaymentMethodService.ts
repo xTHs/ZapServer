@@ -8,7 +8,7 @@ export class PaymentMethodService {
 
   async addCreditCard(userId: number, cardData: CardData) {
     const encryptedCard = encryptCardData(cardData);
-    
+
     const paymentMethod = this.paymentMethodRepository.create({
       usuarioId: userId,
       tipo: 'credit_card',
@@ -17,7 +17,7 @@ export class PaymentMethodService {
       cardBrand: encryptedCard.brand,
       holderName: encryptedCard.holderName,
       expiryMonth: encryptedCard.expiryMonth,
-      expiryYear: encryptedCard.expiryYear
+      expiryYear: encryptedCard.expiryYear,
     });
 
     return this.paymentMethodRepository.save(paymentMethod);
@@ -25,11 +25,11 @@ export class PaymentMethodService {
 
   async addPixKey(userId: number, pixKey: string, pixType: 'cpf' | 'email' | 'phone' | 'random') {
     const encryptedData = encryptField(JSON.stringify({ pixKey, pixType }))!;
-    
+
     const paymentMethod = this.paymentMethodRepository.create({
       usuarioId: userId,
       tipo: 'pix',
-      dadosEncrypted: encryptedData
+      dadosEncrypted: encryptedData,
     });
 
     return this.paymentMethodRepository.save(paymentMethod);
@@ -38,15 +38,15 @@ export class PaymentMethodService {
   async getUserPaymentMethods(userId: number) {
     const methods = await this.paymentMethodRepository.find({
       where: { usuarioId: userId, ativo: true },
-      order: { createdAt: 'DESC' }
+      order: { createdAt: 'DESC' },
     });
 
-    return methods.map(method => this.sanitizePaymentMethod(method));
+    return methods.map((method) => this.sanitizePaymentMethod(method));
   }
 
   async getPaymentMethodById(id: number, userId: number) {
     const method = await this.paymentMethodRepository.findOne({
-      where: { id, usuarioId: userId, ativo: true }
+      where: { id, usuarioId: userId, ativo: true },
     });
 
     if (!method) {
@@ -58,7 +58,7 @@ export class PaymentMethodService {
 
   async deletePaymentMethod(id: number, userId: number) {
     const method = await this.paymentMethodRepository.findOne({
-      where: { id, usuarioId: userId }
+      where: { id, usuarioId: userId },
     });
 
     if (!method) {
@@ -71,7 +71,7 @@ export class PaymentMethodService {
   // For internal use only (payment processing)
   async getDecryptedPaymentMethod(id: number, userId: number) {
     const method = await this.paymentMethodRepository.findOne({
-      where: { id, usuarioId: userId, ativo: true }
+      where: { id, usuarioId: userId, ativo: true },
     });
 
     if (!method) {
@@ -85,19 +85,19 @@ export class PaymentMethodService {
 
     return {
       ...method,
-      decryptedData: JSON.parse(decryptedData)
+      decryptedData: JSON.parse(decryptedData),
     };
   }
 
   private sanitizePaymentMethod(method: PaymentMethod) {
     const { dadosEncrypted, ...sanitized } = method;
-    
+
     // Add masked display for cards
     if (method.tipo === 'credit_card' && method.lastFourDigits) {
       return {
         ...sanitized,
         displayNumber: `**** **** **** ${method.lastFourDigits}`,
-        isExpired: this.isCardExpired(method.expiryMonth!, method.expiryYear!)
+        isExpired: this.isCardExpired(method.expiryMonth!, method.expiryYear!),
       };
     }
 

@@ -21,9 +21,9 @@ export class AuthService {
   }) {
     const emailNorm = data.email.toLowerCase();
     const emailNormSha = createHash('sha256').update(emailNorm).digest('hex');
-    
+
     const existingUser = await this.userRepository.findOne({
-      where: { emailNormSha }
+      where: { emailNormSha },
     });
 
     if (existingUser) {
@@ -42,7 +42,7 @@ export class AuthService {
       tipo: data.tipo,
       latitude: data.latitude,
       longitude: data.longitude,
-      raioKm: data.raio_km || 10
+      raioKm: data.raio_km || 10,
     });
 
     await this.userRepository.save(user);
@@ -56,10 +56,10 @@ export class AuthService {
     const emailNormSha = createHash('sha256').update(emailNorm).digest('hex');
 
     const user = await this.userRepository.findOne({
-      where: { emailNormSha, ativo: true }
+      where: { emailNormSha, ativo: true },
     });
 
-    if (!user || !await verify(user.senhaHash, senha)) {
+    if (!user || !(await verify(user.senhaHash, senha))) {
       throw new Error('Credenciais inválidas');
     }
 
@@ -70,7 +70,7 @@ export class AuthService {
   async refresh(refreshToken: string) {
     try {
       const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as any;
-      
+
       // Check if refresh token exists in Redis
       const storedToken = await redisClient.get(`refresh:${decoded.id}`);
       if (storedToken !== refreshToken) {
@@ -78,7 +78,7 @@ export class AuthService {
       }
 
       const user = await this.userRepository.findOne({
-        where: { id: decoded.id, ativo: true }
+        where: { id: decoded.id, ativo: true },
       });
 
       if (!user) {
@@ -98,7 +98,7 @@ export class AuthService {
   async logout(userId: number, accessToken: string) {
     // Blacklist access token
     await redisClient.setEx(`blacklist:${accessToken}`, 15 * 60, '1'); // 15 min TTL
-    
+
     // Remove refresh token
     await redisClient.del(`refresh:${userId}`);
   }
@@ -107,15 +107,15 @@ export class AuthService {
     const payload = {
       id: user.id,
       email: user.email,
-      tipo: user.tipo
+      tipo: user.tipo,
     };
 
     const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
-      expiresIn: '15m'
+      expiresIn: '15m',
     });
 
     const refreshToken = jwt.sign({ id: user.id }, process.env.JWT_REFRESH_SECRET!, {
-      expiresIn: '7d'
+      expiresIn: '7d',
     });
 
     // Store refresh token in Redis

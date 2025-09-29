@@ -11,12 +11,12 @@ interface FileValidationResult {
 export class FileValidator {
   // Magic bytes for file type detection
   private static readonly MAGIC_BYTES = {
-    'image/jpeg': [0xFF, 0xD8, 0xFF],
-    'image/png': [0x89, 0x50, 0x4E, 0x47],
+    'image/jpeg': [0xff, 0xd8, 0xff],
+    'image/png': [0x89, 0x50, 0x4e, 0x47],
     'image/gif': [0x47, 0x49, 0x46],
     'image/webp': [0x52, 0x49, 0x46, 0x46],
     'application/pdf': [0x25, 0x50, 0x44, 0x46],
-    'text/plain': []
+    'text/plain': [],
   };
 
   // Dangerous patterns in files
@@ -38,14 +38,14 @@ export class FileValidator {
 
   static async validateFile(buffer: Buffer, originalName: string): Promise<FileValidationResult> {
     const threats: string[] = [];
-    
+
     // 1. Detect real file type by magic bytes
     const detectedType = this.detectFileType(buffer);
-    
+
     // 2. Validate file extension matches content
     const declaredExt = this.getExtension(originalName);
     const expectedExt = this.getExpectedExtension(detectedType);
-    
+
     if (declaredExt !== expectedExt) {
       threats.push(`Extension mismatch: declared ${declaredExt}, actual ${expectedExt}`);
     }
@@ -55,7 +55,8 @@ export class FileValidator {
     threats.push(...maliciousContent);
 
     // 4. Additional validations
-    if (buffer.length > 10 * 1024 * 1024) { // 10MB limit
+    if (buffer.length > 10 * 1024 * 1024) {
+      // 10MB limit
       threats.push('File too large');
     }
 
@@ -73,19 +74,19 @@ export class FileValidator {
       isValid: threats.length === 0,
       mimeType: detectedType,
       actualExtension: expectedExt,
-      threats
+      threats,
     };
   }
 
   private static detectFileType(buffer: Buffer): string {
     for (const [mimeType, signature] of Object.entries(this.MAGIC_BYTES)) {
       if (signature.length === 0) continue;
-      
+
       if (signature.every((byte, index) => buffer[index] === byte)) {
         return mimeType;
       }
     }
-    
+
     return 'application/octet-stream';
   }
 
@@ -102,7 +103,8 @@ export class FileValidator {
     }
 
     // Check for embedded executables
-    if (hexContent.includes('4d5a')) { // MZ header (PE executable)
+    if (hexContent.includes('4d5a')) {
+      // MZ header (PE executable)
       threats.push('Embedded executable detected');
     }
 
@@ -126,7 +128,7 @@ export class FileValidator {
       /\/OpenAction/gi,
       /\/Launch/gi,
       /\/EmbeddedFile/gi,
-      /\/XFA/gi
+      /\/XFA/gi,
     ];
 
     for (const threat of pdfThreats) {
@@ -149,17 +151,20 @@ export class FileValidator {
       'image/gif': 'gif',
       'image/webp': 'webp',
       'application/pdf': 'pdf',
-      'text/plain': 'txt'
+      'text/plain': 'txt',
     };
-    
+
     return mimeToExt[mimeType] || 'bin';
   }
 
   static generateSafeFilename(originalName: string): string {
     const ext = this.getExtension(originalName);
     const timestamp = Date.now();
-    const random = createHash('sha256').update(originalName + timestamp).digest('hex').substring(0, 8);
-    
+    const random = createHash('sha256')
+      .update(originalName + timestamp)
+      .digest('hex')
+      .substring(0, 8);
+
     return `${timestamp}_${random}.${ext}`;
   }
 }

@@ -23,8 +23,8 @@ export const AppDataSource = new DataSource({
     MensagemRead,
     Avaliacao,
     Midia,
-    PaymentMethod
+    PaymentMethod,
   ],
   migrations: [],
-  subscribers: []
+  subscribers: [],
 });

@@ -23,17 +23,17 @@ export class MessageController {
       }
 
       const messages = await query.getMany();
-      
+
       res.json({
         data: messages,
-        nextCursor: messages.length > 0 ? messages[messages.length - 1].createdAt : null
+        nextCursor: messages.length > 0 ? messages[messages.length - 1].createdAt : null,
       });
     } catch (error: any) {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };

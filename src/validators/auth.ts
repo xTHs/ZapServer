@@ -8,14 +8,14 @@ export const registerSchema = z.object({
   tipo: z.enum(['cliente', 'prestador']),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
-  raio_km: z.number().min(1).max(100).optional()
+  raio_km: z.number().min(1).max(100).optional(),
 });
 
 export const loginSchema = z.object({
   email: z.string().email(),
-  senha: z.string().min(1)
+  senha: z.string().min(1),
 });
 
 export const refreshSchema = z.object({
-  refreshToken: z.string()
+  refreshToken: z.string(),
 });

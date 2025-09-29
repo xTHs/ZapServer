@@ -13,8 +13,8 @@ export class ServiceController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -28,8 +28,8 @@ export class ServiceController {
       res.status(404).json({
         error: {
           code: 'RESOURCE_NOT_FOUND',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -42,8 +42,8 @@ export class ServiceController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -56,8 +56,8 @@ export class ServiceController {
       res.status(500).json({
         error: {
           code: 'INTERNAL',
-          message: 'Erro interno do servidor'
-        }
+          message: 'Erro interno do servidor',
+        },
       });
     }
   };
@@ -71,8 +71,8 @@ export class ServiceController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -86,8 +86,8 @@ export class ServiceController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };

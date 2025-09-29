@@ -11,12 +11,12 @@ const validateKey = () => {
   if (!keyEnv) {
     throw new Error('FIELD_CRYPTO_KEY environment variable is required');
   }
-  
+
   const key = Buffer.from(keyEnv, 'base64');
   if (key.length !== KEY_SIZE) {
     throw new Error(`Encryption key must be ${KEY_SIZE} bytes (${KEY_SIZE * 8} bits)`);
   }
-  
+
   return key;
 };
 
@@ -32,19 +32,22 @@ export const encrypt = (value: string): EncryptedData => {
   if (!value || value.length === 0) {
     throw new Error('Cannot encrypt empty value');
   }
-  
+
   const iv = randomBytes(IV_SIZE);
   const cipher = createCipheriv(ALGORITHM, KEY, iv);
-  
+
   let ciphertext = cipher.update(value, 'utf8', 'hex');
   ciphertext += cipher.final('hex');
-  
-  const tag = createHash('sha256').update(ciphertext + iv.toString('hex')).digest('hex').substring(0, 32);
-  
+
+  const tag = createHash('sha256')
+    .update(ciphertext + iv.toString('hex'))
+    .digest('hex')
+    .substring(0, 32);
+
   return {
     ciphertext,
     iv: iv.toString('hex'),
-    tag
+    tag,
   };
 };
 
@@ -52,18 +55,21 @@ export const decrypt = (ciphertext: string, iv: string, tag: string): string => 
   if (!ciphertext || !iv || !tag) {
     throw new Error('Missing required decryption parameters');
   }
-  
-  const expectedTag = createHash('sha256').update(ciphertext + iv).digest('hex').substring(0, 32);
+
+  const expectedTag = createHash('sha256')
+    .update(ciphertext + iv)
+    .digest('hex')
+    .substring(0, 32);
   if (tag !== expectedTag) {
     throw new Error('Data integrity check failed');
   }
-  
+
   try {
     const decipher = createDecipheriv(ALGORITHM, KEY, Buffer.from(iv, 'hex'));
-    
+
     let decrypted = decipher.update(ciphertext, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
-    
+
     return decrypted;
   } catch (error) {
     throw new Error('Decryption failed: invalid data or corrupted');

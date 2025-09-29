@@ -22,6 +22,4 @@ export class Mensagem {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
-
-
 }

@@ -10,7 +10,7 @@ export class ServiceService {
 
   async search(params: SearchParams) {
     const cacheKey = `services:search:v1:${params.categoria_id || ''}:${params.lat || ''}:${params.lon || ''}:${params.raio_km || ''}:${params.page}:${params.q || ''}`;
-    
+
     // Try cache first
     const cached = await redisClient.get(cacheKey);
     if (cached) {
@@ -18,10 +18,10 @@ export class ServiceService {
     }
 
     const result = await this.serviceRepository.search(params);
-    
+
     // Cache for 60 seconds
     await redisClient.setEx(cacheKey, 60, JSON.stringify(result));
-    
+
     return result;
   }
 
@@ -33,21 +33,24 @@ export class ServiceService {
     return service;
   }
 
-  async create(data: {
-    titulo: string;
-    descricao?: string;
-    categoria_id: number;
-    preco_estimado?: number;
-    endereco_texto?: string;
-    latitude?: number;
-    longitude?: number;
-    horario_previsto?: string;
-  }, clienteId: number) {
+  async create(
+    data: {
+      titulo: string;
+      descricao?: string;
+      categoria_id: number;
+      preco_estimado?: number;
+      endereco_texto?: string;
+      latitude?: number;
+      longitude?: number;
+      horario_previsto?: string;
+    },
+    clienteId: number
+  ) {
     const service = await this.serviceRepository.create({
       ...data,
       categoriaId: data.categoria_id,
       clienteId,
-      horarioPrevisto: data.horario_previsto ? new Date(data.horario_previsto) : undefined
+      horarioPrevisto: data.horario_previsto ? new Date(data.horario_previsto) : undefined,
     });
 
     // Create counters
@@ -57,7 +60,7 @@ export class ServiceService {
       mediaCount: 0,
       ratingCount: 0,
       ratingSum: 0,
-      ratingAvg: 0
+      ratingAvg: 0,
     });
 
     // Invalidate cache
@@ -68,17 +71,17 @@ export class ServiceService {
 
   async getCarousel() {
     const cacheKey = 'services:carousel:v1';
-    
+
     const cached = await redisClient.get(cacheKey);
     if (cached) {
       return JSON.parse(cached);
     }
 
     const services = await this.serviceRepository.getCarousel();
-    
+
     // Cache for 5 minutes
     await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(services));
-    
+
     return services;
   }
 

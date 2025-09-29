@@ -4,7 +4,7 @@ import { redisClient } from '@/config/redis';
 export class PublicController {
   getLanding = async (req: Request, res: Response) => {
     const cacheKey = 'landing:v1';
-    
+
     try {
       const cached = await redisClient.get(cacheKey);
       if (cached) {
@@ -18,19 +18,15 @@ export class PublicController {
           'Profissionais verificados',
           'Pagamento seguro',
           'Suporte 24/7',
-          'Avaliações reais'
+          'Avaliações reais',
         ],
         differentials: [
           'Geolocalização inteligente',
           'Chat em tempo real',
           'Sistema de avaliações',
-          'Múltiplas formas de pagamento'
+          'Múltiplas formas de pagamento',
         ],
-        heroImages: [
-          '/images/hero1.jpg',
-          '/images/hero2.jpg',
-          '/images/hero3.jpg'
-        ]
+        heroImages: ['/images/hero1.jpg', '/images/hero2.jpg', '/images/hero3.jpg'],
       };
 
       await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(landingData));
@@ -39,8 +35,8 @@ export class PublicController {
       res.status(500).json({
         error: {
           code: 'INTERNAL',
-          message: 'Erro interno do servidor'
-        }
+          message: 'Erro interno do servidor',
+        },
       });
     }
   };
@@ -51,8 +47,8 @@ export class PublicController {
         { label: 'Início', path: '/', icon: 'home' },
         { label: 'Serviços', path: '/services', icon: 'services' },
         { label: 'Como Funciona', path: '/how-it-works', icon: 'info' },
-        { label: 'Contato', path: '/contact', icon: 'contact' }
-      ]
+        { label: 'Contato', path: '/contact', icon: 'contact' },
+      ],
     };
     res.json(menuData);
   };
@@ -62,29 +58,29 @@ export class PublicController {
       social: [
         { name: 'Facebook', url: 'https://facebook.com/zapserver' },
         { name: 'Instagram', url: 'https://instagram.com/zapserver' },
-        { name: 'Twitter', url: 'https://twitter.com/zapserver' }
+        { name: 'Twitter', url: 'https://twitter.com/zapserver' },
       ],
       legal: [
         { name: 'Termos de Uso', url: '/terms' },
         { name: 'Política de Privacidade', url: '/privacy' },
-        { name: 'FAQ', url: '/faq' }
-      ]
+        { name: 'FAQ', url: '/faq' },
+      ],
     };
     res.json(linksData);
   };
 
   getBreadcrumbs = async (req: Request, res: Response) => {
-    const path = req.query.path as string || '/';
+    const path = (req.query.path as string) || '/';
     const segments = path.split('/').filter(Boolean);
-    
+
     const breadcrumbs = [{ label: 'Início', path: '/' }];
-    
+
     let currentPath = '';
-    segments.forEach(segment => {
+    segments.forEach((segment) => {
       currentPath += `/${segment}`;
       breadcrumbs.push({
         label: segment.charAt(0).toUpperCase() + segment.slice(1),
-        path: currentPath
+        path: currentPath,
       });
     });
 

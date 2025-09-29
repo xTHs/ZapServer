@@ -8,26 +8,27 @@ import { logger } from '@/utils/logger';
 export class UploadService {
   private midiaRepository = AppDataSource.getRepository(Midia);
   private readonly uploadDir = process.env.UPLOAD_DIR || './uploads';
-  private readonly allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+  private readonly allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+    'application/pdf',
+  ];
   private readonly maxFileSize = 5 * 1024 * 1024; // 5MB
 
-  async uploadFile(
-    buffer: Buffer,
-    originalName: string,
-    serviceId: number,
-    userId: number
-  ) {
+  async uploadFile(buffer: Buffer, originalName: string, serviceId: number, userId: number) {
     // 1. Validate file security
     const validation = await FileValidator.validateFile(buffer, originalName);
-    
+
     if (!validation.isValid) {
       logger.warn('File upload blocked', {
         originalName,
         threats: validation.threats,
         userId,
-        serviceId
+        serviceId,
       });
-      
+
       throw new Error(`File rejected: ${validation.threats.join(', ')}`);
     }
 
@@ -58,7 +59,7 @@ export class UploadService {
         usuarioId: userId,
         objectKey: safeFilename,
         mimeType: validation.mimeType,
-        fileSize: buffer.length
+        fileSize: buffer.length,
       });
 
       await this.midiaRepository.save(midia);
@@ -69,7 +70,7 @@ export class UploadService {
         mimeType: validation.mimeType,
         size: buffer.length,
         userId,
-        serviceId
+        serviceId,
       });
 
       return {
@@ -77,9 +78,8 @@ export class UploadService {
         filename: safeFilename,
         mimeType: validation.mimeType,
         size: buffer.length,
-        url: `/uploads/${safeFilename}`
+        url: `/uploads/${safeFilename}`,
       };
-
     } catch (error) {
       logger.error('File upload failed', { error, originalName, userId });
       throw new Error('Upload failed');
@@ -89,22 +89,22 @@ export class UploadService {
   async getServiceFiles(serviceId: number) {
     const files = await this.midiaRepository.find({
       where: { serviceId },
-      order: { createdAt: 'DESC' }
+      order: { createdAt: 'DESC' },
     });
 
-    return files.map(file => ({
+    return files.map((file) => ({
       id: file.id,
       filename: file.objectKey,
       mimeType: file.mimeType,
       size: file.fileSize,
       url: `/uploads/${file.objectKey}`,
-      uploadedAt: file.createdAt
+      uploadedAt: file.createdAt,
     }));
   }
 
   async deleteFile(fileId: string, userId: number) {
     const file = await this.midiaRepository.findOne({
-      where: { id: fileId, usuarioId: userId }
+      where: { id: fileId, usuarioId: userId },
     });
 
     if (!file) {
@@ -113,11 +113,11 @@ export class UploadService {
 
     // Soft delete (keep file, mark as deleted)
     await this.midiaRepository.remove(file);
-    
+
     logger.info('File deleted', {
       fileId,
       filename: file.objectKey,
-      userId
+      userId,
     });
   }
 }

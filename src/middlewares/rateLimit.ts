@@ -9,8 +9,8 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
     message: {
       error: {
         code: 'RATE_LIMITED',
-        message: message || 'Muitas tentativas. Tente novamente mais tarde.'
-      }
+        message: message || 'Muitas tentativas. Tente novamente mais tarde.',
+      },
     },
     standardHeaders: true,
     legacyHeaders: false,
