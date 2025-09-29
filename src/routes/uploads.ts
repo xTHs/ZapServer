@@ -37,8 +37,9 @@ const uploadRateLimit = createRateLimit(15 * 60 * 1000, 20, 'Too many upload att
  *       400:
  *         description: Arquivo rejeitado por segurança
  */
-router.post('/', 
-  authenticate, 
+router.post(
+  '/',
+  authenticate,
   uploadRateLimit,
   uploadController.uploadMiddleware,
   uploadController.uploadFiles

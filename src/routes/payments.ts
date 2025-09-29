@@ -11,7 +11,7 @@ const createPaymentSchema = z.object({
   service_id: z.number(),
   amount: z.number().positive(),
   payment_method: z.enum(['pix', 'credit_card', 'debit_card']),
-  provider: z.enum(['stripe', 'mercadopago']).optional()
+  provider: z.enum(['stripe', 'mercadopago']).optional(),
 });
 
 /**

@@ -7,7 +7,7 @@ export const searchServicesSchema = z.object({
   lon: z.coerce.number().optional(),
   raio_km: z.coerce.number().min(1).max(100).optional(),
   page: z.coerce.number().min(1).default(1),
-  pageSize: z.coerce.number().min(1).max(50).default(20)
+  pageSize: z.coerce.number().min(1).max(50).default(20),
 });
 
 export const createServiceSchema = z.object({
@@ -18,7 +18,7 @@ export const createServiceSchema = z.object({
   endereco_texto: z.string().optional(),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
-  horario_previsto: z.string().datetime().optional()
+  horario_previsto: z.string().datetime().optional(),
 });
 
 export const availabilitySchema = z.object({
@@ -26,12 +26,12 @@ export const availabilitySchema = z.object({
   data: z.string().date(),
   janela: z.object({
     inicio: z.string().time(),
-    fim: z.string().time()
-  })
+    fim: z.string().time(),
+  }),
 });
 
 export const bookServiceSchema = z.object({
   servico_id: z.number(),
   prestador_id: z.number().optional(),
-  horario_previsto: z.string().datetime()
+  horario_previsto: z.string().datetime(),
 });

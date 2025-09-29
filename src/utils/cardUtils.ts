@@ -19,34 +19,34 @@ export interface EncryptedCardData {
 
 export const encryptCardData = (cardData: CardData): EncryptedCardData => {
   const { number, cvv, ...publicData } = cardData;
-  
+
   // Extract last 4 digits before encryption
   const lastFourDigits = number.slice(-4);
-  
+
   // Detect card brand
   const brand = detectCardBrand(number);
-  
+
   // Encrypt sensitive data (number + cvv)
   const sensitiveData = JSON.stringify({ number, cvv });
   const encryptedData = encryptField(sensitiveData)!;
-  
+
   return {
     encryptedData,
     lastFourDigits,
     brand,
-    ...publicData
+    ...publicData,
   };
 };
 
 export const detectCardBrand = (number: string): string => {
   const cleanNumber = number.replace(/\D/g, '');
-  
+
   if (/^4/.test(cleanNumber)) return 'visa';
   if (/^5[1-5]/.test(cleanNumber)) return 'mastercard';
   if (/^3[47]/.test(cleanNumber)) return 'amex';
   if (/^6(?:011|5)/.test(cleanNumber)) return 'discover';
   if (/^(?:2131|1800|35\d{3})\d{11}$/.test(cleanNumber)) return 'jcb';
-  
+
   return 'unknown';
 };
 

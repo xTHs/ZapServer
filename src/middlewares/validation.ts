@@ -13,8 +13,8 @@ export const validate = (schema: z.ZodSchema) => {
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Dados inválidos',
-            details: error.errors
-          }
+            details: error.errors,
+          },
         });
       }
       next(error);

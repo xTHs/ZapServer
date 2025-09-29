@@ -8,23 +8,26 @@ export class PaymentController {
   createPayment = async (req: AuthRequest, res: Response) => {
     try {
       const { service_id, amount, payment_method, provider = 'mercadopago' } = req.body;
-      
-      const payment = await this.paymentService.createPayment({
-        amount,
-        currency: 'BRL',
-        description: `Pagamento do serviço #${service_id}`,
-        customerId: req.user!.id.toString(),
-        serviceId: service_id,
-        paymentMethod: payment_method
-      }, provider);
+
+      const payment = await this.paymentService.createPayment(
+        {
+          amount,
+          currency: 'BRL',
+          description: `Pagamento do serviço #${service_id}`,
+          customerId: req.user!.id.toString(),
+          serviceId: service_id,
+          paymentMethod: payment_method,
+        },
+        provider
+      );
 
       res.status(201).json(payment);
     } catch (error: any) {
       res.status(400).json({
         error: {
           code: 'PAYMENT_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -51,15 +54,15 @@ export class PaymentController {
     try {
       const { paymentId } = req.params;
       const { provider = 'mercadopago' } = req.query;
-      
+
       const status = await this.paymentService.confirmPayment(paymentId, provider as string);
       res.json({ status });
     } catch (error: any) {
       res.status(400).json({
         error: {
           code: 'PAYMENT_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };

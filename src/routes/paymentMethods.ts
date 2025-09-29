@@ -12,12 +12,12 @@ const addCreditCardSchema = z.object({
   holder_name: z.string().min(2).max(255),
   expiry_month: z.string().length(2),
   expiry_year: z.string().length(4),
-  cvv: z.string().min(3).max(4)
+  cvv: z.string().min(3).max(4),
 });
 
 const addPixKeySchema = z.object({
   pix_key: z.string().min(1).max(255),
-  pix_type: z.enum(['cpf', 'email', 'phone', 'random'])
+  pix_type: z.enum(['cpf', 'email', 'phone', 'random']),
 });
 
 /**
@@ -53,7 +53,12 @@ const addPixKeySchema = z.object({
  *       201:
  *         description: Cartão adicionado (apenas últimos 4 dígitos retornados)
  */
-router.post('/credit-card', authenticate, validate(addCreditCardSchema), paymentMethodController.addCreditCard);
+router.post(
+  '/credit-card',
+  authenticate,
+  validate(addCreditCardSchema),
+  paymentMethodController.addCreditCard
+);
 
 /**
  * @swagger

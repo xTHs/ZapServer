@@ -13,8 +13,8 @@ export class AuthController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -28,8 +28,8 @@ export class AuthController {
       res.status(401).json({
         error: {
           code: 'UNAUTHORIZED',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -43,8 +43,8 @@ export class AuthController {
       res.status(401).json({
         error: {
           code: 'UNAUTHORIZED',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -58,8 +58,8 @@ export class AuthController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };

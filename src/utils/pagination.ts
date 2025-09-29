@@ -15,7 +15,7 @@ export const createPaginationResult = <T>(
   pageSize: number
 ): PaginationResult<T> => {
   const totalPages = Math.ceil(total / pageSize);
-  
+
   return {
     data,
     total,
@@ -23,6 +23,6 @@ export const createPaginationResult = <T>(
     pageSize,
     totalPages,
     hasNext: page < totalPages,
-    hasPrev: page > 1
+    hasPrev: page > 1,
   };
 };

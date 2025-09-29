@@ -8,13 +8,13 @@ export class PaymentMethodController {
   addCreditCard = async (req: AuthRequest, res: Response) => {
     try {
       const { number, holder_name, expiry_month, expiry_year, cvv } = req.body;
-      
+
       const paymentMethod = await this.paymentMethodService.addCreditCard(req.user!.id, {
         number: number.replace(/\D/g, ''), // Remove non-digits
         holderName: holder_name,
         expiryMonth: expiry_month,
         expiryYear: expiry_year,
-        cvv
+        cvv,
       });
 
       res.status(201).json(paymentMethod);
@@ -22,8 +22,8 @@ export class PaymentMethodController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -31,7 +31,7 @@ export class PaymentMethodController {
   addPixKey = async (req: AuthRequest, res: Response) => {
     try {
       const { pix_key, pix_type } = req.body;
-      
+
       const paymentMethod = await this.paymentMethodService.addPixKey(
         req.user!.id,
         pix_key,
@@ -43,8 +43,8 @@ export class PaymentMethodController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -57,8 +57,8 @@ export class PaymentMethodController {
       res.status(400).json({
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -72,8 +72,8 @@ export class PaymentMethodController {
       res.status(404).json({
         error: {
           code: 'RESOURCE_NOT_FOUND',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };
@@ -87,8 +87,8 @@ export class PaymentMethodController {
       res.status(404).json({
         error: {
           code: 'RESOURCE_NOT_FOUND',
-          message: error.message
-        }
+          message: error.message,
+        },
       });
     }
   };

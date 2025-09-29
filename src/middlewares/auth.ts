@@ -13,13 +13,13 @@ export interface AuthRequest extends Request {
 export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '');
-    
+
     if (!token) {
       return res.status(401).json({
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Token de acesso requerido'
-        }
+          message: 'Token de acesso requerido',
+        },
       });
     }
 
@@ -29,8 +29,8 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       return res.status(401).json({
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Token inválido'
-        }
+          message: 'Token inválido',
+        },
       });
     }
 
@@ -41,8 +41,8 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     return res.status(401).json({
       error: {
         code: 'UNAUTHORIZED',
-        message: 'Token inválido'
-      }
+        message: 'Token inválido',
+      },
     });
   }
 };
@@ -53,8 +53,8 @@ export const authorize = (tipos: string[]) => {
       return res.status(403).json({
         error: {
           code: 'FORBIDDEN',
-          message: 'Acesso negado'
-        }
+          message: 'Acesso negado',
+        },
       });
     }
     next();

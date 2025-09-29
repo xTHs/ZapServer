@@ -70,7 +70,13 @@ router.get('/search', validate(searchServicesSchema), serviceController.search);
  */
 router.get('/:id', serviceController.getById);
 
-router.post('/', authenticate, authorize(['cliente']), validate(createServiceSchema), serviceController.create);
+router.post(
+  '/',
+  authenticate,
+  authorize(['cliente']),
+  validate(createServiceSchema),
+  serviceController.create
+);
 
 // Update service
 router.put('/:id', authenticate, serviceController.update);

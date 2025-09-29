@@ -34,20 +34,18 @@ export class ServiceRepository {
 
     // Text search
     if (q) {
-      query = query.andWhere(
-        '(s.titulo ILIKE :q OR s.descricao ILIKE :q)',
-        { q: `%${q}%` }
-      );
+      query = query.andWhere('(s.titulo ILIKE :q OR s.descricao ILIKE :q)', { q: `%${q}%` });
     }
 
     // Geo search
     if (lat && lon && raio_km) {
       const raio_m = raio_km * 1000;
       query = query
-        .andWhere(
-          'ST_DWithin(s.location, ST_MakePoint(:lon, :lat)::geography, :raio_m)',
-          { lat, lon, raio_m }
-        )
+        .andWhere('ST_DWithin(s.location, ST_MakePoint(:lon, :lat)::geography, :raio_m)', {
+          lat,
+          lon,
+          raio_m,
+        })
         .addSelect(
           'ST_Distance(s.location, ST_MakePoint(:lon, :lat)::geography) / 1000',
           'distancia_km'
@@ -57,25 +55,19 @@ export class ServiceRepository {
       query = query.orderBy('s.posted_at', 'DESC');
     }
 
-    const [services, total] = await query
-      .skip(offset)
-      .take(pageSize)
-      .getManyAndCount();
+    const [services, total] = await query.skip(offset).take(pageSize).getManyAndCount();
 
     return {
       data: services,
       total,
       page,
       pageSize,
-      totalPages: Math.ceil(total / pageSize)
+      totalPages: Math.ceil(total / pageSize),
     };
   }
 
   async findById(id: number) {
-    return this.repository
-      .createQueryBuilder('s')
-      .where('s.id = :id', { id })
-      .getOne();
+    return this.repository.createQueryBuilder('s').where('s.id = :id', { id }).getOne();
   }
 
   async create(data: Partial<Servico>) {
