@@ -25,8 +25,6 @@ export class ServiceRepository {
 
     let query = this.repository
       .createQueryBuilder('s')
-      .leftJoinAndSelect('s.categoria', 'c')
-      .leftJoinAndSelect('s.counters', 'sc')
       .where('s.status IN (:...statuses)', { statuses: ['open', 'assigned'] });
 
     // Category filter
@@ -76,10 +74,6 @@ export class ServiceRepository {
   async findById(id: number) {
     return this.repository
       .createQueryBuilder('s')
-      .leftJoinAndSelect('s.categoria', 'c')
-      .leftJoinAndSelect('s.cliente', 'cl')
-      .leftJoinAndSelect('s.prestador', 'pr')
-      .leftJoinAndSelect('s.counters', 'sc')
       .where('s.id = :id', { id })
       .getOne();
   }
@@ -97,8 +91,6 @@ export class ServiceRepository {
   async getCarousel(limit = 10) {
     return this.repository
       .createQueryBuilder('s')
-      .leftJoinAndSelect('s.categoria', 'c')
-      .leftJoinAndSelect('s.counters', 'sc')
       .where('s.status = :status', { status: 'open' })
       .orderBy('s.posted_at', 'DESC')
       .limit(limit)

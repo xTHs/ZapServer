@@ -3,10 +3,7 @@ import RedisStore from 'rate-limit-redis';
 import { redisClient } from '@/config/redis';
 
 export const createRateLimit = (windowMs: number, max: number, message?: string) => {
-  return rateLimit({
-    store: new RedisStore({
-      sendCommand: (...args: string[]) => redisClient.sendCommand(args),
-    }),
+  const config: any = {
     windowMs,
     max,
     message: {
@@ -17,7 +14,16 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
     },
     standardHeaders: true,
     legacyHeaders: false,
-  });
+  };
+
+  // Only use Redis store if Redis is connected
+  if (redisClient.isReady) {
+    config.store = new RedisStore({
+      sendCommand: (...args: string[]) => redisClient.sendCommand(args),
+    });
+  }
+
+  return rateLimit(config);
 };
 
 export const generalRateLimit = createRateLimit(15 * 60 * 1000, 100); // 100 req/15min

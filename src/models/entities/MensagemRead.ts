@@ -1,5 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Unique } from 'typeorm';
-import { Usuario } from './Usuario';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Unique } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'mensagem_read' })
 @Unique(['mensagemId', 'serviceId', 'usuarioId'])
@@ -10,16 +9,12 @@ export class MensagemRead {
   @Column({ name: 'mensagem_id', type: 'bigint' })
   mensagemId!: string;
 
-  @Column({ name: 'service_id' })
+  @Column({ name: 'service_id', type: 'int' })
   serviceId!: number;
 
-  @Column({ name: 'usuario_id' })
+  @Column({ name: 'usuario_id', type: 'int' })
   usuarioId!: number;
 
   @CreateDateColumn({ name: 'read_at' })
   readAt!: Date;
-
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'usuario_id' })
-  usuario!: Usuario;
 }
