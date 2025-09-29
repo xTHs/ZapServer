@@ -3,7 +3,12 @@ import 'dotenv/config';
 import { validateEnvVars } from '@/utils/validation';
 
 // Validate environment variables on startup
-validateEnvVars();
+try {
+  validateEnvVars();
+} catch (error) {
+  console.error('Environment validation failed:', error);
+  process.exit(1);
+}
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -79,19 +84,30 @@ const PORT = process.env.PORT || 3000;
 async function bootstrap() {
   try {
     // Initialize database
+    console.log('Connecting to database...');
     await AppDataSource.initialize();
-    logger.info('Database connected');
+    console.log('Database connected successfully');
 
-    // Initialize Redis
-    await connectRedis();
+    // Initialize Redis (optional for development)
+    try {
+      await connectRedis();
+      console.log('Redis connected successfully');
+    } catch (redisError) {
+      console.warn('Redis connection failed, continuing without Redis:', redisError);
+    }
 
     // Start server
     server.listen(PORT, () => {
-      logger.info(`Server running on port ${PORT}`);
-      logger.info(`API Documentation: http://localhost:${PORT}/docs`);
+      console.log(`Server running on port ${PORT}`);
+      console.log(`API Documentation: http://localhost:${PORT}/docs`);
+      console.log(`Health check: http://localhost:${PORT}/health`);
     });
   } catch (error) {
-    logger.error('Failed to start server:', error);
+    console.error('Failed to start server:', error);
+    if (error instanceof Error) {
+      console.error('Error details:', error.message);
+      console.error('Stack trace:', error.stack);
+    }
     process.exit(1);
   }
 }

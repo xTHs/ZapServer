@@ -1,6 +1,6 @@
-import { createCipher, createDecipher, randomBytes, timingSafeEqual, createHash } from 'crypto';
+import { createCipheriv, createDecipheriv, randomBytes, createHash } from 'crypto';
 
-const ALGORITHM = 'aes-256-gcm';
+const ALGORITHM = 'aes-256-cbc';
 const KEY_SIZE = 32; // 256 bits
 const IV_SIZE = 16; // 128 bits
 const TAG_SIZE = 16; // 128 bits
@@ -34,12 +34,11 @@ export const encrypt = (value: string): EncryptedData => {
   }
   
   const iv = randomBytes(IV_SIZE);
-  const cipher = createCipher(ALGORITHM, KEY);
+  const cipher = createCipheriv(ALGORITHM, KEY, iv);
   
   let ciphertext = cipher.update(value, 'utf8', 'hex');
   ciphertext += cipher.final('hex');
   
-  // Generate hash as tag for integrity
   const tag = createHash('sha256').update(ciphertext + iv.toString('hex')).digest('hex').substring(0, 32);
   
   return {
@@ -54,14 +53,13 @@ export const decrypt = (ciphertext: string, iv: string, tag: string): string => 
     throw new Error('Missing required decryption parameters');
   }
   
-  // Verify integrity
   const expectedTag = createHash('sha256').update(ciphertext + iv).digest('hex').substring(0, 32);
   if (tag !== expectedTag) {
     throw new Error('Data integrity check failed');
   }
   
   try {
-    const decipher = createDecipher(ALGORITHM, KEY);
+    const decipher = createDecipheriv(ALGORITHM, KEY, Buffer.from(iv, 'hex'));
     
     let decrypted = decipher.update(ciphertext, 'hex', 'utf8');
     decrypted += decipher.final('utf8');

@@ -1,34 +1,27 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Usuario } from './Usuario';
+import { Entity, PrimaryColumn, Column, CreateDateColumn } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'mensagem' })
 export class Mensagem {
   @PrimaryColumn({ type: 'bigint' })
   id!: string;
 
-  @PrimaryColumn({ name: 'service_id' })
+  @PrimaryColumn({ name: 'service_id', type: 'int' })
   serviceId!: number;
 
-  @Column({ name: 'remetente_id' })
+  @Column({ name: 'remetente_id', type: 'int' })
   remetenteId!: number;
 
-  @Column({ name: 'destinatario_id', nullable: true })
+  @Column({ name: 'destinatario_id', type: 'int', nullable: true })
   destinatarioId?: number;
 
   @Column({ type: 'text' })
   texto!: string;
 
-  @Column({ length: 20, default: 'user' })
+  @Column({ type: 'varchar', length: 20, default: 'user' })
   tipo!: 'user' | 'bot' | 'system';
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'remetente_id' })
-  remetente!: Usuario;
 
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'destinatario_id' })
-  destinatario?: Usuario;
 }

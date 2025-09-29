@@ -1,23 +1,20 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToOne } from 'typeorm';
-import { Usuario } from './Usuario';
-import { Categoria } from './Categoria';
-import { ServiceCounters } from './ServiceCounters';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'servico' })
 export class Servico {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ name: 'cliente_id' })
+  @Column({ name: 'cliente_id', type: 'int' })
   clienteId!: number;
 
-  @Column({ name: 'prestador_id', nullable: true })
+  @Column({ name: 'prestador_id', type: 'int', nullable: true })
   prestadorId?: number;
 
-  @Column({ name: 'categoria_id' })
+  @Column({ name: 'categoria_id', type: 'int' })
   categoriaId!: number;
 
-  @Column({ length: 255 })
+  @Column({ type: 'varchar', length: 255 })
   titulo!: string;
 
   @Column({ type: 'text', nullable: true })
@@ -38,7 +35,7 @@ export class Servico {
   @Column({ name: 'horario_previsto', type: 'timestamptz', nullable: true })
   horarioPrevisto?: Date;
 
-  @Column({ length: 20, default: 'draft' })
+  @Column({ type: 'varchar', length: 20, default: 'draft' })
   status!: 'draft' | 'open' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
 
   @Column({ name: 'posted_at', type: 'timestamptz', default: () => 'NOW()' })
@@ -49,19 +46,4 @@ export class Servico {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
-
-  @ManyToOne(() => Usuario, usuario => usuario.servicosCliente)
-  @JoinColumn({ name: 'cliente_id' })
-  cliente!: Usuario;
-
-  @ManyToOne(() => Usuario, usuario => usuario.servicosPrestador)
-  @JoinColumn({ name: 'prestador_id' })
-  prestador?: Usuario;
-
-  @ManyToOne(() => Categoria, categoria => categoria.servicos)
-  @JoinColumn({ name: 'categoria_id' })
-  categoria!: Categoria;
-
-  @OneToOne(() => ServiceCounters, counters => counters.servico)
-  counters?: ServiceCounters;
 }

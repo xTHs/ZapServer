@@ -1,6 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Unique } from 'typeorm';
-import { Usuario } from './Usuario';
-import { Servico } from './Servico';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Unique } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'avaliacao' })
 @Unique(['serviceId', 'avaliadorId', 'avaliadoId'])
@@ -8,13 +6,13 @@ export class Avaliacao {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ name: 'service_id' })
+  @Column({ name: 'service_id', type: 'int' })
   serviceId!: number;
 
-  @Column({ name: 'avaliador_id' })
+  @Column({ name: 'avaliador_id', type: 'int' })
   avaliadorId!: number;
 
-  @Column({ name: 'avaliado_id' })
+  @Column({ name: 'avaliado_id', type: 'int' })
   avaliadoId!: number;
 
   @Column({ type: 'int' })
@@ -25,16 +23,4 @@ export class Avaliacao {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
-
-  @ManyToOne(() => Servico)
-  @JoinColumn({ name: 'service_id' })
-  servico!: Servico;
-
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'avaliador_id' })
-  avaliador!: Usuario;
-
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'avaliado_id' })
-  avaliado!: Usuario;
 }

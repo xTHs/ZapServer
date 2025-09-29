@@ -1,21 +1,20 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Usuario } from './Usuario';
+import { Entity, PrimaryColumn, Column, CreateDateColumn } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'midia' })
 export class Midia {
   @PrimaryColumn({ type: 'bigint' })
   id!: string;
 
-  @PrimaryColumn({ name: 'service_id' })
+  @PrimaryColumn({ name: 'service_id', type: 'int' })
   serviceId!: number;
 
-  @Column({ name: 'usuario_id' })
+  @Column({ name: 'usuario_id', type: 'int' })
   usuarioId!: number;
 
-  @Column({ name: 'object_key', length: 500 })
+  @Column({ name: 'object_key', type: 'varchar', length: 500 })
   objectKey!: string;
 
-  @Column({ name: 'mime_type', length: 100 })
+  @Column({ name: 'mime_type', type: 'varchar', length: 100 })
   mimeType!: string;
 
   @Column({ name: 'file_size', type: 'bigint', nullable: true })
@@ -23,8 +22,4 @@ export class Midia {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
-
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'usuario_id' })
-  usuario!: Usuario;
 }
