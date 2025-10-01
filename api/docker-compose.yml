@@ -33,16 +33,16 @@ services:
   api:
     build: .
     ports:
-      - "3000:3000"
+      - "8847:8847"
     environment:
       NODE_ENV: development
-      PORT: 3000
+      PORT: 8847
       DATABASE_URL: postgres://user:pass@db:5432/app
       REDIS_URL: redis://redis:6379/0
       JWT_ACCESS_SECRET: your-super-secret-access-key-here
       JWT_REFRESH_SECRET: your-super-secret-refresh-key-here
       FIELD_CRYPTO_KEY: YWJjZGVmZ2hpams123456789012345678901234567890=
-      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      CORS_ORIGINS: http://localhost:9234,http://localhost:9567,http://localhost:8847
     depends_on:
       db:
         condition: service_healthy
