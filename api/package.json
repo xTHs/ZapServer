@@ -1,7 +1,7 @@
 {
-  "name": "zapserver",
+  "name": "zapserver-client",
   "version": "1.0.0",
-  "description": "ZapServer - Plataforma de Serviços com MVC",
+  "description": "ZapServer Client - App para clientes contratarem serviços",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
