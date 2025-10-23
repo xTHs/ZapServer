@@ -1,6 +1,10 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
 
-@Entity({ schema: 'core', name: 'categoria' })
+const isSqlite = (process.env.DB_CLIENT || '').toLowerCase() === 'sqlite';
+const boolT = isSqlite ? { to: (v:boolean)=>v?1:0, from:(v:any)=>!!v } : undefined;
+
+@Entity({ schema: isSqlite ? undefined : 'core', name: 'categoria' })
+
 export class Categoria {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -14,8 +18,8 @@ export class Categoria {
   @Column({ type: 'varchar', length: 50, nullable: true })
   icone?: string;
 
-  @Column({ type: 'boolean', default: true })
-  ativo!: boolean;
+@Column({ type: isSqlite ? 'integer' : 'boolean', default: true, transformer: boolT })
+ativo!: boolean;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

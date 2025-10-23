@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -9,71 +9,69 @@ import {
 
 const isSqlite = (process.env.DB_CLIENT || '').toLowerCase() === 'sqlite';
 
-/** Transform numérico para SQLite (grava como REAL, lê como number) */
-const numberTransformer = {
-  to: (v?: number | null) => (v ?? null),
-  from: (v: any) => (v === null || v === undefined ? null : Number(v)),
-};
+// Converte 0/1 <-> boolean no SQLite
+const boolTransformer =
+  isSqlite
+    ? { to: (v: boolean) => (v ? 1 : 0), from: (v: any) => !!v }
+    : undefined;
 
 @Entity({
-  // Em Postgres usamos schema 'core'; no SQLite o driver ignora schema
   schema: isSqlite ? undefined : 'core',
-  name: 'usuario',
+  name: 'users',                          // usa a TABELA EXISTENTE
 })
 export class Usuario {
-  @PrimaryGeneratedColumn()
-  id!: number;
+  // Em 'users' (schema atual), o id é TEXT (uuid). Então usamos PrimaryColumn('text')
+  @PrimaryColumn('text')
+  id!: string;                            // gere uuid no service ao criar usuário
 
-  @Column({ type: isSqlite ? 'text' : 'varchar', length: isSqlite ? undefined : 255 })
+  // name -> nome
+  @Column({ name: 'name', type: isSqlite ? 'text' : 'varchar', length: isSqlite ? undefined : 255 })
   nome!: string;
 
-  // 'citext' -> 'text' + collation NOCASE no SQLite (case-insensitive)
+  // email -> email (unique em PG; no SQLite garantimos com índice COLLATE NOCASE já criado)
   @Index(isSqlite ? { unique: true } : undefined)
   @Column({
+    name: 'email',
     type: isSqlite ? 'text' : ('citext' as any),
-    unique: !isSqlite,                   // em PG mantemos unique na coluna
+    unique: !isSqlite,
     collation: isSqlite ? 'NOCASE' : undefined,
   })
   email!: string;
 
-  @Column({ name: 'email_norm_sha', type: 'varchar', length: 64, unique: true })
-  emailNormSha!: string;
+  // Campo não existe na sua tabela 'users' em inglês.
+  // Se você precisar dele, deixe nullable e depois fazemos um ALTER TABLE.
+  @Column({ name: 'email_norm_sha', type: isSqlite ? 'text' : 'varchar', length: isSqlite ? undefined : 64, nullable: true, unique: false })
+  emailNormSha?: string | null;
 
-  @Column({ name: 'telefone_encrypted', type: 'text', nullable: true })
-  telefoneEncrypted?: string;
+  // phone_encrypted -> telefoneEncrypted
+  @Column({ name: 'phone_encrypted', type: 'text', nullable: true })
+  telefoneEncrypted?: string | null;
 
-  @Column({ name: 'senha_hash', type: 'text' })
+  // password_hash -> senhaHash
+  @Column({ name: 'password_hash', type: 'text' })
   senhaHash!: string;
 
-  @Column({ type: 'varchar', length: 20 })
-  tipo!: 'cliente' | 'prestador';
+  // role -> tipo ('client' | 'provider' | 'admin')
+  @Column({ name: 'role', type: isSqlite ? 'text' : 'varchar', length: isSqlite ? undefined : 20 })
+  tipo!: 'cliente' | 'prestador' | 'admin';
 
-  // SQLite não tem DECIMAL exato; usamos REAL + transformer
-  @Column({
-    type: isSqlite ? 'real' : 'decimal',
-    precision: isSqlite ? undefined : 10,
-    scale: isSqlite ? undefined : 8,
-    nullable: true,
-    transformer: isSqlite ? numberTransformer : undefined,
-  })
+  // Estes não existem na sua 'users' em inglês. Deixe como opcionais e nullable.
+  @Column({ name: 'latitude', type: isSqlite ? 'real' : 'decimal', nullable: true })
   latitude?: number | null;
 
-  @Column({
-    type: isSqlite ? 'real' : 'decimal',
-    precision: isSqlite ? undefined : 11,
-    scale: isSqlite ? undefined : 8,
-    nullable: true,
-    transformer: isSqlite ? numberTransformer : undefined,
-  })
+  @Column({ name: 'longitude', type: isSqlite ? 'real' : 'decimal', nullable: true })
   longitude?: number | null;
 
-  @Column({ name: 'raio_km', type: isSqlite ? 'integer' : 'int', default: 10 })
-  raioKm!: number;
+  @Column({ name: 'raio_km', type: isSqlite ? 'integer' : 'int', nullable: true })
+  raioKm?: number | null;
 
-  @Column({ type: isSqlite ? 'integer' : 'boolean', default: true, transformer: isSqlite ? {
-    to: (v: boolean) => (v ? 1 : 0),
-    from: (v: any) => !!v,
-  } : undefined })
+  // is_active -> ativo
+  @Column({
+    name: 'is_active',
+    type: isSqlite ? 'integer' : 'boolean',
+    default: true,
+    transformer: boolTransformer,
+  })
   ativo!: boolean;
 
   @CreateDateColumn({ name: 'created_at', type: isSqlite ? 'datetime' : 'timestamp with time zone' })

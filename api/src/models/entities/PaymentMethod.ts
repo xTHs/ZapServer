@@ -6,7 +6,12 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity({ schema: 'billing', name: 'payment_methods' })
+const isSqlite = (process.env.DB_CLIENT || '').toLowerCase() === 'sqlite';
+const boolT = isSqlite ? { to: (v:boolean)=>v?1:0, from:(v:any)=>!!v } : undefined;
+
+
+@Entity({ schema: isSqlite ? undefined : 'billing', name: 'payment_methods' })
+
 export class PaymentMethod {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -35,8 +40,8 @@ export class PaymentMethod {
   @Column({ name: 'expiry_year', type: 'varchar', length: 4, nullable: true })
   expiryYear?: string;
 
-  @Column({ type: 'boolean', default: true })
-  ativo!: boolean;
+@Column({ type: isSqlite ? 'integer' : 'boolean', default: true, transformer: boolT })
+ativo!: boolean;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

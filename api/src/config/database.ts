@@ -23,32 +23,31 @@ const ENTITIES = [
 
 const client = (process.env.DB_CLIENT || 'postgres').toLowerCase();
 
-const base = {
-  entities: ENTITIES,
-  synchronize: false,                        // mantemos false (usamos schema.sql)
-  logging: process.env.NODE_ENV === 'development',
-};
-
-export const AppDataSource =
+export const AppDataSource = new DataSource(
   client === 'sqlite'
-    ? new DataSource({
-        type: 'better-sqlite3',              // use 'sqlite' se instalou sqlite3
+    ? {
+        type: 'better-sqlite3',                 // use 'sqlite' se preferir o driver sqlite3
         database: process.env.DB_PATH || './data/zapserver.sqlite',
-        ...base,
-      })
-    : new DataSource({
+        synchronize: false,
+        logging: process.env.NODE_ENV === 'development',
+        entities: ENTITIES,
+        migrations: [],
+        subscribers: [],
+      }
+    : {
         type: 'postgres',
         url: process.env.DATABASE_URL,
-        ...base,
-      });
+        synchronize: false,
+        logging: process.env.NODE_ENV === 'development',
+        entities: ENTITIES,
+        migrations: [],
+        subscribers: [],
+      }
+);
 
-/**
- * Inicializa o DataSource e aplica PRAGMAs no SQLite.
- * Chame esta função no bootstrap do app (antes de subir o servidor HTTP).
- */
+// helper: aplicar PRAGMAs quando SQLite
 export async function initDatabase() {
   await AppDataSource.initialize();
-
   if (client === 'sqlite') {
     await AppDataSource.query('PRAGMA foreign_keys = ON;');
     await AppDataSource.query('PRAGMA journal_mode = WAL;');
