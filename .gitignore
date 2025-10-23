@@ -40,3 +40,7 @@ uploads/
 
 # Test scripts
 testes.bat
+
+#Database
+#.sqlite
+#*.db

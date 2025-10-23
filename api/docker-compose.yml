@@ -7,11 +7,15 @@ services:
       POSTGRES_DB: app
       POSTGRES_USER: user
       POSTGRES_PASSWORD: troque-esta-senha
+      DB_PATH: /app/data/zapserver.sqlite
+      DB_CLIENT: sqlite
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # postgres_data:/var/lib/postgresql/data
+      #- ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./data:/app/data         # mantém o zapserver.sqlite
+      - ./sql:/app/sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U user -d app"]
       interval: 10s
@@ -37,21 +41,26 @@ services:
     environment:
       NODE_ENV: development
       PORT: 8847
-      DATABASE_URL: postgres://user:troque-esta-senha@db:5432/app
+      DB_CLIENT: sqlite
+      DB_PATH: /app/data/zapserver.sqlite
       REDIS_URL: redis://redis:6379/0
       JWT_ACCESS_SECRET: your-super-secret-access-key-here
       JWT_REFRESH_SECRET: your-super-secret-refresh-key-here
-      FIELD_CRYPTO_KEY: YWJjZGVmZ2hpams123456789012345678901234567890=
+      FIELD_CRYPTO_KEY: 3456789012345678901234567890==
       CORS_ORIGINS: http://localhost:9234,http://localhost:9567,http://localhost:8847
     depends_on:
-      db:
-        condition: service_healthy
       redis:
         condition: service_healthy
     volumes:
+      - ./data:/app/data
+      - ./sql:/app/sql
       - .:/app
       - /app/node_modules
 
-volumes:
-  postgres_data:
-  redis_data:
+    redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

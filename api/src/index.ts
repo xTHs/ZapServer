@@ -17,7 +17,7 @@ import { Server } from 'socket.io';
 import swaggerUi from 'swagger-ui-express';
 import pinoHttp from 'pino-http';
 
-import { AppDataSource } from '@/config/database';
+import { AppDataSource, initDatabase } from '@/config/database';
 import { connectRedis } from '@/config/redis';
 import { logger } from '@/utils/logger';
 import { requestId } from '@/middlewares/requestId';
@@ -87,10 +87,9 @@ async function bootstrap() {
   try {
     // Initialize database
     console.log('Connecting to database...');
-    await AppDataSource.initialize();
+    await initDatabase(); 
     console.log('Database connected successfully');
-
-    // Initialize Redis (optional for development)
+     
     try {
       await connectRedis();
       console.log('Redis connected successfully');

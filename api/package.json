@@ -12,10 +12,12 @@
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "format": "prettier --write src/**/*.ts",
-    "migration:run": "tsx src/config/migrations/run.ts"
+    "migration:run": "tsx src/config/migrations/run.ts",
+     "db:sqlite:init": "sqlite3 ./data/zapserver.sqlite \".read sql/zapserver_sqlite_schema.sql\""
   },
   "dependencies": {
     "argon2": "^0.31.1",
+    "better-sqlite3": "^12.4.1",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
