@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PaymentController } from '@/controllers/PaymentController';
 import { validate } from '@/middlewares/validation';
 import { authenticate } from '@/middlewares/auth';
+import { csrfProtection } from '@/middlewares/security';
 import { z } from 'zod';
 
 const router = Router();
@@ -44,7 +45,7 @@ const createPaymentSchema = z.object({
  *       201:
  *         description: Pagamento criado
  */
-router.post('/', authenticate, validate(createPaymentSchema), paymentController.createPayment);
+router.post('/', authenticate, csrfProtection, validate(createPaymentSchema), paymentController.createPayment);
 
 /**
  * @swagger
@@ -69,8 +70,30 @@ router.post('/', authenticate, validate(createPaymentSchema), paymentController.
  */
 router.get('/:paymentId/status', paymentController.getPaymentStatus);
 
-// Webhooks (sem auth)
+/**
+ * @swagger
+ * /payments/webhook/stripe:
+ *   post:
+ *     tags: [Payments]
+ *     summary: Webhook do Stripe
+ *     description: Endpoint para receber notificações do Stripe
+ *     responses:
+ *       200:
+ *         description: Webhook processado
+ */
 router.post('/webhook/stripe', paymentController.webhookStripe);
+
+/**
+ * @swagger
+ * /payments/webhook/mercadopago:
+ *   post:
+ *     tags: [Payments]
+ *     summary: Webhook do MercadoPago
+ *     description: Endpoint para receber notificações do MercadoPago
+ *     responses:
+ *       200:
+ *         description: Webhook processado
+ */
 router.post('/webhook/mercadopago', paymentController.webhookMercadoPago);
 
 export default router;

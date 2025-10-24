@@ -37,45 +37,61 @@ export class FileValidator {
   ];
 
   static async validateFile(buffer: Buffer, originalName: string): Promise<FileValidationResult> {
-    const threats: string[] = [];
+    try {
+      if (!buffer || !originalName) {
+        throw new Error('Buffer and filename are required');
+      }
 
-    // 1. Detect real file type by magic bytes
-    const detectedType = this.detectFileType(buffer);
+      const threats: string[] = [];
 
-    // 2. Validate file extension matches content
-    const declaredExt = this.getExtension(originalName);
-    const expectedExt = this.getExpectedExtension(detectedType);
+      // 1. Basic size validation (early exit for performance)
+      if (buffer.length === 0) {
+        threats.push('Empty file');
+        return { isValid: false, mimeType: 'unknown', actualExtension: '', threats };
+      }
 
-    if (declaredExt !== expectedExt) {
-      threats.push(`Extension mismatch: declared ${declaredExt}, actual ${expectedExt}`);
+      if (buffer.length > 10 * 1024 * 1024) {
+        threats.push('File too large');
+        return { isValid: false, mimeType: 'unknown', actualExtension: '', threats };
+      }
+
+      // 2. Detect real file type by magic bytes
+      const detectedType = this.detectFileType(buffer);
+
+      // 3. Validate file extension matches content
+      const declaredExt = this.getExtension(originalName);
+      const expectedExt = this.getExpectedExtension(detectedType);
+
+      if (declaredExt !== expectedExt && detectedType !== 'application/octet-stream') {
+        threats.push(`Extension mismatch: declared ${declaredExt}, actual ${expectedExt}`);
+      }
+
+      // 4. Optimized malicious content scan (limit scan size for performance)
+      const scanSize = Math.min(buffer.length, 1024 * 1024); // Max 1MB scan
+      const scanBuffer = buffer.subarray(0, scanSize);
+      const maliciousContent = this.scanForMaliciousContent(scanBuffer);
+      threats.push(...maliciousContent);
+
+      // 5. PDF specific validation (only if PDF)
+      if (detectedType === 'application/pdf') {
+        const pdfThreats = this.validatePDF(scanBuffer);
+        threats.push(...pdfThreats);
+      }
+
+      return {
+        isValid: threats.length === 0,
+        mimeType: detectedType,
+        actualExtension: expectedExt,
+        threats,
+      };
+    } catch (error: any) {
+      return {
+        isValid: false,
+        mimeType: 'unknown',
+        actualExtension: '',
+        threats: [`Validation error: ${error.message}`],
+      };
     }
-
-    // 3. Scan for malicious content
-    const maliciousContent = this.scanForMaliciousContent(buffer);
-    threats.push(...maliciousContent);
-
-    // 4. Additional validations
-    if (buffer.length > 10 * 1024 * 1024) {
-      // 10MB limit
-      threats.push('File too large');
-    }
-
-    if (buffer.length === 0) {
-      threats.push('Empty file');
-    }
-
-    // 5. PDF specific validation
-    if (detectedType === 'application/pdf') {
-      const pdfThreats = this.validatePDF(buffer);
-      threats.push(...pdfThreats);
-    }
-
-    return {
-      isValid: threats.length === 0,
-      mimeType: detectedType,
-      actualExtension: expectedExt,
-      threats,
-    };
   }
 
   private static detectFileType(buffer: Buffer): string {
@@ -91,53 +107,68 @@ export class FileValidator {
   }
 
   private static scanForMaliciousContent(buffer: Buffer): string[] {
-    const threats: string[] = [];
-    const content = buffer.toString('utf8');
-    const hexContent = buffer.toString('hex');
-
-    // Scan text content
-    for (const pattern of this.MALICIOUS_PATTERNS) {
-      if (pattern.test(content)) {
-        threats.push(`Malicious pattern detected: ${pattern.source}`);
+    try {
+      const threats: string[] = [];
+      
+      // Limit content size for performance
+      const maxScanSize = 512 * 1024; // 512KB
+      const scanBuffer = buffer.length > maxScanSize ? buffer.subarray(0, maxScanSize) : buffer;
+      
+      const content = scanBuffer.toString('utf8', 0, Math.min(scanBuffer.length, 100000)); // Limit string conversion
+      
+      // Optimized pattern matching
+      for (const pattern of this.MALICIOUS_PATTERNS) {
+        try {
+          if (pattern.test(content)) {
+            threats.push(`Malicious pattern detected`);
+            break; // Stop on first match for performance
+          }
+        } catch (regexError) {
+          // Skip problematic regex
+          continue;
+        }
       }
-    }
 
-    // Check for embedded executables
-    if (hexContent.includes('4d5a')) {
-      // MZ header (PE executable)
-      threats.push('Embedded executable detected');
-    }
+      // Check for embedded executables (optimized)
+      const header = scanBuffer.subarray(0, 4);
+      if (header[0] === 0x4d && header[1] === 0x5a) {
+        threats.push('Embedded executable detected');
+      }
 
-    // Check for suspicious metadata
-    if (content.includes('<?xml') && content.includes('script')) {
-      threats.push('Suspicious XML with script content');
-    }
+      // Quick XML check
+      if (content.startsWith('<?xml') && content.includes('script')) {
+        threats.push('Suspicious XML with script content');
+      }
 
-    return threats;
+      return threats;
+    } catch (error) {
+      return ['Content scan failed'];
+    }
   }
 
   private static validatePDF(buffer: Buffer): string[] {
-    const threats: string[] = [];
-    const content = buffer.toString('utf8');
+    try {
+      const threats: string[] = [];
+      
+      // Limit PDF scan size for performance
+      const maxPdfScan = 256 * 1024; // 256KB
+      const scanSize = Math.min(buffer.length, maxPdfScan);
+      const content = buffer.toString('utf8', 0, scanSize);
 
-    // PDF-specific threats
-    const pdfThreats = [
-      /\/JavaScript/gi,
-      /\/JS/gi,
-      /\/Action/gi,
-      /\/OpenAction/gi,
-      /\/Launch/gi,
-      /\/EmbeddedFile/gi,
-      /\/XFA/gi,
-    ];
-
-    for (const threat of pdfThreats) {
-      if (threat.test(content)) {
-        threats.push(`PDF threat detected: ${threat.source}`);
+      // Quick PDF threat detection
+      const dangerousKeywords = ['/JavaScript', '/JS', '/Action', '/OpenAction', '/Launch', '/EmbeddedFile', '/XFA'];
+      
+      for (const keyword of dangerousKeywords) {
+        if (content.includes(keyword)) {
+          threats.push('PDF contains potentially dangerous content');
+          break; // Stop on first match
+        }
       }
-    }
 
-    return threats;
+      return threats;
+    } catch (error) {
+      return ['PDF validation failed'];
+    }
   }
 
   private static getExtension(filename: string): string {
@@ -158,13 +189,20 @@ export class FileValidator {
   }
 
   static generateSafeFilename(originalName: string): string {
-    const ext = this.getExtension(originalName);
-    const timestamp = Date.now();
-    const random = createHash('sha256')
-      .update(originalName + timestamp)
-      .digest('hex')
-      .substring(0, 8);
+    try {
+      // Sanitize original name
+      const safeName = originalName.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const ext = this.getExtension(safeName);
+      const timestamp = Date.now();
+      const random = createHash('sha256')
+        .update(safeName + timestamp + Math.random())
+        .digest('hex')
+        .substring(0, 8);
 
-    return `${timestamp}_${random}.${ext}`;
+      return `${timestamp}_${random}.${ext}`;
+    } catch (error) {
+      // Fallback to timestamp only
+      return `${Date.now()}.bin`;
+    }
   }
 }

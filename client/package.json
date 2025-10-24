@@ -1,5 +1,5 @@
 {
-  "name": "zapserver-client",
+  "name": "@zapserver/client",
   "version": "1.0.0",
   "description": "ZapServer Client - Frontend para clientes",
   "scripts": {
