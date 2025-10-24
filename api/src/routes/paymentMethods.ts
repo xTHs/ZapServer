@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PaymentMethodController } from '@/controllers/PaymentMethodController';
 import { validate } from '@/middlewares/validation';
 import { authenticate } from '@/middlewares/auth';
+import { csrfProtection } from '@/middlewares/security';
 import { z } from 'zod';
 
 const router = Router();
@@ -56,6 +57,7 @@ const addPixKeySchema = z.object({
 router.post(
   '/credit-card',
   authenticate,
+  csrfProtection,
   validate(addCreditCardSchema),
   paymentMethodController.addCreditCard
 );
@@ -86,7 +88,13 @@ router.post(
  *       201:
  *         description: Chave PIX adicionada
  */
-router.post('/pix', authenticate, validate(addPixKeySchema), paymentMethodController.addPixKey);
+router.post(
+  '/pix',
+  authenticate,
+  csrfProtection,
+  validate(addPixKeySchema),
+  paymentMethodController.addPixKey
+);
 
 /**
  * @swagger
@@ -102,7 +110,48 @@ router.post('/pix', authenticate, validate(addPixKeySchema), paymentMethodContro
  */
 router.get('/', authenticate, paymentMethodController.getUserMethods);
 
+/**
+ * @swagger
+ * /payment-methods/{id}:
+ *   get:
+ *     tags: [Payment Methods]
+ *     summary: Obter método de pagamento por ID
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Método de pagamento (dados sensíveis mascarados)
+ *       404:
+ *         description: Método não encontrado
+ */
 router.get('/:id', authenticate, paymentMethodController.getMethodById);
-router.delete('/:id', authenticate, paymentMethodController.deleteMethod);
+
+/**
+ * @swagger
+ * /payment-methods/{id}:
+ *   delete:
+ *     tags: [Payment Methods]
+ *     summary: Remover método de pagamento
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Método removido
+ *       404:
+ *         description: Método não encontrado
+ */
+router.delete('/:id', authenticate, csrfProtection, paymentMethodController.deleteMethod);
 
 export default router;

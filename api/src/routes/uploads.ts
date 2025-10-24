@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { UploadController } from '@/controllers/UploadController';
 import { authenticate } from '@/middlewares/auth';
 import { createRateLimit } from '@/middlewares/rateLimit';
+import { csrfProtection } from '@/middlewares/security';
 
 const router = Router();
 const uploadController = new UploadController();
@@ -40,6 +41,7 @@ const uploadRateLimit = createRateLimit(15 * 60 * 1000, 20, 'Too many upload att
 router.post(
   '/',
   authenticate,
+  csrfProtection,
   uploadRateLimit,
   uploadController.uploadMiddleware,
   uploadController.uploadFiles
@@ -63,6 +65,26 @@ router.post(
  */
 router.get('/service/:serviceId', uploadController.getServiceFiles);
 
-router.delete('/:fileId', authenticate, uploadController.deleteFile);
+/**
+ * @swagger
+ * /uploads/{fileId}:
+ *   delete:
+ *     tags: [Uploads]
+ *     summary: Deletar arquivo
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: fileId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       204:
+ *         description: Arquivo deletado
+ *       404:
+ *         description: Arquivo não encontrado
+ */
+router.delete('/:fileId', authenticate, csrfProtection, uploadController.deleteFile);
 
 export default router;

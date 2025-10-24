@@ -2,7 +2,12 @@ import { Router } from 'express';
 import { ScheduleController } from '@/controllers/ScheduleController';
 import { validate } from '@/middlewares/validation';
 import { authenticate } from '@/middlewares/auth';
+import { csrfProtection } from '@/middlewares/security';
+import { createRateLimit } from '@/middlewares/rateLimit';
 import { availabilitySchema, bookServiceSchema } from '@/validators/services';
+
+// Rate limiting for scheduling operations
+const scheduleRateLimit = createRateLimit(60 * 1000, 10, 'Too many scheduling requests');
 
 const router = Router();
 const scheduleController = new ScheduleController();
@@ -37,7 +42,12 @@ const scheduleController = new ScheduleController();
  *       200:
  *         description: Slots disponíveis
  */
-router.post('/availability', validate(availabilitySchema), scheduleController.getAvailability);
+router.post(
+  '/availability',
+  scheduleRateLimit,
+  validate(availabilitySchema),
+  scheduleController.getAvailability
+);
 
 /**
  * @swagger
@@ -66,6 +76,13 @@ router.post('/availability', validate(availabilitySchema), scheduleController.ge
  *       200:
  *         description: Serviço agendado
  */
-router.post('/book', authenticate, validate(bookServiceSchema), scheduleController.bookService);
+router.post(
+  '/book',
+  authenticate,
+  csrfProtection,
+  scheduleRateLimit,
+  validate(bookServiceSchema),
+  scheduleController.bookService
+);
 
 export default router;

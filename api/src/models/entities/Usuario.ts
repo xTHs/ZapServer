@@ -4,9 +4,14 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  Index,
+  BeforeInsert,
+  BeforeUpdate,
 } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'usuario' })
+@Index(['tipo', 'ativo'])
+@Index(['latitude', 'longitude'])
 export class Usuario {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -46,4 +51,35 @@ export class Usuario {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  validateUser() {
+    // Validate required fields
+    if (!this.nome || this.nome.trim().length === 0) {
+      throw new Error('Name is required');
+    }
+    
+    if (!this.email || !this.email.includes('@')) {
+      throw new Error('Valid email is required');
+    }
+    
+    // Validate coordinates if provided
+    if (this.latitude !== undefined && (this.latitude < -90 || this.latitude > 90)) {
+      throw new Error('Invalid latitude');
+    }
+    
+    if (this.longitude !== undefined && (this.longitude < -180 || this.longitude > 180)) {
+      throw new Error('Invalid longitude');
+    }
+    
+    // Validate radius
+    if (this.raioKm && (this.raioKm < 1 || this.raioKm > 100)) {
+      throw new Error('Radius must be between 1 and 100 km');
+    }
+    
+    // Trim and sanitize name
+    this.nome = this.nome.trim();
+    this.email = this.email.toLowerCase().trim();
+  }
 }
