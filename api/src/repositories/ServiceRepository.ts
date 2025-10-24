@@ -52,8 +52,8 @@ export class ServiceRepository {
       // Text search (limit search term length)
       if (q) {
         const searchTerm = q.substring(0, 100); // Limit search term
-        query = query.andWhere('(s.titulo ILIKE :q OR s.descricao ILIKE :q)', { 
-          q: `%${searchTerm}%` 
+        query = query.andWhere('(s.titulo ILIKE :q OR s.descricao ILIKE :q)', {
+          q: `%${searchTerm}%`,
         });
       }
 
@@ -65,7 +65,7 @@ export class ServiceRepository {
         if (raio_km > 100) {
           throw new Error('Search radius too large');
         }
-        
+
         const raio_m = raio_km * 1000;
         query = query
           .andWhere('ST_DWithin(s.location, ST_MakePoint(:lon, :lat)::geography, :raio_m)', {
@@ -105,7 +105,7 @@ export class ServiceRepository {
       if (!id || id <= 0) {
         throw new Error('Valid service ID is required');
       }
-      
+
       return await this.repository
         .createQueryBuilder('s')
         .leftJoinAndSelect('s.categoria', 'c')
@@ -131,16 +131,10 @@ export class ServiceRepository {
   async getCarousel(limit = 10) {
     try {
       const safeLimit = Math.min(Math.max(limit, 1), 20); // Between 1 and 20
-      
+
       return await this.repository
         .createQueryBuilder('s')
-        .select([
-          's.id',
-          's.titulo',
-          's.descricao',
-          's.preco_estimado',
-          's.posted_at',
-        ])
+        .select(['s.id', 's.titulo', 's.descricao', 's.preco_estimado', 's.posted_at'])
         .where('s.status = :status', { status: 'open' })
         .orderBy('s.posted_at', 'DESC')
         .limit(safeLimit)

@@ -35,7 +35,12 @@ export const createPaginationResult = <T>(
       throw new PaginationError('Page must be a positive integer');
     }
 
-    if (typeof pageSize !== 'number' || pageSize < 1 || pageSize > 1000 || !Number.isInteger(pageSize)) {
+    if (
+      typeof pageSize !== 'number' ||
+      pageSize < 1 ||
+      pageSize > 1000 ||
+      !Number.isInteger(pageSize)
+    ) {
       throw new PaginationError('Page size must be between 1 and 1000');
     }
 
@@ -51,13 +56,15 @@ export const createPaginationResult = <T>(
       hasPrev: page > 1,
     };
   } catch (error) {
-    throw error instanceof PaginationError ? error : new PaginationError('Invalid pagination parameters');
+    throw error instanceof PaginationError
+      ? error
+      : new PaginationError('Invalid pagination parameters');
   }
 };
 
 export const validatePaginationParams = (page?: number, pageSize?: number) => {
   const validatedPage = Math.max(1, Math.min(page || 1, 10000));
   const validatedPageSize = Math.max(1, Math.min(pageSize || 20, 100));
-  
+
   return { page: validatedPage, pageSize: validatedPageSize };
 };

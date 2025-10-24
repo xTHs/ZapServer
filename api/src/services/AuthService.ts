@@ -8,7 +8,11 @@ import { encryptField } from '@/utils/crypto';
 import { logger } from '@/utils/logger';
 
 class AuthError extends Error {
-  constructor(message: string, public code: string, public statusCode: number = 400) {
+  constructor(
+    message: string,
+    public code: string,
+    public statusCode: number = 400
+  ) {
     super(message);
     this.name = 'AuthError';
   }
@@ -74,11 +78,17 @@ export class AuthService {
       await this.userRepository.save(user);
 
       const tokens = await this.generateTokens(user);
-      logger.info('User registered successfully', { userId: user.id, email: emailNorm, tipo: data.tipo });
+      logger.info('User registered successfully', {
+        userId: user.id,
+        email: emailNorm,
+        tipo: data.tipo,
+      });
       return { user: this.sanitizeUser(user), ...tokens };
     } catch (error: any) {
       logger.error('Registration failed', { error: error.message, email: data?.email });
-      throw error instanceof AuthError ? error : new AuthError('Registration failed', 'REGISTRATION_ERROR', 500);
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Registration failed', 'REGISTRATION_ERROR', 500);
     }
   }
 
@@ -143,7 +153,9 @@ export class AuthService {
       return { user: this.sanitizeUser(user), ...tokens };
     } catch (error: any) {
       logger.warn('Token refresh failed', { error: error.message });
-      throw error instanceof AuthError ? error : new AuthError('Invalid refresh token', 'REFRESH_ERROR', 401);
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Invalid refresh token', 'REFRESH_ERROR', 401);
     }
   }
 
@@ -162,7 +174,9 @@ export class AuthService {
       logger.info('User logged out successfully', { userId });
     } catch (error: any) {
       logger.error('Logout failed', { error: error.message, userId });
-      throw error instanceof AuthError ? error : new AuthError('Logout failed', 'LOGOUT_ERROR', 500);
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Logout failed', 'LOGOUT_ERROR', 500);
     }
   }
 
@@ -191,13 +205,18 @@ export class AuthService {
       try {
         await redisClient.setEx(`refresh:${user.id}`, 7 * 24 * 60 * 60, refreshToken);
       } catch (redisError: any) {
-        logger.warn('Failed to store refresh token in Redis', { error: redisError.message, userId: user.id });
+        logger.warn('Failed to store refresh token in Redis', {
+          error: redisError.message,
+          userId: user.id,
+        });
       }
 
       return { accessToken, refreshToken };
     } catch (error: any) {
       logger.error('Token generation failed', { error: error.message, userId: user.id });
-      throw error instanceof AuthError ? error : new AuthError('Token generation failed', 'TOKEN_ERROR', 500);
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Token generation failed', 'TOKEN_ERROR', 500);
     }
   }
 

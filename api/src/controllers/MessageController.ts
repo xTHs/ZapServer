@@ -1,11 +1,15 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AppDataSource } from '@/config/database';
 import { Mensagem } from '@/models/entities/Mensagem';
 import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
 
 class MessageControllerError extends Error {
-  constructor(message: string, public code: string, public statusCode: number = 400) {
+  constructor(
+    message: string,
+    public _code: string,
+    public _statusCode: number = 400
+  ) {
     super(message);
     this.name = 'MessageControllerError';
   }
@@ -62,7 +66,7 @@ export class MessageController {
       const messages = await query.getMany();
 
       // Sanitize message content for response
-      const sanitizedMessages = messages.map(message => ({
+      const sanitizedMessages = messages.map((message) => ({
         ...message,
         texto: this.sanitizeMessageContent(message.texto),
       }));
@@ -86,11 +90,12 @@ export class MessageController {
         userId: req.user?.id,
       });
 
-      const statusCode = error instanceof MessageControllerError ? error.statusCode : 500;
+      const statusCode = error instanceof MessageControllerError ? error._statusCode : 500;
       res.status(statusCode).json({
         error: {
-          code: error instanceof MessageControllerError ? error.code : 'MESSAGE_ERROR',
-          message: error instanceof MessageControllerError ? error.message : 'Failed to retrieve messages',
+          code: error instanceof MessageControllerError ? error._code : 'MESSAGE_ERROR',
+          message:
+            error instanceof MessageControllerError ? error.message : 'Failed to retrieve messages',
         },
       });
     }
@@ -98,7 +103,7 @@ export class MessageController {
 
   private sanitizeMessageContent(content: string): string {
     if (!content || typeof content !== 'string') return '';
-    
+
     // Basic sanitization to prevent XSS in message display
     return content
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')

@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Unique, BeforeInsert } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  Unique,
+  BeforeInsert,
+} from 'typeorm';
 
 @Entity({ schema: 'core', name: 'mensagem_read' })
 @Unique(['mensagemId', 'serviceId', 'usuarioId'])

@@ -54,7 +54,7 @@ export class PublicController {
       } catch (cacheError: any) {
         logger.warn('Failed to cache landing data', { error: cacheError.message });
       }
-      
+
       res.json(landingData);
     } catch (error: any) {
       logger.error('Landing page error', { error: error.message });
@@ -118,7 +118,7 @@ export class PublicController {
   getBreadcrumbs = async (req: Request, res: Response) => {
     try {
       const path = (req.query.path as string) || '/';
-      
+
       // Validate and sanitize path to prevent path traversal
       if (typeof path !== 'string' || path.length > 200 || path.includes('..')) {
         return res.status(400).json({

@@ -5,7 +5,11 @@ import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
 
 class ScheduleError extends Error {
-  constructor(message: string, public code: string, public statusCode: number = 400) {
+  constructor(
+    message: string,
+    public _code: string,
+    public _statusCode: number = 400
+  ) {
     super(message);
     this.name = 'ScheduleError';
   }
@@ -78,7 +82,10 @@ export class ScheduleController {
 
       // Validate required fields
       if (!servico_id || !horario_previsto) {
-        throw new ScheduleError('Service ID and scheduled time are required', 'MISSING_REQUIRED_FIELDS');
+        throw new ScheduleError(
+          'Service ID and scheduled time are required',
+          'MISSING_REQUIRED_FIELDS'
+        );
       }
 
       // Validate IDs
@@ -157,7 +164,7 @@ export class ScheduleController {
         body: req.body,
         userId: req.user?.id,
       });
-      
+
       const statusCode = error instanceof ScheduleError ? error.statusCode : 500;
       res.status(statusCode).json({
         error: {
@@ -171,7 +178,7 @@ export class ScheduleController {
   private generateAvailabilitySlots(date: Date, timeWindow?: { inicio: string; fim: string }) {
     const slots = [];
     const dayOfWeek = date.getDay();
-    
+
     // Skip weekends for this example
     if (dayOfWeek === 0 || dayOfWeek === 6) {
       return slots;
@@ -189,7 +196,7 @@ export class ScheduleController {
 
     // Filter slots based on time window if provided
     if (timeWindow) {
-      return defaultSlots.filter(slot => {
+      return defaultSlots.filter((slot) => {
         return slot.inicio >= timeWindow.inicio && slot.fim <= timeWindow.fim;
       });
     }

@@ -1,9 +1,8 @@
-import { createCipheriv, createDecipheriv, randomBytes, createHash } from 'crypto';
+import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
 
-const ALGORITHM = 'aes-256-cbc';
+const ALGORITHM = 'aes-256-gcm';
 const KEY_SIZE = 32; // 256 bits
 const IV_SIZE = 16; // 128 bits
-const TAG_SIZE = 16; // 128 bits
 
 // Validate key on startup
 const validateKey = (): Buffer => {
@@ -45,15 +44,12 @@ export const encrypt = (value: string): EncryptedData => {
     let ciphertext = cipher.update(value, 'utf8', 'hex');
     ciphertext += cipher.final('hex');
 
-    const tag = createHash('sha256')
-      .update(ciphertext + iv.toString('hex'))
-      .digest('hex')
-      .substring(0, 32);
+    const authTag = cipher.getAuthTag();
 
     return {
       ciphertext,
       iv: iv.toString('hex'),
-      tag,
+      tag: authTag.toString('hex'),
     };
   } catch (error: any) {
     throw new Error(`Encryption failed: ${error.message}`);
@@ -71,16 +67,8 @@ export const decrypt = (ciphertext: string, iv: string, tag: string): string => 
       throw new Error('Invalid hex format in encrypted data');
     }
 
-    const expectedTag = createHash('sha256')
-      .update(ciphertext + iv)
-      .digest('hex')
-      .substring(0, 32);
-    
-    if (tag !== expectedTag) {
-      throw new Error('Data integrity check failed');
-    }
-
     const decipher = createDecipheriv(ALGORITHM, KEY, Buffer.from(iv, 'hex'));
+    decipher.setAuthTag(Buffer.from(tag, 'hex'));
     let decrypted = decipher.update(ciphertext, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
 

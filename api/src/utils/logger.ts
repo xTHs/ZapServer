@@ -10,10 +10,10 @@ const validateLogLevel = (level: string): string => {
 const createLoggerConfig = () => {
   const isDevelopment = process.env.NODE_ENV === 'development';
   const logLevel = validateLogLevel(process.env.LOG_LEVEL || 'info');
-  
+
   const config: any = {
     level: logLevel,
-    
+
     // Base configuration
     base: {
       pid: process.pid,
@@ -21,10 +21,10 @@ const createLoggerConfig = () => {
       service: 'zapserver-api',
       version: process.env.npm_package_version || '1.0.0',
     },
-    
+
     // Timestamp configuration
     timestamp: pino.stdTimeFunctions.isoTime,
-    
+
     // Redact sensitive information
     redact: {
       paths: [
@@ -40,7 +40,7 @@ const createLoggerConfig = () => {
       ],
       censor: '[REDACTED]',
     },
-    
+
     // Serializers for common objects
     serializers: {
       req: pino.stdSerializers.req,
@@ -48,7 +48,7 @@ const createLoggerConfig = () => {
       err: pino.stdSerializers.err,
     },
   };
-  
+
   // Development transport (pretty printing)
   if (isDevelopment) {
     config.transport = {
@@ -61,7 +61,7 @@ const createLoggerConfig = () => {
       },
     };
   }
-  
+
   return config;
 };
 
@@ -70,30 +70,42 @@ export const logger = pino(createLoggerConfig());
 
 // Helper functions for structured logging
 export const logError = (message: string, error: Error, context?: object) => {
-  logger.error({
-    err: error,
-    ...context,
-  }, message);
+  logger.error(
+    {
+      err: error,
+      ...context,
+    },
+    message
+  );
 };
 
 export const logRequest = (req: any, res: any, responseTime?: number) => {
-  logger.info({
-    req,
-    res,
-    responseTime,
-  }, 'Request completed');
+  logger.info(
+    {
+      req,
+      res,
+      responseTime,
+    },
+    'Request completed'
+  );
 };
 
 export const logSecurity = (event: string, context: object) => {
-  logger.warn({
-    securityEvent: event,
-    ...context,
-  }, `Security event: ${event}`);
+  logger.warn(
+    {
+      securityEvent: event,
+      ...context,
+    },
+    `Security event: ${event}`
+  );
 };
 
 // Log startup information
-logger.info({
-  nodeVersion: process.version,
-  environment: process.env.NODE_ENV || 'development',
-  logLevel: logger.level,
-}, 'Logger initialized');
+logger.info(
+  {
+    nodeVersion: process.version,
+    environment: process.env.NODE_ENV || 'development',
+    logLevel: logger.level,
+  },
+  'Logger initialized'
+);

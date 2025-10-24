@@ -53,7 +53,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
 
     // Verify JWT token
     const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET!) as any;
-    
+
     // Validate decoded token structure
     if (!decoded.id || !decoded.email || !decoded.tipo) {
       throw new Error('Invalid token payload');
@@ -65,15 +65,15 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       tipo: decoded.tipo,
       nome: decoded.nome,
     };
-    
+
     next();
   } catch (error: any) {
-    logger.warn('Authentication failed', { 
-      error: error.message, 
+    logger.warn('Authentication failed', {
+      error: error.message,
       ip: req.ip,
-      userAgent: req.headers['user-agent']
+      userAgent: req.headers['user-agent'],
     });
-    
+
     return res.status(401).json({
       error: {
         code: 'UNAUTHORIZED',
@@ -104,7 +104,7 @@ export const authorize = (allowedTypes: string[]) => {
           allowedTypes,
           path: req.path,
         });
-        
+
         return res.status(403).json({
           error: {
             code: 'FORBIDDEN',

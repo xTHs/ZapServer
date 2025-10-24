@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { readFile } from 'fs/promises';
+// import { readFile } from 'fs/promises';
 
 interface FileValidationResult {
   isValid: boolean;
@@ -32,7 +32,7 @@ export class FileValidator {
     /window\.location/gi,
     /%3Cscript/gi,
     /&lt;script/gi,
-    /\x00/g, // Null bytes
+    /\u0000/g, // Null bytes
     /\.\.\/|\.\.\\/, // Path traversal
   ];
 
@@ -109,13 +109,13 @@ export class FileValidator {
   private static scanForMaliciousContent(buffer: Buffer): string[] {
     try {
       const threats: string[] = [];
-      
+
       // Limit content size for performance
       const maxScanSize = 512 * 1024; // 512KB
       const scanBuffer = buffer.length > maxScanSize ? buffer.subarray(0, maxScanSize) : buffer;
-      
+
       const content = scanBuffer.toString('utf8', 0, Math.min(scanBuffer.length, 100000)); // Limit string conversion
-      
+
       // Optimized pattern matching
       for (const pattern of this.MALICIOUS_PATTERNS) {
         try {
@@ -149,15 +149,23 @@ export class FileValidator {
   private static validatePDF(buffer: Buffer): string[] {
     try {
       const threats: string[] = [];
-      
+
       // Limit PDF scan size for performance
       const maxPdfScan = 256 * 1024; // 256KB
       const scanSize = Math.min(buffer.length, maxPdfScan);
       const content = buffer.toString('utf8', 0, scanSize);
 
       // Quick PDF threat detection
-      const dangerousKeywords = ['/JavaScript', '/JS', '/Action', '/OpenAction', '/Launch', '/EmbeddedFile', '/XFA'];
-      
+      const dangerousKeywords = [
+        '/JavaScript',
+        '/JS',
+        '/Action',
+        '/OpenAction',
+        '/Launch',
+        '/EmbeddedFile',
+        '/XFA',
+      ];
+
       for (const keyword of dangerousKeywords) {
         if (content.includes(keyword)) {
           threats.push('PDF contains potentially dangerous content');

@@ -18,24 +18,27 @@ interface MessageData {
   destinatario_id?: number;
 }
 
-class ChatError extends Error {
-  constructor(message: string, public code: string) {
-    super(message);
-    this.name = 'ChatError';
-  }
-}
+// class ChatError extends Error {
+//   constructor(
+//     message: string,
+//     public code: string
+//   ) {
+//     super(message);
+//     this.name = 'ChatError';
+//   }
+// }
 
 export class ChatHandler {
   private mensagemRepository = AppDataSource.getRepository(Mensagem);
   private countersRepository = AppDataSource.getRepository(ServiceCounters);
 
-  constructor(private io: Server) {
+  constructor(private _io: Server) {
     this.setupMiddleware();
     this.setupHandlers();
   }
 
   private setupMiddleware() {
-    this.io.use(async (socket: AuthenticatedSocket, next) => {
+    this._io.use(async (socket: AuthenticatedSocket, next) => {
       try {
         const token = socket.handshake.auth.token;
         if (!token) {
@@ -69,7 +72,7 @@ export class ChatHandler {
 
   private sanitizeMessageText(text: string): string {
     if (!text || typeof text !== 'string') return '';
-    
+
     // Remove HTML tags and dangerous content
     return text
       .replace(/<[^>]*>/g, '') // Remove HTML tags
@@ -79,7 +82,7 @@ export class ChatHandler {
       .substring(0, 1000); // Limit length
   }
 
-  private botResponseTimeout: Map<number, NodeJS.Timeout> = new Map();
+  private botResponseTimeout: Map<number, any> = new Map();
 
   private handleBotResponse(serviceId: number, text: string, userId: number) {
     // Clear existing timeout for this service
@@ -101,7 +104,7 @@ export class ChatHandler {
             tipo: 'bot',
           });
 
-          this.io.to(`service:${serviceId}`).emit('message', {
+          this._io.to(`service:${serviceId}`).emit('message', {
             id: botMessage.id,
             service_id: botMessage.serviceId,
             remetente_id: botMessage.remetenteId,
@@ -122,7 +125,7 @@ export class ChatHandler {
   }
 
   private setupHandlers() {
-    this.io.on('connection', (socket: AuthenticatedSocket) => {
+    this._io.on('connection', (socket: AuthenticatedSocket) => {
       console.log(`User ${this.sanitizeForLog(socket.user?.id)} connected`);
 
       socket.on('join', (data: { service_id: number }) => {
@@ -154,7 +157,7 @@ export class ChatHandler {
           });
 
           // Broadcast to service room
-          this.io.to(`service:${data.service_id}`).emit('message', {
+          this._io.to(`service:${data.service_id}`).emit('message', {
             id: message.id,
             service_id: message.serviceId,
             remetente_id: message.remetenteId,

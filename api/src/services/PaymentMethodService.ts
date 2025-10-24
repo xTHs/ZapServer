@@ -5,7 +5,10 @@ import { encryptCardData, CardData } from '@/utils/cardUtils';
 import { logger } from '@/utils/logger';
 
 class PaymentMethodError extends Error {
-  constructor(message: string, public code: string) {
+  constructor(
+    message: string,
+    public code: string
+  ) {
     super(message);
     this.name = 'PaymentMethodError';
   }
@@ -21,7 +24,12 @@ export class PaymentMethodService {
       }
 
       // Validate card data
-      if (!cardData.number || !cardData.holderName || !cardData.expiryMonth || !cardData.expiryYear) {
+      if (
+        !cardData.number ||
+        !cardData.holderName ||
+        !cardData.expiryMonth ||
+        !cardData.expiryYear
+      ) {
         throw new PaymentMethodError('Incomplete card data', 'INCOMPLETE_DATA');
       }
 
@@ -43,7 +51,9 @@ export class PaymentMethodService {
       return saved;
     } catch (error: any) {
       logger.error('Failed to add credit card', { error: error.message, userId });
-      throw error instanceof PaymentMethodError ? error : new PaymentMethodError('Failed to add credit card', 'ADD_CARD_ERROR');
+      throw error instanceof PaymentMethodError
+        ? error
+        : new PaymentMethodError('Failed to add credit card', 'ADD_CARD_ERROR');
     }
   }
 
@@ -74,7 +84,9 @@ export class PaymentMethodService {
       return saved;
     } catch (error: any) {
       logger.error('Failed to add PIX key', { error: error.message, userId, pixType });
-      throw error instanceof PaymentMethodError ? error : new PaymentMethodError('Failed to add PIX key', 'ADD_PIX_ERROR');
+      throw error instanceof PaymentMethodError
+        ? error
+        : new PaymentMethodError('Failed to add PIX key', 'ADD_PIX_ERROR');
     }
   }
 
@@ -92,7 +104,9 @@ export class PaymentMethodService {
       return methods.map((method) => this.sanitizePaymentMethod(method));
     } catch (error: any) {
       logger.error('Failed to get user payment methods', { error: error.message, userId });
-      throw error instanceof PaymentMethodError ? error : new PaymentMethodError('Failed to retrieve payment methods', 'GET_METHODS_ERROR');
+      throw error instanceof PaymentMethodError
+        ? error
+        : new PaymentMethodError('Failed to retrieve payment methods', 'GET_METHODS_ERROR');
     }
   }
 
@@ -113,7 +127,9 @@ export class PaymentMethodService {
       return this.sanitizePaymentMethod(method);
     } catch (error: any) {
       logger.error('Failed to get payment method by ID', { error: error.message, id, userId });
-      throw error instanceof PaymentMethodError ? error : new PaymentMethodError('Failed to retrieve payment method', 'GET_METHOD_ERROR');
+      throw error instanceof PaymentMethodError
+        ? error
+        : new PaymentMethodError('Failed to retrieve payment method', 'GET_METHOD_ERROR');
     }
   }
 
@@ -135,7 +151,9 @@ export class PaymentMethodService {
       logger.info('Payment method deleted successfully', { id, userId });
     } catch (error: any) {
       logger.error('Failed to delete payment method', { error: error.message, id, userId });
-      throw error instanceof PaymentMethodError ? error : new PaymentMethodError('Failed to delete payment method', 'DELETE_ERROR');
+      throw error instanceof PaymentMethodError
+        ? error
+        : new PaymentMethodError('Failed to delete payment method', 'DELETE_ERROR');
     }
   }
 
@@ -172,7 +190,9 @@ export class PaymentMethodService {
       };
     } catch (error: any) {
       logger.error('Failed to get decrypted payment method', { error: error.message, id, userId });
-      throw error instanceof PaymentMethodError ? error : new PaymentMethodError('Failed to decrypt payment method', 'DECRYPT_ERROR');
+      throw error instanceof PaymentMethodError
+        ? error
+        : new PaymentMethodError('Failed to decrypt payment method', 'DECRYPT_ERROR');
     }
   }
 

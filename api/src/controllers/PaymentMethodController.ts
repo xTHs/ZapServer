@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { PaymentMethodService } from '@/services/PaymentMethodService';
 import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
@@ -32,7 +32,7 @@ export class PaymentMethodController {
       res.status(201).json(paymentMethod);
     } catch (error: any) {
       logger.error('Failed to add credit card', { error: error.message, userId: req.user?.id });
-      
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {
@@ -63,7 +63,7 @@ export class PaymentMethodController {
       res.status(201).json(paymentMethod);
     } catch (error: any) {
       logger.error('Failed to add PIX key', { error: error.message, userId: req.user?.id });
-      
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {
@@ -81,7 +81,7 @@ export class PaymentMethodController {
       res.json(methods);
     } catch (error: any) {
       logger.error('Failed to get payment methods', { error: error.message, userId: req.user?.id });
-      
+
       res.status(500).json({
         error: {
           code: 'METHODS_ERROR',
@@ -108,8 +108,12 @@ export class PaymentMethodController {
       const method = await this.paymentMethodService.getPaymentMethodById(id, userId);
       res.json(method);
     } catch (error: any) {
-      logger.error('Failed to get payment method', { error: error.message, id: req.params.id, userId: req.user?.id });
-      
+      logger.error('Failed to get payment method', {
+        error: error.message,
+        id: req.params.id,
+        userId: req.user?.id,
+      });
+
       const statusCode = error.code === 'NOT_FOUND' ? 404 : 500;
       res.status(statusCode).json({
         error: {
@@ -135,12 +139,16 @@ export class PaymentMethodController {
       }
 
       await this.paymentMethodService.deletePaymentMethod(id, userId);
-      
+
       logger.info('Payment method deleted', { id, userId });
       res.status(204).send();
     } catch (error: any) {
-      logger.error('Failed to delete payment method', { error: error.message, id: req.params.id, userId: req.user?.id });
-      
+      logger.error('Failed to delete payment method', {
+        error: error.message,
+        id: req.params.id,
+        userId: req.user?.id,
+      });
+
       const statusCode = error.code === 'NOT_FOUND' ? 404 : 500;
       res.status(statusCode).json({
         error: {

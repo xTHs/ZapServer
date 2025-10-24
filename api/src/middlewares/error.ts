@@ -6,7 +6,7 @@ const sanitizeForLog = (value: any): string => {
   return value.replace(/[\r\n\t]/g, ' ').substring(0, 1000);
 };
 
-export const errorHandler = (error: any, req: Request, res: Response, next: NextFunction) => {
+export const errorHandler = (error: any, req: Request, res: Response) => {
   try {
     logger.error({
       error: sanitizeForLog(error.message),

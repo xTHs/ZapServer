@@ -2,7 +2,10 @@ import { encryptField } from './crypto';
 import { logger } from './logger';
 
 class CardUtilsError extends Error {
-  constructor(message: string, public code: string) {
+  constructor(
+    message: string,
+    public code: string
+  ) {
     super(message);
     this.name = 'CardUtilsError';
   }
@@ -70,7 +73,7 @@ export const encryptCardData = (cardData: CardData): EncryptedCardData => {
     // Encrypt sensitive data (number + cvv)
     const sensitiveData = JSON.stringify({ number: cleanNumber, cvv: cleanCvv });
     const encryptedData = encryptField(sensitiveData);
-    
+
     if (!encryptedData) {
       throw new CardUtilsError('Failed to encrypt card data', 'ENCRYPTION_FAILED');
     }
@@ -85,7 +88,9 @@ export const encryptCardData = (cardData: CardData): EncryptedCardData => {
     };
   } catch (error: any) {
     logger.error('Card encryption failed', { error: error.message });
-    throw error instanceof CardUtilsError ? error : new CardUtilsError('Card processing failed', 'PROCESSING_ERROR');
+    throw error instanceof CardUtilsError
+      ? error
+      : new CardUtilsError('Card processing failed', 'PROCESSING_ERROR');
   }
 };
 
@@ -96,7 +101,7 @@ export const detectCardBrand = (number: string): string => {
     }
 
     const cleanNumber = number.replace(/\D/g, '');
-    
+
     if (cleanNumber.length < 13) {
       return 'unknown';
     }
@@ -107,7 +112,8 @@ export const detectCardBrand = (number: string): string => {
     if (/^3[47]/.test(cleanNumber)) return 'amex';
     if (/^6(?:011|5)/.test(cleanNumber)) return 'discover';
     if (/^(?:2131|1800|35)/.test(cleanNumber)) return 'jcb';
-    if (/^30[0-5]/.test(cleanNumber) || /^36/.test(cleanNumber) || /^38/.test(cleanNumber)) return 'diners';
+    if (/^30[0-5]/.test(cleanNumber) || /^36/.test(cleanNumber) || /^38/.test(cleanNumber))
+      return 'diners';
 
     return 'unknown';
   } catch (error) {
@@ -136,28 +142,28 @@ export const maskCardNumber = (lastFour: string, brand: string): string => {
 export const validateCardNumber = (number: string): boolean => {
   try {
     if (!number || typeof number !== 'string') return false;
-    
+
     const cleanNumber = number.replace(/\D/g, '');
     if (cleanNumber.length < 13 || cleanNumber.length > 19) return false;
 
     // Luhn algorithm validation
     let sum = 0;
     let isEven = false;
-    
+
     for (let i = cleanNumber.length - 1; i >= 0; i--) {
       let digit = parseInt(cleanNumber.charAt(i));
-      
+
       if (isEven) {
         digit *= 2;
         if (digit > 9) {
           digit -= 9;
         }
       }
-      
+
       sum += digit;
       isEven = !isEven;
     }
-    
+
     return sum % 10 === 0;
   } catch (error) {
     return false;

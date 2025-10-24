@@ -37,7 +37,7 @@ export class PaymentController {
       res.status(201).json(payment);
     } catch (error: any) {
       logger.error('Payment creation failed', { error: error.message, userId: req.user?.id });
-      
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {
@@ -85,8 +85,11 @@ export class PaymentController {
       const status = await this.paymentService.confirmPayment(paymentId, provider as string);
       res.json({ status, paymentId });
     } catch (error: any) {
-      logger.error('Payment status check failed', { error: error.message, paymentId: req.params.paymentId });
-      
+      logger.error('Payment status check failed', {
+        error: error.message,
+        paymentId: req.params.paymentId,
+      });
+
       res.status(400).json({
         error: {
           code: 'PAYMENT_STATUS_ERROR',

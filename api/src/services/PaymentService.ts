@@ -3,7 +3,11 @@ import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
 
 class PaymentError extends Error {
-  constructor(message: string, public code: string, public statusCode: number = 400) {
+  constructor(
+    message: string,
+    public code: string,
+    public statusCode: number = 400
+  ) {
     super(message);
     this.name = 'PaymentError';
   }
@@ -68,7 +72,9 @@ class StripeProvider implements PaymentProvider {
       };
     } catch (error) {
       logger.error('Stripe payment creation failed', { error: error.message, data });
-      throw error instanceof PaymentError ? error : new PaymentError('Payment creation failed', 'PAYMENT_FAILED');
+      throw error instanceof PaymentError
+        ? error
+        : new PaymentError('Payment creation failed', 'PAYMENT_FAILED');
     }
   }
 
@@ -86,7 +92,9 @@ class StripeProvider implements PaymentProvider {
       return payment.status === 'succeeded' ? 'completed' : 'failed';
     } catch (error) {
       logger.error('Stripe payment confirmation failed', { error: error.message, paymentId });
-      throw error instanceof PaymentError ? error : new PaymentError('Payment confirmation failed', 'CONFIRM_FAILED');
+      throw error instanceof PaymentError
+        ? error
+        : new PaymentError('Payment confirmation failed', 'CONFIRM_FAILED');
     }
   }
 
@@ -147,7 +155,9 @@ class MercadoPagoProvider implements PaymentProvider {
       };
     } catch (error) {
       logger.error('MercadoPago payment creation failed', { error: error.message, data });
-      throw error instanceof PaymentError ? error : new PaymentError('Payment creation failed', 'PAYMENT_FAILED');
+      throw error instanceof PaymentError
+        ? error
+        : new PaymentError('Payment creation failed', 'PAYMENT_FAILED');
     }
   }
 
@@ -201,7 +211,10 @@ export class PaymentService {
           })
         );
       } catch (cacheError) {
-        logger.warn('Failed to cache payment data', { error: cacheError.message, paymentId: result.id });
+        logger.warn('Failed to cache payment data', {
+          error: cacheError.message,
+          paymentId: result.id,
+        });
       }
 
       return result;
@@ -243,7 +256,10 @@ export class PaymentService {
             await this.completeServicePayment(serviceId);
           }
         } catch (cacheError) {
-          logger.error('Failed to process payment completion', { error: cacheError.message, paymentId });
+          logger.error('Failed to process payment completion', {
+            error: cacheError.message,
+            paymentId,
+          });
         }
       }
     } catch (error) {

@@ -30,7 +30,7 @@ export class Midia {
     if (!this.objectKey || !this.mimeType) {
       throw new Error('Object key and MIME type are required');
     }
-    
+
     if (this.fileSize && this.fileSize > 10 * 1024 * 1024) {
       throw new Error('File size too large');
     }

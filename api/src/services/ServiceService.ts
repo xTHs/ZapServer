@@ -6,7 +6,11 @@ import { Servico } from '@/models/entities/Servico';
 import { logger } from '@/utils/logger';
 
 class ServiceError extends Error {
-  constructor(message: string, public code: string, public statusCode: number = 400) {
+  constructor(
+    message: string,
+    public code: string,
+    public statusCode: number = 400
+  ) {
     super(message);
     this.name = 'ServiceError';
   }
@@ -52,7 +56,9 @@ export class ServiceService {
       return result;
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, params });
-      throw error instanceof ServiceError ? error : new ServiceError('Search failed', 'SEARCH_ERROR');
+      throw error instanceof ServiceError
+        ? error
+        : new ServiceError('Search failed', 'SEARCH_ERROR');
     }
   }
 
@@ -69,7 +75,9 @@ export class ServiceService {
       return service;
     } catch (error: any) {
       logger.error('Failed to get service by ID', { error: error.message, id });
-      throw error instanceof ServiceError ? error : new ServiceError('Failed to retrieve service', 'GET_ERROR');
+      throw error instanceof ServiceError
+        ? error
+        : new ServiceError('Failed to retrieve service', 'GET_ERROR');
     }
   }
 
@@ -141,19 +149,21 @@ export class ServiceService {
       }
 
       const updated = await this.serviceRepository.update(id, data);
-      
+
       // Invalidate cache (with error handling)
       try {
         await this.invalidateSearchCache();
       } catch (cacheError: any) {
         logger.warn('Cache invalidation failed after update', { error: cacheError.message });
       }
-      
+
       logger.info('Service updated successfully', { id, userId });
       return updated;
     } catch (error: any) {
       logger.error('Failed to update service', { error: error.message, id, userId });
-      throw error instanceof ServiceError ? error : new ServiceError('Update failed', 'UPDATE_ERROR');
+      throw error instanceof ServiceError
+        ? error
+        : new ServiceError('Update failed', 'UPDATE_ERROR');
     }
   }
 
@@ -173,30 +183,32 @@ export class ServiceService {
       }
 
       await this.serviceRepository.update(id, { status: 'cancelled' } as Partial<Servico>);
-      
+
       // Invalidate cache (with error handling)
       try {
         await this.invalidateSearchCache();
       } catch (cacheError: any) {
         logger.warn('Cache invalidation failed after delete', { error: cacheError.message });
       }
-      
+
       logger.info('Service deleted successfully', { id, userId });
     } catch (error: any) {
       logger.error('Failed to delete service', { error: error.message, id, userId });
-      throw error instanceof ServiceError ? error : new ServiceError('Delete failed', 'DELETE_ERROR');
+      throw error instanceof ServiceError
+        ? error
+        : new ServiceError('Delete failed', 'DELETE_ERROR');
     }
   }
 
   private createCacheKey(type: string, params: any): string {
     const keyParts = [type, 'v1'];
-    
+
     if (params.categoria_id) keyParts.push(`cat:${params.categoria_id}`);
     if (params.lat && params.lon) keyParts.push(`loc:${params.lat}:${params.lon}`);
     if (params.raio_km) keyParts.push(`r:${params.raio_km}`);
     if (params.page) keyParts.push(`p:${params.page}`);
     if (params.q) keyParts.push(`q:${params.q.substring(0, 20)}`);
-    
+
     return `services:${keyParts.join(':')}`;
   }
 
@@ -205,9 +217,9 @@ export class ServiceService {
       // Use SCAN instead of KEYS for better performance
       const stream = redisClient.scanIterator({
         MATCH: 'services:search:v1:*',
-        COUNT: 100
+        COUNT: 100,
       });
-      
+
       const keysToDelete = [];
       for await (const key of stream) {
         keysToDelete.push(key);
@@ -216,11 +228,11 @@ export class ServiceService {
           keysToDelete.length = 0;
         }
       }
-      
+
       if (keysToDelete.length > 0) {
         await redisClient.del(keysToDelete);
       }
-      
+
       await redisClient.del('services:carousel:v1');
     } catch (error: any) {
       logger.warn('Cache invalidation failed', { error: error.message });
