@@ -5,17 +5,22 @@ const validateRedisUrl = (url: string | undefined): string => {
   if (!url) {
     return 'redis://localhost:6379'; // Default fallback
   }
-  
+
   try {
-    // Only allow localhost and specific hosts for security
-    const allowedHosts = ['localhost', '127.0.0.1', 'redis'];
+    // Allow configured hosts or default to localhost
+    const defaultHosts = ['localhost', '127.0.0.1', 'redis'];
+    const allowedHosts = process.env.REDIS_ALLOWED_HOSTS
+      ? process.env.REDIS_ALLOWED_HOSTS.split(',').map((h) => h.trim())
+      : defaultHosts;
     const urlObj = new URL(url);
-    
+
     if (!allowedHosts.includes(urlObj.hostname)) {
-      logger.warn('Redis host not allowed, using localhost', { hostname: urlObj.hostname.substring(0, 50) });
+      logger.warn('Redis host not allowed, using localhost', {
+        hostname: urlObj.hostname.substring(0, 50),
+      });
       return 'redis://localhost:6379';
     }
-    
+
     return url;
   } catch (error) {
     logger.warn('Invalid Redis URL, using localhost');

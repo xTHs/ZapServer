@@ -3,7 +3,10 @@ import { encrypt, decrypt } from './crypto';
 import { logger } from './logger';
 
 class KeyRotationError extends Error {
-  constructor(message: string, public code: string) {
+  constructor(
+    message: string,
+    public code: string
+  ) {
     super(message);
     this.name = 'KeyRotationError';
   }
@@ -37,30 +40,35 @@ export class KeyRotationManager {
         version: 1,
         ...encrypted,
       };
-      
+
       const result = this.KEY_VERSION_PREFIX + JSON.stringify(versionedData);
       return result;
     } catch (error: any) {
       logger.error('Versioned encryption failed', { error: error.message });
-      throw error instanceof KeyRotationError ? error : new KeyRotationError('Encryption failed', 'ENCRYPTION_ERROR');
+      throw error instanceof KeyRotationError
+        ? error
+        : new KeyRotationError('Encryption failed', 'ENCRYPTION_ERROR');
     }
   }
 
   static decryptWithVersion(encryptedValue: string): string {
     try {
       if (!encryptedValue || typeof encryptedValue !== 'string') {
-        throw new KeyRotationError('Encrypted value must be a non-empty string', 'INVALID_ENCRYPTED_VALUE');
+        throw new KeyRotationError(
+          'Encrypted value must be a non-empty string',
+          'INVALID_ENCRYPTED_VALUE'
+        );
       }
 
       if (encryptedValue.startsWith(this.KEY_VERSION_PREFIX)) {
         try {
           const jsonData = encryptedValue.substring(this.KEY_VERSION_PREFIX.length);
           const data = JSON.parse(jsonData);
-          
+
           if (!data.ciphertext || !data.iv || !data.tag) {
             throw new KeyRotationError('Invalid versioned data format', 'INVALID_FORMAT');
           }
-          
+
           return decrypt(data.ciphertext, data.iv, data.tag);
         } catch (parseError) {
           throw new KeyRotationError('Failed to parse versioned data', 'PARSE_ERROR');
@@ -79,13 +87,17 @@ export class KeyRotationManager {
       }
     } catch (error: any) {
       logger.error('Versioned decryption failed', { error: error.message });
-      throw error instanceof KeyRotationError ? error : new KeyRotationError('Decryption failed', 'DECRYPTION_ERROR');
+      throw error instanceof KeyRotationError
+        ? error
+        : new KeyRotationError('Decryption failed', 'DECRYPTION_ERROR');
     }
   }
 
   static isVersioned(encryptedValue: string): boolean {
     try {
-      return typeof encryptedValue === 'string' && encryptedValue.startsWith(this.KEY_VERSION_PREFIX);
+      return (
+        typeof encryptedValue === 'string' && encryptedValue.startsWith(this.KEY_VERSION_PREFIX)
+      );
     } catch (error) {
       return false;
     }

@@ -18,7 +18,7 @@ export const validateEnvVars = () => {
     if (process.env.JWT_ACCESS_SECRET!.length < 32) {
       throw new Error('JWT_ACCESS_SECRET must be at least 32 characters');
     }
-    
+
     if (process.env.JWT_REFRESH_SECRET!.length < 32) {
       throw new Error('JWT_REFRESH_SECRET must be at least 32 characters');
     }

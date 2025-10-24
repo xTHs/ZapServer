@@ -62,19 +62,19 @@ export class PaymentMethod {
       if (!this.lastFourDigits || !this.cardBrand || !this.holderName) {
         throw new Error('Card details are required for card payment methods');
       }
-      
+
       if (!this.expiryMonth || !this.expiryYear) {
         throw new Error('Card expiry date is required');
       }
-      
+
       // Validate expiry format
       const month = parseInt(this.expiryMonth);
       const year = parseInt(this.expiryYear);
-      
+
       if (month < 1 || month > 12) {
         throw new Error('Invalid expiry month');
       }
-      
+
       if (year < new Date().getFullYear()) {
         throw new Error('Card has expired');
       }
@@ -89,7 +89,7 @@ export class PaymentMethod {
   // Helper method to check if card is expired
   isExpired(): boolean {
     if (!this.expiryMonth || !this.expiryYear) return false;
-    
+
     const now = new Date();
     const expiry = new Date(parseInt(this.expiryYear), parseInt(this.expiryMonth) - 1);
     return expiry < now;

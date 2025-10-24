@@ -1,10 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
-import { redisClient } from '@/config/redis';
+// import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
 import crypto from 'crypto';
 import '../types/express-session';
 
-export const csrfProtection = (req: Request & { session?: any }, res: Response, next: NextFunction) => {
+export const csrfProtection = (
+  req: Request & { session?: any },
+  res: Response,
+  next: NextFunction
+) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     return next();
   }
@@ -16,15 +20,19 @@ export const csrfProtection = (req: Request & { session?: any }, res: Response, 
     return res.status(403).json({
       error: {
         code: 'CSRF_TOKEN_INVALID',
-        message: 'Invalid CSRF token'
-      }
+        message: 'Invalid CSRF token',
+      },
     });
   }
 
   next();
 };
 
-export const generateCsrfToken = (req: Request & { session?: any }, res: Response, next: NextFunction) => {
+export const generateCsrfToken = (
+  req: Request & { session?: any },
+  res: Response,
+  next: NextFunction
+) => {
   if (!req.session) {
     req.session = {};
   }

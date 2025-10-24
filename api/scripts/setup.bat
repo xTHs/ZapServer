@@ -24,9 +24,9 @@ timeout /t 10 /nobreak > nul
 
 echo ✅ Setup complete!
 echo.
-echo 🌐 API: http://localhost:3000
-echo 📚 Docs: http://localhost:3000/docs
-echo ❤️  Health: http://localhost:3000/health
+echo 🌐 API: http://localhost:8847
+echo 📚 Docs: http://localhost:8847/docs
+echo ❤️  Health: http://localhost:8847/health
 echo.
 echo 🔧 Development commands:
 echo   npm run dev     - Start with hot reload

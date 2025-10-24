@@ -25,7 +25,7 @@ import { requestId } from '@/middlewares/requestId';
 import { errorHandler } from '@/middlewares/error';
 import { generalRateLimit } from '@/middlewares/rateLimit';
 import { ChatHandler } from '@/ws/ChatHandler';
-import { specs } from '@/docs/swagger';
+import { completeSpecs } from '@/docs/swagger-complete';
 import routes from '@/routes';
 
 const app = express();
@@ -37,14 +37,14 @@ const validateCorsOrigins = (origins: string): string[] => {
     /^https?:\/\/127\.0\.0\.1(:\d+)?$/,
     /^https?:\/\/[\w-]+\.vercel\.app$/,
   ];
-  
-  return origins.split(',').filter(origin => {
+
+  return origins.split(',').filter((origin) => {
     const trimmed = origin.trim();
-    return allowedPatterns.some(pattern => pattern.test(trimmed));
+    return allowedPatterns.some((pattern) => pattern.test(trimmed));
   });
 };
 
-const corsOrigins = process.env.CORS_ORIGINS 
+const corsOrigins = process.env.CORS_ORIGINS
   ? validateCorsOrigins(process.env.CORS_ORIGINS)
   : ['http://localhost:9234', 'http://localhost:9567'];
 
@@ -56,16 +56,18 @@ const io = new Server(server, {
 });
 
 // Middlewares
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      scriptSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "https:"],
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+      },
     },
-  },
-}));
+  })
+);
 
 app.use(
   cors({
@@ -85,6 +87,7 @@ app.use(
     cookie: {
       secure: process.env.NODE_ENV === 'production',
       httpOnly: true,
+      sameSite: 'lax',
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
     },
   })
@@ -107,7 +110,7 @@ app.get('/health', (req, res) => {
 });
 
 // API Documentation
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(specs));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(completeSpecs));
 
 // API Routes
 app.use('/api/v1', routes);

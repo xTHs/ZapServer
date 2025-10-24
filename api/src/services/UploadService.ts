@@ -46,7 +46,7 @@ export class UploadService {
     const safeFilename = FileValidator.generateSafeFilename(originalName);
     const uploadDirResolved = resolve(this.uploadDir);
     const filePath = join(uploadDirResolved, safeFilename);
-    
+
     // Prevent path traversal attacks
     const relativePath = relative(uploadDirResolved, filePath);
     if (relativePath.startsWith('..') || resolve(filePath) !== filePath) {

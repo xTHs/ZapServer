@@ -21,17 +21,17 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
       },
     },
     standardHeaders: true, // Include rate limit info in headers
-    legacyHeaders: false,  // Disable X-RateLimit-* headers
-    
+    legacyHeaders: false, // Disable X-RateLimit-* headers
+
     // Custom key generator for better tracking
     keyGenerator: (req) => {
       return req.ip || 'unknown';
     },
-    
+
     // Skip successful requests in some cases
     skipSuccessfulRequests: false,
     skipFailedRequests: false,
-    
+
     // Custom handler for rate limit exceeded
     handler: (req, res) => {
       logger.warn('Rate limit exceeded', {
@@ -40,7 +40,7 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
         path: req.path,
         method: req.method,
       });
-      
+
       res.status(429).json({
         error: {
           code: 'RATE_LIMITED',
@@ -72,24 +72,24 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
 // Pre-configured rate limiters
 export const generalRateLimit = createRateLimit(
   15 * 60 * 1000, // 15 minutes
-  100,             // 100 requests
+  100, // 100 requests
   'Too many requests from this IP'
 );
 
 export const authRateLimit = createRateLimit(
-  15 * 60 * 1000, // 15 minutes  
-  10,              // 10 requests
+  15 * 60 * 1000, // 15 minutes
+  10, // 10 requests
   'Too many authentication attempts'
 );
 
 export const uploadRateLimit = createRateLimit(
-  60 * 1000,       // 1 minute
-  5,               // 5 uploads
+  60 * 1000, // 1 minute
+  5, // 5 uploads
   'Too many upload attempts'
 );
 
 export const paymentRateLimit = createRateLimit(
-  60 * 1000,       // 1 minute
-  3,               // 3 payments
+  60 * 1000, // 1 minute
+  3, // 3 payments
   'Too many payment attempts'
 );

@@ -13,7 +13,9 @@ export class ServiceController {
         ...req.query,
         page: parseInt(req.query.page as string) || 1,
         pageSize: parseInt(req.query.pageSize as string) || 20,
-        categoria_id: req.query.categoria_id ? parseInt(req.query.categoria_id as string) : undefined,
+        categoria_id: req.query.categoria_id
+          ? parseInt(req.query.categoria_id as string)
+          : undefined,
         lat: req.query.lat ? parseFloat(req.query.lat as string) : undefined,
         lon: req.query.lon ? parseFloat(req.query.lon as string) : undefined,
         raio_km: req.query.raio_km ? parseFloat(req.query.raio_km as string) : undefined,
@@ -23,7 +25,7 @@ export class ServiceController {
       res.json(result);
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, query: req.query });
-      
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {
@@ -37,7 +39,7 @@ export class ServiceController {
   getById = async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
-      
+
       if (!id || isNaN(id) || id <= 0) {
         return res.status(400).json({
           error: {
@@ -51,7 +53,7 @@ export class ServiceController {
       res.json(service);
     } catch (error: any) {
       logger.error('Failed to get service by ID', { error: error.message, id: req.params.id });
-      
+
       const statusCode = error.statusCode || 404;
       res.status(statusCode).json({
         error: {
@@ -78,12 +80,12 @@ export class ServiceController {
       }
 
       const service = await this.serviceService.create(serviceData, userId);
-      
+
       logger.info('Service created successfully', { serviceId: service.id, userId });
       res.status(201).json(service);
     } catch (error: any) {
       logger.error('Service creation failed', { error: error.message, userId: req.user?.id });
-      
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {
@@ -100,7 +102,7 @@ export class ServiceController {
       res.json(services);
     } catch (error: any) {
       logger.error('Failed to get carousel services', { error: error.message });
-      
+
       res.status(500).json({
         error: {
           code: 'CAROUSEL_ERROR',
@@ -114,7 +116,7 @@ export class ServiceController {
     try {
       const id = parseInt(req.params.id);
       const userId = req.user!.id;
-      
+
       if (!id || isNaN(id) || id <= 0) {
         return res.status(400).json({
           error: {
@@ -125,12 +127,16 @@ export class ServiceController {
       }
 
       const service = await this.serviceService.update(id, req.body, userId);
-      
+
       logger.info('Service updated successfully', { serviceId: id, userId });
       res.json(service);
     } catch (error: any) {
-      logger.error('Service update failed', { error: error.message, id: req.params.id, userId: req.user?.id });
-      
+      logger.error('Service update failed', {
+        error: error.message,
+        id: req.params.id,
+        userId: req.user?.id,
+      });
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {
@@ -145,7 +151,7 @@ export class ServiceController {
     try {
       const id = parseInt(req.params.id);
       const userId = req.user!.id;
-      
+
       if (!id || isNaN(id) || id <= 0) {
         return res.status(400).json({
           error: {
@@ -156,12 +162,16 @@ export class ServiceController {
       }
 
       await this.serviceService.delete(id, userId);
-      
+
       logger.info('Service deleted successfully', { serviceId: id, userId });
       res.status(204).send();
     } catch (error: any) {
-      logger.error('Service deletion failed', { error: error.message, id: req.params.id, userId: req.user?.id });
-      
+      logger.error('Service deletion failed', {
+        error: error.message,
+        id: req.params.id,
+        userId: req.user?.id,
+      });
+
       const statusCode = error.statusCode || 400;
       res.status(statusCode).json({
         error: {

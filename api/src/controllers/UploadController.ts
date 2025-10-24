@@ -14,14 +14,25 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     try {
       // Validate MIME type
-      const allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+      const allowedMimes = [
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/webp',
+        'application/pdf',
+      ];
       if (!allowedMimes.includes(file.mimetype)) {
         return cb(new Error('File type not allowed'));
       }
 
       // Validate filename for path traversal
       const filename = file.originalname;
-      if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      if (
+        !filename ||
+        filename.includes('..') ||
+        filename.includes('/') ||
+        filename.includes('\\')
+      ) {
         return cb(new Error('Invalid filename'));
       }
 
@@ -46,7 +57,7 @@ export class UploadController {
 
   uploadFiles = async (req: AuthRequest, res: Response) => {
     try {
-      const files = req.files as Express.Multer.File[];
+      const files = req.files as any[];
       const serviceId = parseInt(req.body.service_id);
 
       // Validate inputs
@@ -106,7 +117,7 @@ export class UploadController {
   getServiceFiles = async (req: Request, res: Response) => {
     try {
       const serviceId = parseInt(req.params.serviceId);
-      
+
       if (!serviceId || isNaN(serviceId)) {
         return res.status(400).json({
           error: {
@@ -131,7 +142,7 @@ export class UploadController {
   deleteFile = async (req: AuthRequest, res: Response) => {
     try {
       const fileId = req.params.fileId;
-      
+
       if (!fileId || typeof fileId !== 'string') {
         return res.status(400).json({
           error: {

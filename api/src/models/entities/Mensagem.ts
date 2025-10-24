@@ -1,4 +1,11 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, BeforeInsert, BeforeUpdate } from 'typeorm';
+import {
+  Entity,
+  PrimaryColumn,
+  Column,
+  CreateDateColumn,
+  BeforeInsert,
+  BeforeUpdate,
+} from 'typeorm';
 
 @Entity({ schema: 'core', name: 'mensagem' })
 export class Mensagem {
@@ -29,11 +36,11 @@ export class Mensagem {
     if (!this.texto || this.texto.trim().length === 0) {
       throw new Error('Message text cannot be empty');
     }
-    
+
     if (this.texto.length > 1000) {
       throw new Error('Message text too long');
     }
-    
+
     // Sanitize message text
     this.texto = this.texto.trim().substring(0, 1000);
   }

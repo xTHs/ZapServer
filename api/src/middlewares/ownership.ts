@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { AppDataSource } from '@/config/database';
 import { Servico } from '@/models/entities/Servico';
 import { AuthRequest } from './auth';
@@ -63,7 +63,7 @@ export const checkServiceOwnership = async (
         clienteId: service.clienteId,
         prestadorId: service.prestadorId,
       });
-      
+
       return res.status(403).json({
         error: {
           code: 'ACCESS_DENIED',
@@ -81,7 +81,7 @@ export const checkServiceOwnership = async (
       serviceId: req.params.id,
       userId: req.user?.id,
     });
-    
+
     res.status(500).json({
       error: {
         code: 'OWNERSHIP_CHECK_ERROR',
@@ -91,11 +91,7 @@ export const checkServiceOwnership = async (
   }
 };
 
-export const checkClientOwnership = async (
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-) => {
+export const checkClientOwnership = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -110,8 +106,10 @@ export const checkClientOwnership = async (
       });
     }
 
-    const service = await AppDataSource.getRepository(Servico)
-      .findOne({ where: { id: serviceId }, select: ['id', 'clienteId'] });
+    const service = await AppDataSource.getRepository(Servico).findOne({
+      where: { id: serviceId },
+      select: ['id', 'clienteId'],
+    });
 
     if (!service) {
       return res.status(404).json({

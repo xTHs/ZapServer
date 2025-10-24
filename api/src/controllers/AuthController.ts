@@ -4,7 +4,11 @@ import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
 
 class AuthControllerError extends Error {
-  constructor(message: string, public code: string, public statusCode: number = 400) {
+  constructor(
+    message: string,
+    public _code: string,
+    public _statusCode: number = 400
+  ) {
     super(message);
     this.name = 'AuthControllerError';
   }
@@ -22,12 +26,12 @@ export class AuthController {
       }
 
       const result = await this.authService.register(req.body);
-      
+
       logger.info('User registered successfully', { email, tipo });
       res.status(201).json(result);
     } catch (error: any) {
       logger.error('Registration failed', { error: error.message, email: req.body?.email });
-      
+
       const statusCode = error.statusCode || (error.message.includes('already exists') ? 409 : 400);
       res.status(statusCode).json({
         error: {
@@ -41,18 +45,22 @@ export class AuthController {
   login = async (req: Request, res: Response) => {
     try {
       const { email, senha } = req.body;
-      
+
       if (!email || !senha) {
-        throw new AuthControllerError('Email and password are required', 'MISSING_CREDENTIALS', 400);
+        throw new AuthControllerError(
+          'Email and password are required',
+          'MISSING_CREDENTIALS',
+          400
+        );
       }
 
       const result = await this.authService.login(email, senha);
-      
+
       logger.info('User logged in successfully', { email });
       res.json(result);
     } catch (error: any) {
       logger.warn('Login failed', { error: error.message, email: req.body?.email });
-      
+
       res.status(401).json({
         error: {
           code: 'UNAUTHORIZED',
@@ -65,7 +73,7 @@ export class AuthController {
   refresh = async (req: Request, res: Response) => {
     try {
       const { refreshToken } = req.body;
-      
+
       if (!refreshToken) {
         throw new AuthControllerError('Refresh token is required', 'MISSING_REFRESH_TOKEN', 400);
       }
@@ -74,7 +82,7 @@ export class AuthController {
       res.json(result);
     } catch (error: any) {
       logger.warn('Token refresh failed', { error: error.message });
-      
+
       res.status(401).json({
         error: {
           code: 'UNAUTHORIZED',
@@ -87,18 +95,18 @@ export class AuthController {
   logout = async (req: AuthRequest, res: Response) => {
     try {
       const token = req.headers.authorization?.replace('Bearer ', '');
-      
+
       if (!token) {
         throw new AuthControllerError('Authorization token is required', 'MISSING_TOKEN');
       }
 
       await this.authService.logout(req.user!.id, token);
-      
+
       logger.info('User logged out successfully', { userId: req.user!.id });
       res.status(204).send();
     } catch (error: any) {
       logger.error('Logout failed', { error: error.message, userId: req.user?.id });
-      
+
       res.status(400).json({
         error: {
           code: 'LOGOUT_ERROR',
@@ -116,12 +124,12 @@ export class AuthController {
 
       // Return user info without sensitive data
       const { id, email, nome, tipo, createdAt } = req.user as any;
-      res.json({ 
-        user: { id, email, nome, tipo, createdAt }
+      res.json({
+        user: { id, email, nome, tipo, createdAt },
       });
     } catch (error: any) {
       logger.error('Failed to get user info', { error: error.message, userId: req.user?.id });
-      
+
       res.status(500).json({
         error: {
           code: 'USER_INFO_ERROR',
