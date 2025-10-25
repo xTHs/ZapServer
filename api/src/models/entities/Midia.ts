@@ -1,6 +1,8 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryColumn, Column, CreateDateColumn, Index, BeforeInsert } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'midia' })
+@Index(['serviceId', 'createdAt'])
+@Index(['usuarioId'])
 export class Midia {
   @PrimaryColumn({ type: 'bigint' })
   id!: string;
@@ -22,4 +24,15 @@ export class Midia {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
+
+  @BeforeInsert()
+  validateMedia() {
+    if (!this.objectKey || !this.mimeType) {
+      throw new Error('Object key and MIME type are required');
+    }
+
+    if (this.fileSize && this.fileSize > 10 * 1024 * 1024) {
+      throw new Error('File size too large');
+    }
+  }
 }

@@ -1,6 +1,47 @@
 import { Request, Response, NextFunction } from 'express';
-import { redisClient } from '@/config/redis';
+// import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
+import crypto from 'crypto';
+import '../types/express-session';
+
+export const csrfProtection = (
+  req: Request & { session?: any },
+  res: Response,
+  next: NextFunction
+) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+
+  const token = req.headers['x-csrf-token'] as string;
+  const sessionToken = req.session?.csrfToken;
+
+  if (!token || !sessionToken || token !== sessionToken) {
+    return res.status(403).json({
+      error: {
+        code: 'CSRF_TOKEN_INVALID',
+        message: 'Invalid CSRF token',
+      },
+    });
+  }
+
+  next();
+};
+
+export const generateCsrfToken = (
+  req: Request & { session?: any },
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.session) {
+    req.session = {};
+  }
+  if (!req.session.csrfToken) {
+    req.session.csrfToken = crypto.randomBytes(32).toString('hex');
+  }
+  res.locals.csrfToken = req.session.csrfToken;
+  next();
+};
 
 export const idempotency = (req: Request, res: Response, next: NextFunction) => {
   const key = req.headers['idempotency-key'] as string;
@@ -50,7 +91,7 @@ export const sanitizeInput = (req: Request, res: Response, next: NextFunction) =
     }
     if (obj && typeof obj === 'object') {
       const sanitized: any = {};
-      for (const key in obj) {
+      for (const key of Object.keys(obj)) {
         sanitized[key] = sanitize(obj[key]);
       }
       return sanitized;

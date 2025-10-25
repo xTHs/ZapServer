@@ -1,5 +1,21 @@
 import { Request, Response } from 'express';
 import { redisClient } from '@/config/redis';
+import { logger } from '@/utils/logger';
+
+// Safe JSON parsing to prevent deserialization attacks
+const safeJsonParse = (jsonString: string): any => {
+  try {
+    return JSON.parse(jsonString, (key, value) => {
+      // Prevent prototype pollution
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        return undefined;
+      }
+      return value;
+    });
+  } catch (error) {
+    return null;
+  }
+};
 
 export class PublicController {
   getLanding = async (req: Request, res: Response) => {
@@ -8,7 +24,10 @@ export class PublicController {
     try {
       const cached = await redisClient.get(cacheKey);
       if (cached) {
-        return res.json(JSON.parse(cached));
+        const parsedData = safeJsonParse(cached);
+        if (parsedData) {
+          return res.json(parsedData);
+        }
       }
 
       const landingData = {
@@ -29,12 +48,19 @@ export class PublicController {
         heroImages: ['/images/hero1.jpg', '/images/hero2.jpg', '/images/hero3.jpg'],
       };
 
-      await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(landingData));
+      // Cache with error handling to prevent resource leaks
+      try {
+        await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(landingData));
+      } catch (cacheError: any) {
+        logger.warn('Failed to cache landing data', { error: cacheError.message });
+      }
+
       res.json(landingData);
-    } catch (error) {
+    } catch (error: any) {
+      logger.error('Landing page error', { error: error.message });
       res.status(500).json({
         error: {
-          code: 'INTERNAL',
+          code: 'INTERNAL_ERROR',
           message: 'Erro interno do servidor',
         },
       });
@@ -42,48 +68,92 @@ export class PublicController {
   };
 
   getMenu = async (req: Request, res: Response) => {
-    const menuData = {
-      items: [
-        { label: 'Início', path: '/', icon: 'home' },
-        { label: 'Serviços', path: '/services', icon: 'services' },
-        { label: 'Como Funciona', path: '/how-it-works', icon: 'info' },
-        { label: 'Contato', path: '/contact', icon: 'contact' },
-      ],
-    };
-    res.json(menuData);
+    try {
+      const menuData = {
+        items: [
+          { label: 'Início', path: '/', icon: 'home' },
+          { label: 'Serviços', path: '/services', icon: 'services' },
+          { label: 'Como Funciona', path: '/how-it-works', icon: 'info' },
+          { label: 'Contato', path: '/contact', icon: 'contact' },
+        ],
+      };
+      res.json(menuData);
+    } catch (error: any) {
+      logger.error('Menu data error', { error: error.message });
+      res.status(500).json({
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Erro interno do servidor',
+        },
+      });
+    }
   };
 
   getLinks = async (req: Request, res: Response) => {
-    const linksData = {
-      social: [
-        { name: 'Facebook', url: 'https://facebook.com/zapserver' },
-        { name: 'Instagram', url: 'https://instagram.com/zapserver' },
-        { name: 'Twitter', url: 'https://twitter.com/zapserver' },
-      ],
-      legal: [
-        { name: 'Termos de Uso', url: '/terms' },
-        { name: 'Política de Privacidade', url: '/privacy' },
-        { name: 'FAQ', url: '/faq' },
-      ],
-    };
-    res.json(linksData);
+    try {
+      const linksData = {
+        social: [
+          { name: 'Facebook', url: 'https://facebook.com/zapserver' },
+          { name: 'Instagram', url: 'https://instagram.com/zapserver' },
+          { name: 'Twitter', url: 'https://twitter.com/zapserver' },
+        ],
+        legal: [
+          { name: 'Termos de Uso', url: '/terms' },
+          { name: 'Política de Privacidade', url: '/privacy' },
+          { name: 'FAQ', url: '/faq' },
+        ],
+      };
+      res.json(linksData);
+    } catch (error: any) {
+      logger.error('Links data error', { error: error.message });
+      res.status(500).json({
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Erro interno do servidor',
+        },
+      });
+    }
   };
 
   getBreadcrumbs = async (req: Request, res: Response) => {
-    const path = (req.query.path as string) || '/';
-    const segments = path.split('/').filter(Boolean);
+    try {
+      const path = (req.query.path as string) || '/';
 
-    const breadcrumbs = [{ label: 'Início', path: '/' }];
+      // Validate and sanitize path to prevent path traversal
+      if (typeof path !== 'string' || path.length > 200 || path.includes('..')) {
+        return res.status(400).json({
+          error: {
+            code: 'INVALID_PATH',
+            message: 'Invalid path parameter',
+          },
+        });
+      }
 
-    let currentPath = '';
-    segments.forEach((segment) => {
-      currentPath += `/${segment}`;
-      breadcrumbs.push({
-        label: segment.charAt(0).toUpperCase() + segment.slice(1),
-        path: currentPath,
+      const segments = path.split('/').filter(Boolean).slice(0, 10); // Limit segments
+      const breadcrumbs = [{ label: 'Início', path: '/' }];
+
+      let currentPath = '';
+      segments.forEach((segment) => {
+        // Sanitize segment
+        const cleanSegment = segment.replace(/[^a-zA-Z0-9-_]/g, '').substring(0, 50);
+        if (cleanSegment) {
+          currentPath += `/${cleanSegment}`;
+          breadcrumbs.push({
+            label: cleanSegment.charAt(0).toUpperCase() + cleanSegment.slice(1),
+            path: currentPath,
+          });
+        }
       });
-    });
 
-    res.json({ breadcrumbs });
+      res.json({ breadcrumbs });
+    } catch (error: any) {
+      logger.error('Breadcrumbs error', { error: error.message });
+      res.status(500).json({
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Erro interno do servidor',
+        },
+      });
+    }
   };
 }
