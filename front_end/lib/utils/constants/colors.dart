@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+class ConsColors {
+  ConsColors._();
+
+  static const Color primary = Color.fromARGB(255, 255, 216, 43);
+  static const Color primaryText = Color.fromARGB (255, 255, 216, 43);
+  static const Color whiteText = Color(0xFFFFFFFF);
+  static const Color blackText = Color(0xFF000000);
+  static const Color transparent = Colors.transparent;
+  static const Color fadedBlack = Color(0xFF151515);
+  static const Color lilac = Color(0xFFD9C8FF);
+  static const Color deepPurple = Color.fromRGBO(149, 117, 205, 1);
+  static const Color red = Color.fromRGBO(244, 67, 54, 1);
+  static const Color green = Color(0xFF4CAF50);
+
+  static const Color primaryVariant = Color.fromARGB(255, 55, 0, 179);
+  static const Color secondary = Color(0xFF03DAC6);
+  static const Color secondaryVariant = Color(0xFF018786);
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color error = Color(0xFFB00020);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color onSecondary = Color(0xFF000000);
+  static const Color onBackground = Color(0xFF000000);
+  static const Color onSurface = Color(0xFF000000);
+  static const Color onError = Color(0xFFFFFFFF);
+
+  // Additional custom colors
+  static const Color lightGray = Color(0xFFEAE4EE);
+  static const Color darkGray = Color(0xFF212121);
+  static const Color gray = Color(0xFF9E9E9E);
+  static const Color light = Color(0xFFF3F3F3);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color profileAvatarBg = Color(0xFFE9E0F1);
+  static const Color dividerColor = Color(0x14000000); // Colors.black.withOpacity(.08)
+  
+  // Homepage colors
+  static const Color searchBarBackground = Color(0xFFEAE4EE);
+  static const Color iconGrey = Color(0xFFE0E0E0); // Colors.grey.shade300
+  static const Color textGrey = Color(0xFF757575); // Colors.black.withOpacity(.7)
+
+  static const Gradient primaryGradient = LinearGradient(
+    colors: [Color.fromARGB(255, 238, 182, 0), Color.fromARGB(255, 255, 216, 43)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+}

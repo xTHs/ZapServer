@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/constants/text_strings.dart';
+import 'package:front_end/utils/constants/categories.dart';
+import 'category_card.dart';
+import '../../make_services/make_service_page.dart';
+
+class CategoriesSection extends StatelessWidget {
+  const CategoriesSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = AppCategories.all;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          TTexts.categories,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: ConsColors.blackText,
+          ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 140,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: categories.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              return SizedBox(
+                width: 100,
+                child: CategoryCard(
+                  label: categories[index],
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MakeServicePage(
+                          preselectedCategory: categories[index],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
