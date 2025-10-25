@@ -12,6 +12,7 @@ try {
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import session from 'express-session';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import swaggerUi from 'swagger-ui-express';
@@ -24,35 +25,84 @@ import { requestId } from '@/middlewares/requestId';
 import { errorHandler } from '@/middlewares/error';
 import { generalRateLimit } from '@/middlewares/rateLimit';
 import { ChatHandler } from '@/ws/ChatHandler';
-import { specs } from '@/docs/swagger';
+import { completeSpecs } from '@/docs/swagger-complete';
 import routes from '@/routes';
 
 const app = express();
 const server = createServer(app);
+// Validate CORS origins
+const validateCorsOrigins = (origins: string): string[] => {
+  const allowedPatterns = [
+    /^https?:\/\/localhost(:\d+)?$/,
+    /^https?:\/\/127\.0\.0\.1(:\d+)?$/,
+    /^https?:\/\/[\w-]+\.vercel\.app$/,
+  ];
+
+  return origins.split(',').filter((origin) => {
+    const trimmed = origin.trim();
+    return allowedPatterns.some((pattern) => pattern.test(trimmed));
+  });
+};
+
+const corsOrigins = process.env.CORS_ORIGINS
+  ? validateCorsOrigins(process.env.CORS_ORIGINS)
+  : ['http://localhost:9234', 'http://localhost:9567'];
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000'],
+    origin: corsOrigins,
     credentials: true,
   },
 });
 
 // Middlewares
-app.use(helmet());
 app.use(
-  cors({
-    origin: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000'],
-    credentials: true,
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+      },
+    },
   })
 );
+
+app.use(
+  cors({
+    origin: corsOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
+  })
+);
+
+// Session middleware for CSRF protection
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'fallback-secret-change-in-production',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    },
+  })
+);
+
 app.use(express.json({ limit: '10mb' }));
 app.use(requestId);
 app.use(pinoHttp({ logger }));
 app.use(generalRateLimit);
 
 // Security middlewares
-import { auditLog, sanitizeInput } from '@/middlewares/security';
+import { auditLog, sanitizeInput, generateCsrfToken } from '@/middlewares/security';
 app.use(auditLog);
 app.use(sanitizeInput);
+app.use(generateCsrfToken);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -60,7 +110,7 @@ app.get('/health', (req, res) => {
 });
 
 // API Documentation
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(specs));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(completeSpecs));
 
 // API Routes
 app.use('/api/v1', routes);

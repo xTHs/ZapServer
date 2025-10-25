@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  Unique,
+  BeforeInsert,
+} from 'typeorm';
 
 @Entity({ schema: 'core', name: 'mensagem_read' })
 @Unique(['mensagemId', 'serviceId', 'usuarioId'])
@@ -17,4 +24,11 @@ export class MensagemRead {
 
   @CreateDateColumn({ name: 'read_at' })
   readAt!: Date;
+
+  @BeforeInsert()
+  validateRead() {
+    if (!this.mensagemId || !this.serviceId || !this.usuarioId) {
+      throw new Error('Message ID, service ID and user ID are required');
+    }
+  }
 }

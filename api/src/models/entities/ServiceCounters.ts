@@ -1,6 +1,8 @@
-import { Entity, PrimaryColumn, Column, UpdateDateColumn } from 'typeorm';
+import { Entity, PrimaryColumn, Column, UpdateDateColumn, Index, BeforeUpdate } from 'typeorm';
 
 @Entity({ schema: 'core', name: 'service_counters' })
+@Index(['lastMsgAt'])
+@Index(['ratingAvg'])
 export class ServiceCounters {
   @PrimaryColumn({ name: 'service_id', type: 'int' })
   serviceId!: number;
@@ -25,4 +27,13 @@ export class ServiceCounters {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  @BeforeUpdate()
+  calculateRatingAvg() {
+    if (this.ratingCount > 0) {
+      this.ratingAvg = Number((this.ratingSum / this.ratingCount).toFixed(2));
+    } else {
+      this.ratingAvg = 0;
+    }
+  }
 }

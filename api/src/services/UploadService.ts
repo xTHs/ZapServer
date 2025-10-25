@@ -1,5 +1,5 @@
 import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
+import { join, resolve, relative } from 'path';
 import { AppDataSource } from '@/config/database';
 import { Midia } from '@/models/entities/Midia';
 import { FileValidator } from '@/utils/fileValidator';
@@ -42,9 +42,16 @@ export class UploadService {
       throw new Error('File too large');
     }
 
-    // 4. Generate safe filename
+    // 4. Generate safe filename and validate path
     const safeFilename = FileValidator.generateSafeFilename(originalName);
-    const filePath = join(this.uploadDir, safeFilename);
+    const uploadDirResolved = resolve(this.uploadDir);
+    const filePath = join(uploadDirResolved, safeFilename);
+
+    // Prevent path traversal attacks
+    const relativePath = relative(uploadDirResolved, filePath);
+    if (relativePath.startsWith('..') || resolve(filePath) !== filePath) {
+      throw new Error('Invalid file path');
+    }
 
     try {
       // 5. Ensure upload directory exists
@@ -87,37 +94,56 @@ export class UploadService {
   }
 
   async getServiceFiles(serviceId: number) {
-    const files = await this.midiaRepository.find({
-      where: { serviceId },
-      order: { createdAt: 'DESC' },
-    });
+    try {
+      if (!serviceId || isNaN(serviceId) || serviceId <= 0) {
+        throw new Error('Valid service ID is required');
+      }
 
-    return files.map((file) => ({
-      id: file.id,
-      filename: file.objectKey,
-      mimeType: file.mimeType,
-      size: file.fileSize,
-      url: `/uploads/${file.objectKey}`,
-      uploadedAt: file.createdAt,
-    }));
+      const files = await this.midiaRepository.find({
+        where: { serviceId },
+        order: { createdAt: 'DESC' },
+        take: 100, // Limit results for performance
+      });
+
+      return files.map((file) => ({
+        id: file.id,
+        filename: file.objectKey,
+        mimeType: file.mimeType,
+        size: file.fileSize,
+        url: `/uploads/${encodeURIComponent(file.objectKey)}`, // Encode filename for safety
+        uploadedAt: file.createdAt,
+      }));
+    } catch (error: any) {
+      logger.error('Failed to get service files', { error: error.message, serviceId });
+      throw new Error('Failed to retrieve files');
+    }
   }
 
   async deleteFile(fileId: string, userId: number) {
-    const file = await this.midiaRepository.findOne({
-      where: { id: fileId, usuarioId: userId },
-    });
+    try {
+      if (!fileId || !userId) {
+        throw new Error('File ID and user ID are required');
+      }
 
-    if (!file) {
-      throw new Error('File not found or access denied');
+      const file = await this.midiaRepository.findOne({
+        where: { id: fileId, usuarioId: userId },
+      });
+
+      if (!file) {
+        throw new Error('File not found or access denied');
+      }
+
+      // Soft delete (keep file, mark as deleted)
+      await this.midiaRepository.remove(file);
+
+      logger.info('File deleted successfully', {
+        fileId,
+        filename: file.objectKey,
+        userId,
+      });
+    } catch (error: any) {
+      logger.error('Failed to delete file', { error: error.message, fileId, userId });
+      throw error;
     }
-
-    // Soft delete (keep file, mark as deleted)
-    await this.midiaRepository.remove(file);
-
-    logger.info('File deleted', {
-      fileId,
-      filename: file.objectKey,
-      userId,
-    });
   }
 }

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PaymentController } from '@/controllers/PaymentController';
 import { validate } from '@/middlewares/validation';
 import { authenticate } from '@/middlewares/auth';
+import { csrfProtection } from '@/middlewares/security';
 import { z } from 'zod';
 
 const router = Router();
@@ -14,63 +15,18 @@ const createPaymentSchema = z.object({
   provider: z.enum(['stripe', 'mercadopago']).optional(),
 });
 
-/**
- * @swagger
- * /payments:
- *   post:
- *     tags: [Payments]
- *     summary: Criar pagamento
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [service_id, amount, payment_method]
- *             properties:
- *               service_id:
- *                 type: integer
- *               amount:
- *                 type: number
- *               payment_method:
- *                 type: string
- *                 enum: [pix, credit_card, debit_card]
- *               provider:
- *                 type: string
- *                 enum: [stripe, mercadopago]
- *     responses:
- *       201:
- *         description: Pagamento criado
- */
-router.post('/', authenticate, validate(createPaymentSchema), paymentController.createPayment);
+router.post(
+  '/',
+  authenticate,
+  csrfProtection,
+  validate(createPaymentSchema),
+  paymentController.createPayment
+);
 
-/**
- * @swagger
- * /payments/{paymentId}/status:
- *   get:
- *     tags: [Payments]
- *     summary: Status do pagamento
- *     parameters:
- *       - in: path
- *         name: paymentId
- *         required: true
- *         schema:
- *           type: string
- *       - in: query
- *         name: provider
- *         schema:
- *           type: string
- *           enum: [stripe, mercadopago]
- *     responses:
- *       200:
- *         description: Status do pagamento
- */
 router.get('/:paymentId/status', paymentController.getPaymentStatus);
 
-// Webhooks (sem auth)
 router.post('/webhook/stripe', paymentController.webhookStripe);
+
 router.post('/webhook/mercadopago', paymentController.webhookMercadoPago);
 
 export default router;
