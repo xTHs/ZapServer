@@ -90,12 +90,16 @@ async function bootstrap() {
     await initDatabase(); 
     console.log('Database connected successfully');
      
-    try {
-      await connectRedis();
-      console.log('Redis connected successfully');
-    } catch (redisError) {
-      console.warn('Redis connection failed, continuing without Redis:', redisError);
-    }
+   try {
+  if (process.env.REDIS_URL) {
+    await connectRedis();
+    console.log('Redis connected successfully');
+  } else {
+    console.log('Redis not configured; continuing without Redis');
+  }
+} catch (redisError) {
+  console.warn('Redis connection failed, continuing without Redis:', redisError);
+}
 
     // Start server
     server.listen(PORT, () => {
