@@ -3,6 +3,8 @@ import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:get/get.dart';
 import 'category_card.dart';
 import '../../make_services/make_service_page.dart';
+import '../../open_orders/open_orders_page.dart';
+import '../../../controllers/auth_controller.dart';
 import '../../../../../common/widgets/base/section_title.dart';
 
 class RecommendedSection extends StatelessWidget {
@@ -33,7 +35,16 @@ class RecommendedSection extends StatelessWidget {
                 width: 100,
                 child: CategoryCard(
                   label: _recommendedCategories[index],
-                  onTap: () => Get.to(() => MakeServicePage(preselectedCategory: _recommendedCategories[index])),
+                  onTap: () {
+                    final authController = Get.find<AuthController>();
+                    final userType = authController.user.value?.tipo;
+                    
+                    if (userType == 'prestador') {
+                      Get.to(() => OpenOrdersPage(selectedCategory: _recommendedCategories[index]));
+                    } else {
+                      Get.to(() => MakeServicePage(preselectedCategory: _recommendedCategories[index]));
+                    }
+                  },
                 ),
               );
             },

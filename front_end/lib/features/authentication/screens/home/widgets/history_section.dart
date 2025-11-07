@@ -21,7 +21,7 @@ class HistorySection extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         ...List.generate(
-          5,
+          3,
           (index) => const Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: HistoryTile(),

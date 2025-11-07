@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'profile_tile.dart';
@@ -11,6 +12,7 @@ import '../../menu/history/history_page.dart';
 import '../../menu/terms/terms_page.dart';
 import '../../menu/privacy/privacy_page.dart';
 import '../../menu/contact/contact_page.dart';
+import '../../../controllers/auth_controller.dart';
 
 class ProfileActions extends StatelessWidget {
   const ProfileActions({super.key, this.onLogout});
@@ -101,12 +103,26 @@ class ProfileActions extends StatelessWidget {
           
           const BaseDivider(indent: 56),
           
-          ProfileTile(
-            icon: Icons.groups_outlined,
-            title: TTexts.workWithUs,
-            textColor: ConsColors.primary,
-            onTap: () {}, // TODO: Implementar tela
-          ),
+          Obx(() {
+            final authController = Get.find<AuthController>();
+            final userType = authController.user.value?.tipo;
+            
+            if (userType == 'prestador') {
+              return ProfileTile(
+                icon: Icons.person_outline,
+                title: 'Voltar a ser Cliente',
+                textColor: ConsColors.primary,
+                onTap: () => authController.becomeClient(),
+              );
+            } else {
+              return ProfileTile(
+                icon: Icons.groups_outlined,
+                title: TTexts.workWithUs,
+                textColor: ConsColors.primary,
+                onTap: () => Navigator.pushNamed(context, '/become-provider'),
+              );
+            }
+          }),
           
           const BaseDivider(indent: 56),
           ProfileTile(

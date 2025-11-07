@@ -24,6 +24,7 @@ class _SignUpFormState extends State<SignUpForm> {
   final AuthController _authController = Get.find<AuthController>();
 
   String? _genero;
+
   bool _acceptTerms = false;
   bool _obscurePassword = true;
 
@@ -64,7 +65,7 @@ class _SignUpFormState extends State<SignUpForm> {
         email: _emailController.text.trim(),
         telefone: _phoneController.text.trim(),
         senha: _passwordController.text,
-        tipo: 'cliente', // Por padrão, cadastrar como cliente
+        tipo: 'cliente',
       );
     }
   }

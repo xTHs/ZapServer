@@ -4,6 +4,8 @@ import 'package:front_end/utils/constants/categories.dart';
 import 'package:get/get.dart';
 import 'category_tile.dart';
 import '../../make_services/make_service_page.dart';
+import '../../open_orders/open_orders_page.dart';
+import '../../../controllers/auth_controller.dart';
 import '../../../../../common/widgets/base/section_title.dart';
 
 class AllCategoriesSection extends StatelessWidget {
@@ -26,7 +28,16 @@ class AllCategoriesSection extends StatelessWidget {
             child: CategoryTile(
               icon: _categoryIcons[i],
               title: _allCategories[i],
-              onTap: () => Get.to(() => MakeServicePage(preselectedCategory: _allCategories[i])),
+              onTap: () {
+                final authController = Get.find<AuthController>();
+                final userType = authController.user.value?.tipo;
+                
+                if (userType == 'prestador') {
+                  Get.to(() => OpenOrdersPage(selectedCategory: _allCategories[i]));
+                } else {
+                  Get.to(() => MakeServicePage(preselectedCategory: _allCategories[i]));
+                }
+              },
             ),
           ),
         ),
