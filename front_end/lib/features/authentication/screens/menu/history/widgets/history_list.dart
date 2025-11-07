@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
-import '../../../../../../common/widgets/service_widgets/order_tile.dart';
 
 class HistoryList extends StatelessWidget {
   const HistoryList({super.key});
@@ -22,12 +21,27 @@ class HistoryList extends StatelessWidget {
         const SizedBox(height: 16),
         
         ...List.generate(
-          5,
-          (index) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: OrderTile(
-              title: '${TTexts.servicesTab} ${index + 1} - ${TTexts.serviceCompleted}',
-              onTap: () {},
+          3,
+          (index) => Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Colors.green),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Serviço ${index + 1} - Concluído',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

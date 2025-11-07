@@ -2,6 +2,8 @@ import 'package:front_end/features/authentication/screens/home/home_page.dart';
 import 'package:front_end/features/authentication/screens/search/search_page.dart';
 import 'package:front_end/features/authentication/screens/services/service_page.dart';
 import 'package:front_end/features/authentication/screens/profilemenu/profile_page.dart';
+import 'package:front_end/features/authentication/screens/open_orders/open_orders_page.dart';
+import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:flutter/material.dart';
@@ -33,24 +35,7 @@ class NavigationMenu extends StatelessWidget {
             backgroundColor: ConsColors.primary,
             indicatorColor: ConsColors.blackText.withValues(alpha: 0.2),
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Iconsax.home, color: ConsColors.blackText),
-              label: TTexts.home,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.search, color: ConsColors.blackText),
-              label: TTexts.searchTab,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.work_outline, color: ConsColors.blackText),
-              label: TTexts.servicesTab,
-            ),
-            NavigationDestination(
-              icon: Icon(Iconsax.user, color: ConsColors.blackText),
-              label: TTexts.profile,
-            ),
-          ],
+          destinations: controller.destinations,
           ),
         ),
       ),
@@ -61,11 +46,69 @@ class NavigationMenu extends StatelessWidget {
 
 class NavigationController extends GetxController {
   final RxInt selectedIndex = 0.obs;
+  final AuthController authController = Get.find<AuthController>();
 
-  final screens = [
-    const HomePage(),
-    const SearchScreen(),
-    const ServicePage(),
-    const ProfileScreen(),
-  ];
+  List<Widget> get screens {
+    final userType = authController.user.value?.tipo;
+    
+    if (userType == 'prestador') {
+      return [
+        const HomePage(),
+        const SearchScreen(),
+        const OpenOrdersPage(),
+        const ProfileScreen(),
+      ];
+    } else {
+      return [
+        const HomePage(),
+        const SearchScreen(),
+        const ServicePage(),
+        const ProfileScreen(),
+      ];
+    }
+  }
+
+  List<NavigationDestination> get destinations {
+    final userType = authController.user.value?.tipo;
+    
+    if (userType == 'prestador') {
+      return [
+        NavigationDestination(
+          icon: Icon(Iconsax.home, color: ConsColors.blackText),
+          label: TTexts.home,
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.search, color: ConsColors.blackText),
+          label: TTexts.searchTab,
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.assignment, color: ConsColors.blackText),
+          label: 'Pedidos',
+        ),
+        NavigationDestination(
+          icon: Icon(Iconsax.user, color: ConsColors.blackText),
+          label: TTexts.profile,
+        ),
+      ];
+    } else {
+      return [
+        NavigationDestination(
+          icon: Icon(Iconsax.home, color: ConsColors.blackText),
+          label: TTexts.home,
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.search, color: ConsColors.blackText),
+          label: TTexts.searchTab,
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.work_outline, color: ConsColors.blackText),
+          label: TTexts.servicesTab,
+        ),
+        NavigationDestination(
+          icon: Icon(Iconsax.user, color: ConsColors.blackText),
+          label: TTexts.profile,
+        ),
+      ];
+    }
+  }
 }

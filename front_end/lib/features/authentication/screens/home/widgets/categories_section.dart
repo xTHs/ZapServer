@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:front_end/utils/constants/categories.dart';
 import 'category_card.dart';
 import '../../make_services/make_service_page.dart';
+import '../../open_orders/open_orders_page.dart';
+import '../../../controllers/auth_controller.dart';
 
 class CategoriesSection extends StatelessWidget {
   const CategoriesSection({super.key});
@@ -36,14 +39,28 @@ class CategoriesSection extends StatelessWidget {
                 child: CategoryCard(
                   label: categories[index],
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MakeServicePage(
-                          preselectedCategory: categories[index],
+                    final authController = Get.find<AuthController>();
+                    final userType = authController.user.value?.tipo;
+                    
+                    if (userType == 'prestador') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OpenOrdersPage(
+                            selectedCategory: categories[index],
+                          ),
                         ),
-                      ),
-                    );
+                      );
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MakeServicePage(
+                            preselectedCategory: categories[index],
+                          ),
+                        ),
+                      );
+                    }
                   },
                 ),
               );

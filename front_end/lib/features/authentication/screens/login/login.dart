@@ -31,6 +31,19 @@ class LoginScreen extends StatelessWidget {
 
               /// Footer
               const TSocialButtons(),
+              
+              const SizedBox(height: TSizes.spaceBtwSections),
+              
+              /// Provider Registration Link
+              TextButton(
+                onPressed: () => Navigator.pushNamed(context, '/provider-signup'),
+                child: const Text(
+                  'Quer ser um prestador? Cadastre-se aqui',
+                  style: TextStyle(
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

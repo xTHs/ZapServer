@@ -4,6 +4,8 @@ import 'package:get_storage/get_storage.dart';
 
 import 'package:front_end/features/authentication/screens/login/login.dart';
 import 'package:front_end/features/authentication/screens/signup/signup.dart';
+import 'package:front_end/features/authentication/screens/provider_signup/provider_signup.dart';
+import 'package:front_end/features/authentication/screens/become_provider/become_provider_page.dart';
 import 'package:front_end/features/authentication/screens/navigation/navigation_menu.dart';
 import 'package:front_end/utils/theme/theme.dart';
 import 'package:front_end/features/authentication/controllers/auth_controller.dart';
@@ -23,6 +25,8 @@ class App extends StatelessWidget {
       getPages: [
         GetPage(name: LoginScreen.route, page: () => const LoginScreen()),
         GetPage(name: SignupScreen.route, page: () => const SignupScreen()),
+        GetPage(name: ProviderSignupScreen.route, page: () => const ProviderSignupScreen()),
+        GetPage(name: BecomeProviderPage.route, page: () => const BecomeProviderPage()),
         GetPage(name: NavigationMenu.route, page: () => const NavigationMenu()),
       ],
     );

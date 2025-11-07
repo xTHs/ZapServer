@@ -160,4 +160,90 @@ class AuthController extends GetxController {
     // Mock service usa dados locais
     user.value = _authService.getCurrentUser();
   }
+
+  // Converter cliente em prestador
+  Future<void> becomeProvider() async {
+    try {
+      isLoading.value = true;
+      
+      if (user.value != null && user.value!.tipo == 'cliente') {
+        // Simular conversão para prestador
+        final updatedUser = UserModel(
+          id: user.value!.id,
+          nome: user.value!.nome,
+          email: user.value!.email,
+          tipo: 'prestador',
+          latitude: user.value!.latitude,
+          longitude: user.value!.longitude,
+          raioKm: user.value!.raioKm,
+          ativo: user.value!.ativo,
+          createdAt: user.value!.createdAt,
+          updatedAt: DateTime.now(),
+        );
+        
+        user.value = updatedUser;
+        
+        Get.snackbar(
+          'Sucesso',
+          'Agora você é um prestador de serviços!',
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+        
+        // Voltar para tela principal
+        Get.offAllNamed(NavigationMenu.route);
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Erro',
+        'Erro ao converter conta: ${e.toString()}',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Converter prestador em cliente
+  Future<void> becomeClient() async {
+    try {
+      isLoading.value = true;
+      
+      if (user.value != null && user.value!.tipo == 'prestador') {
+        final updatedUser = UserModel(
+          id: user.value!.id,
+          nome: user.value!.nome,
+          email: user.value!.email,
+          tipo: 'cliente',
+          latitude: user.value!.latitude,
+          longitude: user.value!.longitude,
+          raioKm: user.value!.raioKm,
+          ativo: user.value!.ativo,
+          createdAt: user.value!.createdAt,
+          updatedAt: DateTime.now(),
+        );
+        
+        user.value = updatedUser;
+        
+        Get.snackbar(
+          'Sucesso',
+          'Agora você é um cliente!',
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+        
+        Get.offAllNamed(NavigationMenu.route);
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Erro',
+        'Erro ao converter conta: ${e.toString()}',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }
