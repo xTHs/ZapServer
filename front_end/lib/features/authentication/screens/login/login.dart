@@ -38,7 +38,7 @@ class LoginScreen extends StatelessWidget {
               TextButton(
                 onPressed: () => Navigator.pushNamed(context, '/provider-signup'),
                 child: const Text(
-                  'Quer ser um prestador? Cadastre-se aqui',
+                  TTexts.providerRegistrationLink,
                   style: TextStyle(
                     decoration: TextDecoration.underline,
                   ),

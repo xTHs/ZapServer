@@ -7,7 +7,7 @@ class ConsColors {
   static const Color primaryText = Color.fromARGB (255, 255, 216, 43);
   static const Color whiteText = Color(0xFFFFFFFF);
   static const Color blackText = Color(0xFF000000);
-  static const Color transparent = Colors.transparent;
+
   static const Color fadedBlack = Color(0xFF151515);
   static const Color lilac = Color(0xFFD9C8FF);
   static const Color deepPurple = Color.fromRGBO(149, 117, 205, 1);
@@ -39,6 +39,11 @@ class ConsColors {
   static const Color searchBarBackground = Color(0xFFEAE4EE);
   static const Color iconGrey = Color(0xFFE0E0E0); // Colors.grey.shade300
   static const Color textGrey = Color(0xFF757575); // Colors.black.withOpacity(.7)
+
+  // Standard Flutter Colors equivalents
+  static const Color blue = Color(0xFF2196F3);
+  static const Color orange = Color(0xFFFF9800);
+  static const Color transparent = Color(0x00000000);
 
   static const Gradient primaryGradient = LinearGradient(
     colors: [Color.fromARGB(255, 238, 182, 0), Color.fromARGB(255, 255, 216, 43)],

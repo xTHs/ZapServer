@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/constants/text_strings.dart';
 
 class ServiceDetailPage extends StatelessWidget {
   final Map<String, dynamic> service;
@@ -13,7 +14,7 @@ class ServiceDetailPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: ConsColors.primary,
         title: const Text(
-          'Detalhes do Pedido',
+          TTexts.serviceDetailsTitle,
           style: TextStyle(
             color: ConsColors.blackText,
             fontWeight: FontWeight.w600,
@@ -44,7 +45,7 @@ class ServiceDetailPage extends StatelessWidget {
               child: Text(
                 service['status'],
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: ConsColors.white,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -53,7 +54,7 @@ class ServiceDetailPage extends StatelessWidget {
             const SizedBox(height: 24),
             
             const Text(
-              'Descrição:',
+              TTexts.descriptionLabel,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -68,7 +69,7 @@ class ServiceDetailPage extends StatelessWidget {
             const SizedBox(height: 24),
             
             const Text(
-              'Criado em:',
+              TTexts.createdAtLabel,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -85,7 +86,7 @@ class ServiceDetailPage extends StatelessWidget {
             Row(
               children: [
                 const Text(
-                  'Categoria: ',
+                  TTexts.categoryLabel,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -110,7 +111,7 @@ class ServiceDetailPage extends StatelessWidget {
             
             const Spacer(),
             
-            if (service['status'] != 'Concluído')
+            if (service['status'] != TTexts.statusCompleted)
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -118,11 +119,11 @@ class ServiceDetailPage extends StatelessWidget {
                     _showCancelDialog(context);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
+                    backgroundColor: ConsColors.red,
+                    foregroundColor: ConsColors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: const Text('Cancelar Pedido'),
+                  child: const Text(TTexts.cancelOrderButton),
                 ),
               ),
           ],
@@ -134,13 +135,13 @@ class ServiceDetailPage extends StatelessWidget {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'Aberto':
-        return Colors.blue;
+        return ConsColors.blue;
       case 'Em andamento':
-        return Colors.orange;
+        return ConsColors.orange;
       case 'Concluído':
-        return Colors.green;
+        return ConsColors.green;
       default:
-        return Colors.grey;
+        return ConsColors.gray;
     }
   }
 
@@ -148,12 +149,12 @@ class ServiceDetailPage extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancelar Pedido'),
-        content: const Text('Tem certeza que deseja cancelar este pedido?'),
+        title: const Text(TTexts.cancelOrderTitle),
+        content: const Text(TTexts.cancelOrderMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Não'),
+            child: const Text(TTexts.no),
           ),
           TextButton(
             onPressed: () {
@@ -161,12 +162,12 @@ class ServiceDetailPage extends StatelessWidget {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Pedido cancelado com sucesso!'),
-                  backgroundColor: Colors.red,
+                  content: Text(TTexts.orderCancelledSuccess),
+                  backgroundColor: ConsColors.red,
                 ),
               );
             },
-            child: const Text('Sim'),
+            child: const Text(TTexts.yes),
           ),
         ],
       ),
