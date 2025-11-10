@@ -6,10 +6,11 @@ class CustomButton extends StatelessWidget {
     super.key,
     required this.text,
     required this.onPressed,
-    this.backgroundColor = Colors.black,
+    this.backgroundColor = ConsColors.blackText,
     this.textColor = ConsColors.primary,
     this.borderColor,
     this.width = double.infinity,
+    this.isLoading = false,
   });
 
   final String text;
@@ -18,22 +19,36 @@ class CustomButton extends StatelessWidget {
   final Color textColor;
   final Color? borderColor;
   final double width;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: textColor,
           side: borderColor != null ? BorderSide(color: borderColor!, width: 2) : null,
+          padding: const EdgeInsets.symmetric(vertical: 16),
         ),
-        child: Text(
-          text,
-          style: TextStyle(color: textColor),
-        ),
+        child: isLoading
+            ? SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                ),
+              )
+            : Text(
+                text,
+                style: TextStyle(
+                  color: textColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
       ),
     );
   }

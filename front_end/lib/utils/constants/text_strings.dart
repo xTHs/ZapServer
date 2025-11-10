@@ -160,6 +160,39 @@ class TTexts {
   static const String publishService        = "Publicar Pedido";
   static const String servicePublishedSuccessfully = "Pedido publicado com sucesso!";
 
+  // -- Become Provider
+  static const String becomeProviderTitle    = "Torne-se um Prestador";
+  static const String becomeProviderSubtitle = "Você já tem uma conta como cliente. Quer começar a oferecer serviços também?";
+  static const String providerBenefitsTitle  = "Como Prestador você poderá:";
+  static const String becomeProviderButton   = "Tornar-me Prestador";
+  static const String providerBenefit1       = "• Ver pedidos de serviços abertos";
+  static const String providerBenefit2       = "• Aceitar trabalhos";
+  static const String providerBenefit3       = "• Gerenciar sua agenda";
+  static const String providerBenefit4       = "• Receber pagamentos";
+
+  // -- Service Detail
+  static const String serviceDetailsTitle    = "Detalhes do Pedido";
+  static const String descriptionLabel       = "Descrição:";
+  static const String createdAtLabel         = "Criado em:";
+  static const String categoryLabel          = "Categoria: ";
+  static const String cancelOrderButton      = "Cancelar Pedido";
+  static const String cancelOrderTitle       = "Cancelar Pedido";
+  static const String cancelOrderMessage     = "Tem certeza que deseja cancelar este pedido?";
+  static const String no                     = "Não";
+  static const String yes                    = "Sim";
+  static const String orderCancelledSuccess  = "Pedido cancelado com sucesso!";
+
+  // -- Order Card
+  static const String clientLabel            = "Cliente: ";
+  static const String acceptOrderButton      = "Aceitar Pedido";
+  static const String orderAcceptedSuccess   = "aceito!";
+
+  // -- Provider Registration
+  static const String providerRegistrationLink = "Quer ser um prestador? Cadastre-se aqui";
+
+  // -- Status Labels
+  static const String statusCompleted        = "Concluído";
+
   // -- History
   static const String completedServices = "Serviços Concluídos";
   static const String serviceCompleted = "Concluído";

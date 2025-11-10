@@ -47,7 +47,7 @@ class ServiceCard extends StatelessWidget {
                     service['status'],
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Colors.white,
+                      color: ConsColors.white,
                     ),
                   ),
                 ),
@@ -58,7 +58,7 @@ class ServiceCard extends StatelessWidget {
               service['description'],
               style: const TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: ConsColors.gray,
               ),
               ),
               const SizedBox(height: 8),
@@ -86,13 +86,13 @@ class ServiceCard extends StatelessWidget {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'Aberto':
-        return Colors.blue;
+        return ConsColors.blue;
       case 'Em andamento':
-        return Colors.orange;
+        return ConsColors.orange;
       case 'Concluído':
-        return Colors.green;
+        return ConsColors.green;
       default:
-        return Colors.grey;
+        return ConsColors.gray;
     }
   }
 }

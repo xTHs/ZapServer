@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/constants/text_strings.dart';
 
 class OrderCard extends StatelessWidget {
   final Map<String, dynamic> order;
@@ -48,25 +49,25 @@ class OrderCard extends StatelessWidget {
               order['description'],
               style: const TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: ConsColors.gray,
               ),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.location_on, size: 16, color: Colors.grey),
+                const Icon(Icons.location_on, size: 16, color: ConsColors.gray),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     order['address'],
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(fontSize: 12, color: ConsColors.gray),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Cliente: ${order['clientName']}',
+              '${TTexts.clientLabel}${order['clientName']}',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 12),
@@ -76,7 +77,7 @@ class OrderCard extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Pedido #${order['id']} aceito!'),
+                      content: Text('Pedido #${order['id']} ${TTexts.orderAcceptedSuccess}'),
                       backgroundColor: ConsColors.green,
                     ),
                   );
@@ -85,7 +86,7 @@ class OrderCard extends StatelessWidget {
                   backgroundColor: ConsColors.primary,
                   foregroundColor: ConsColors.blackText,
                 ),
-                child: const Text('Aceitar Pedido'),
+                child: const Text(TTexts.acceptOrderButton),
               ),
             ),
           ],

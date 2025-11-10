@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/constants/text_strings.dart';
 import 'widgets/make_service_form.dart';
 
 class MakeServicePage extends StatelessWidget {
@@ -14,7 +15,7 @@ class MakeServicePage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: ConsColors.primary,
         title: const Text(
-          'Criar Pedido',
+          TTexts.createService,
           style: TextStyle(
             color: ConsColors.blackText,
             fontWeight: FontWeight.w600,
