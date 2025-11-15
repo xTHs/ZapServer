@@ -44,6 +44,21 @@ class ConsColors {
   static const Color blue = Color(0xFF2196F3);
   static const Color orange = Color(0xFFFF9800);
   static const Color transparent = Color(0x00000000);
+  
+  // Additional colors for snackbars and notifications
+  static const Color success = Color(0xFF4CAF50);
+  static const Color warning = Color(0xFFFF9800);
+  static const Color info = Color(0xFF2196F3);
+  
+  // Grey shades
+  static const Color greyShade300 = Color(0xFFE0E0E0);
+  static const Color greyShade600 = Color(0xFF757575);
+  
+  // Black variants
+  static const Color black = Color(0xFF000000);
+  static const Color blackWithOpacity08 = Color(0x14000000);
+  static const Color blackWithOpacity5 = Color(0x80000000);
+  static const Color blackWithOpacity8 = Color(0xCC000000);
 
   static const Gradient primaryGradient = LinearGradient(
     colors: [Color.fromARGB(255, 238, 182, 0), Color.fromARGB(255, 255, 216, 43)],

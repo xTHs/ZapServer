@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../data/services/mock_auth_service.dart';
+import '../../../data/services/auth_service.dart';
+import '../../../utils/constants/colors.dart';
 import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 import '../screens/navigation/navigation_menu.dart';
@@ -9,7 +9,7 @@ import '../screens/login/login.dart';
 class AuthController extends GetxController {
   static AuthController get instance => Get.find();
 
-  final MockAuthService _authService = MockAuthService();
+  final AuthService _authService = AuthService();
 
   // Observables
   final Rx<UserModel?> user = Rx<UserModel?>(null);
@@ -43,8 +43,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Sucesso',
         'Login realizado com sucesso!',
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.success,
+        colorText: ConsColors.white,
       );
 
       // Navegar para a tela principal
@@ -60,8 +60,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Erro de Conexão',
         errorMessage,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.red,
+        colorText: ConsColors.white,
         duration: const Duration(seconds: 5),
       );
     } finally {
@@ -102,8 +102,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Sucesso',
         'Cadastro realizado com sucesso!',
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.success,
+        colorText: ConsColors.white,
       );
 
       // Navegar para a tela principal
@@ -112,8 +112,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Erro',
         e.toString().replaceAll('Exception: ', ''),
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.red,
+        colorText: ConsColors.white,
       );
     } finally {
       isLoading.value = false;
@@ -132,8 +132,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Sucesso',
         'Logout realizado com sucesso!',
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.success,
+        colorText: ConsColors.white,
       );
 
       // Navegar para a tela de login
@@ -142,8 +142,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Erro',
         'Erro ao fazer logout: ${e.toString()}',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.red,
+        colorText: ConsColors.white,
       );
     } finally {
       isLoading.value = false;
@@ -186,8 +186,8 @@ class AuthController extends GetxController {
         Get.snackbar(
           'Sucesso',
           'Agora você é um prestador de serviços!',
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
+          backgroundColor: ConsColors.success,
+          colorText: ConsColors.white,
         );
         
         // Voltar para tela principal
@@ -197,8 +197,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Erro',
         'Erro ao converter conta: ${e.toString()}',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.red,
+        colorText: ConsColors.white,
       );
     } finally {
       isLoading.value = false;
@@ -229,8 +229,8 @@ class AuthController extends GetxController {
         Get.snackbar(
           'Sucesso',
           'Agora você é um cliente!',
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
+          backgroundColor: ConsColors.success,
+          colorText: ConsColors.white,
         );
         
         Get.offAllNamed(NavigationMenu.route);
@@ -239,8 +239,8 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Erro',
         'Erro ao converter conta: ${e.toString()}',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
+        backgroundColor: ConsColors.red,
+        colorText: ConsColors.white,
       );
     } finally {
       isLoading.value = false;
