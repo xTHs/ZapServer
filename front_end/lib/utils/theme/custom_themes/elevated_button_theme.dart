@@ -6,10 +6,10 @@ class TElevatedButtonTheme {
   static ElevatedButtonThemeData lightElevatedButtonTheme = ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       elevation: 0,
-      backgroundColor: Colors.black,
-      foregroundColor: Colors.white,
-      disabledBackgroundColor: Colors.grey,
-      disabledForegroundColor: Colors.grey,
+      backgroundColor: ConsColors.black,
+      foregroundColor: ConsColors.white,
+      disabledBackgroundColor: ConsColors.gray,
+      disabledForegroundColor: ConsColors.gray,
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ConsColors.primary),
       padding: const EdgeInsets.symmetric(vertical: 18),
       shape: RoundedRectangleBorder(
@@ -20,3 +20,4 @@ class TElevatedButtonTheme {
 
 
 }
+

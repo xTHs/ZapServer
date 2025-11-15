@@ -40,8 +40,8 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
         Get.snackbar(
           TTexts.error,
           TTexts.mustAcceptTerms,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+          backgroundColor: ConsColors.red,
+          colorText: ConsColors.white,
         );
         return;
       }

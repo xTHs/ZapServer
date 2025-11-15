@@ -16,7 +16,7 @@ class TCheckboxTheme {
     }),
     fillColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.selected)) {
-        return Colors.blue;
+        return ConsColors.blue;
       } else {
         return ConsColors.transparent;
       }
@@ -25,3 +25,5 @@ class TCheckboxTheme {
 
 
 }
+
+

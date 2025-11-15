@@ -8,11 +8,11 @@ class TOutlinedButtonTheme {
   static final lightOutlinedButtonTheme = OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       elevation: 0,
-      foregroundColor: Colors.black,
+      foregroundColor: ConsColors.black,
       side: const BorderSide(color: ConsColors.primary),
       textStyle: const TextStyle(
         fontSize: 16,
-        color: Colors.black,
+        color: ConsColors.black,
         fontWeight: FontWeight.w600,
       ),
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
@@ -24,3 +24,5 @@ class TOutlinedButtonTheme {
 
 
 }
+
+

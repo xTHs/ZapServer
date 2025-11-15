@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../controllers/auth_controller.dart';
 import 'package:front_end/utils/validators/form_validators.dart';
+import '../../../../../utils/helpers/location_helper.dart';
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -24,6 +25,9 @@ class _SignUpFormState extends State<SignUpForm> {
   final AuthController _authController = Get.find<AuthController>();
 
   String? _genero;
+  double? _latitude;
+  double? _longitude;
+  bool _locationEnabled = false;
 
   bool _acceptTerms = false;
   bool _obscurePassword = true;
@@ -38,14 +42,14 @@ class _SignUpFormState extends State<SignUpForm> {
     super.dispose();
   }
 
-  void _submit() {
+  void _submit() async {
     if (_formKey.currentState?.validate() ?? false) {
       if (!_acceptTerms) {
         Get.snackbar(
           TTexts.error,
           TTexts.mustAcceptTerms,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+          backgroundColor: ConsColors.red,
+          colorText: ConsColors.white,
         );
         return;
       }
@@ -54,10 +58,19 @@ class _SignUpFormState extends State<SignUpForm> {
         Get.snackbar(
           TTexts.error,
           TTexts.selectGender,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+          backgroundColor: ConsColors.red,
+          colorText: ConsColors.white,
         );
         return;
+      }
+
+      // Capturar localização se habilitada mas ainda não capturada
+      if (_locationEnabled && (_latitude == null || _longitude == null)) {
+        final locationData = await LocationHelper.getLocationData();
+        if (locationData != null) {
+          _latitude = locationData['latitude'];
+          _longitude = locationData['longitude'];
+        }
       }
 
       _authController.register(
@@ -66,7 +79,35 @@ class _SignUpFormState extends State<SignUpForm> {
         telefone: _phoneController.text.trim(),
         senha: _passwordController.text,
         tipo: 'cliente',
+        latitude: _latitude,
+        longitude: _longitude,
+        raioKm: 10,
       );
+    }
+  }
+
+  void _toggleLocation() async {
+    if (!_locationEnabled) {
+      final locationData = await LocationHelper.getLocationData();
+      if (locationData != null) {
+        setState(() {
+          _latitude = locationData['latitude'];
+          _longitude = locationData['longitude'];
+          _locationEnabled = true;
+        });
+        Get.snackbar(
+          'Localização Capturada',
+          'Sua localização foi salva com sucesso!',
+          backgroundColor: ConsColors.success,
+          colorText: ConsColors.white,
+        );
+      }
+    } else {
+      setState(() {
+        _latitude = null;
+        _longitude = null;
+        _locationEnabled = false;
+      });
     }
   }
 
@@ -153,6 +194,50 @@ class _SignUpFormState extends State<SignUpForm> {
               ),
             ),
             validator: TValidator.validatePassword,
+          ),
+          const SizedBox(height: TSizes.spaceBtwInputFields),
+
+          /// 7) Location Toggle
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              border: Border.all(color: ConsColors.greyShade300),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _locationEnabled ? Iconsax.location : Iconsax.location_slash,
+                  color: _locationEnabled ? ConsColors.success : ConsColors.gray,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Compartilhar Localização',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        _locationEnabled 
+                            ? 'Localização capturada ✓' 
+                            : 'Opcional - para encontrar serviços próximos',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: _locationEnabled ? ConsColors.success : ConsColors.greyShade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: _locationEnabled,
+                  onChanged: (value) => _toggleLocation(),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 

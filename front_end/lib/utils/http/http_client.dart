@@ -3,8 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:get_storage/get_storage.dart';
 
 class HttpClient {
-  static const String baseUrl = 'http://10.0.2.2:8847/api'; // Para Android Emulator
-  // static const String baseUrl = 'http://localhost:8847/api'; // Para Web/Desktop
+  // static const String baseUrl = 'http://10.0.2.2:8847/api/v1'; // Para Android Emulator
+  static const String baseUrl = 'http://localhost:8847/api/v1'; // Para Web/Desktop
   final GetStorage _storage = GetStorage();
 
   Future<Map<String, String>> _getHeaders({bool requiresAuth = false}) async {
@@ -18,6 +18,12 @@ class HttpClient {
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
       }
+    }
+
+    // Add CSRF token for web
+    final csrfToken = _storage.read('csrf_token');
+    if (csrfToken != null) {
+      headers['x-csrf-token'] = csrfToken;
     }
 
     return headers;

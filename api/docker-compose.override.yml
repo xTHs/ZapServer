@@ -11,9 +11,5 @@ services:
       - CHOKIDAR_USEPOLLING=true  # Better file watching
     command: npm run dev
     
-  db:
-    environment:
-      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
-    
   redis:
     command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
