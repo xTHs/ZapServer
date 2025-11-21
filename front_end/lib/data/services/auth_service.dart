@@ -1,115 +1,100 @@
-import 'dart:convert';
 import 'package:get_storage/get_storage.dart';
-import '../../utils/http/http_client.dart';
+import '../../core/network/api_client.dart';
 import '../../features/authentication/models/auth_response_model.dart';
 import '../../features/authentication/models/user_model.dart';
+import '../../utils/constants/api_constants.dart';
 
 class AuthService {
-  final HttpClient _httpClient = HttpClient();
+  final ApiClient _apiClient = ApiClient();
   final GetStorage _storage = GetStorage();
 
   // Login
   Future<AuthResponseModel> login(LoginRequest request) async {
     try {
-      final response = await _httpClient.post(
+      final data = await _apiClient.post<Map<String, dynamic>>(
         '/auth/login',
         body: request.toJson(),
       );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final authResponse = AuthResponseModel.fromJson(data);
-        
-        // Salvar tokens no storage
-        await _storage.write('access_token', authResponse.accessToken);
-        await _storage.write('refresh_token', authResponse.refreshToken);
-        await _storage.write('user', authResponse.user.toJson());
-        
-        return authResponse;
-      } else {
-        final error = jsonDecode(response.body);
-        throw Exception(error['error']['message'] ?? 'Erro no login');
-      }
+      final authResponse = AuthResponseModel.fromJson(data);
+      
+      // Salvar tokens no storage
+      await _storage.write(ApiConstants.accessTokenKey, authResponse.accessToken);
+      await _storage.write(ApiConstants.refreshTokenKey, authResponse.refreshToken);
+      await _storage.write(ApiConstants.userDataKey, authResponse.user.toJson());
+      
+      return authResponse;
     } catch (e) {
-      throw Exception('Erro de conexão: $e');
+      throw Exception('Erro ao fazer login: $e');
     }
   }
 
   // Registro
   Future<AuthResponseModel> register(RegisterRequest request) async {
     try {
-      final response = await _httpClient.post(
+      final data = await _apiClient.post<Map<String, dynamic>>(
         '/auth/register',
         body: request.toJson(),
       );
 
-      if (response.statusCode == 201) {
-        final data = jsonDecode(response.body);
-        final authResponse = AuthResponseModel.fromJson(data);
-        
-        // Salvar tokens no storage
-        await _storage.write('access_token', authResponse.accessToken);
-        await _storage.write('refresh_token', authResponse.refreshToken);
-        await _storage.write('user', authResponse.user.toJson());
-        
-        return authResponse;
-      } else {
-        final error = jsonDecode(response.body);
-        throw Exception(error['error']['message'] ?? 'Erro no cadastro');
-      }
+      final authResponse = AuthResponseModel.fromJson(data);
+      
+      // Salvar tokens no storage
+      await _storage.write(ApiConstants.accessTokenKey, authResponse.accessToken);
+      await _storage.write(ApiConstants.refreshTokenKey, authResponse.refreshToken);
+      await _storage.write(ApiConstants.userDataKey, authResponse.user.toJson());
+      
+      return authResponse;
     } catch (e) {
-      throw Exception('Erro de conexão: $e');
+      throw Exception('Erro ao registrar: $e');
     }
   }
 
-  // Refresh Token
+  // Refresh Token (handled automatically by ApiClient)
   Future<AuthResponseModel> refreshToken() async {
     try {
-      final refreshToken = _storage.read('refresh_token');
+      final refreshToken = _storage.read(ApiConstants.refreshTokenKey);
       if (refreshToken == null) {
         throw Exception('Token de refresh não encontrado');
       }
 
-      final response = await _httpClient.post(
+      final data = await _apiClient.post<Map<String, dynamic>>(
         '/auth/refresh',
         body: {'refreshToken': refreshToken},
       );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final authResponse = AuthResponseModel.fromJson(data);
-        
-        // Atualizar tokens no storage
-        await _storage.write('access_token', authResponse.accessToken);
-        await _storage.write('refresh_token', authResponse.refreshToken);
-        await _storage.write('user', authResponse.user.toJson());
-        
-        return authResponse;
-      } else {
-        throw Exception('Erro ao renovar token');
-      }
+      final authResponse = AuthResponseModel.fromJson(data);
+      
+      // Atualizar tokens no storage
+      await _storage.write(ApiConstants.accessTokenKey, authResponse.accessToken);
+      await _storage.write(ApiConstants.refreshTokenKey, authResponse.refreshToken);
+      await _storage.write(ApiConstants.userDataKey, authResponse.user.toJson());
+      
+      return authResponse;
     } catch (e) {
-      throw Exception('Erro de conexão: $e');
+      throw Exception('Erro ao renovar token: $e');
     }
   }
 
   // Logout
   Future<void> logout() async {
     try {
-      await _httpClient.post('/auth/logout', body: {}, requiresAuth: true);
+      await _apiClient.post('/auth/logout', requiresAuth: true);
     } catch (e) {
       // Mesmo se der erro na API, limpar dados locais
     } finally {
       // Limpar dados locais
-      await _storage.remove('access_token');
-      await _storage.remove('refresh_token');
-      await _storage.remove('user');
+      await _storage.remove(ApiConstants.accessTokenKey);
+      await _storage.remove(ApiConstants.refreshTokenKey);
+      await _storage.remove(ApiConstants.userDataKey);
+      await _storage.remove('csrf_token');
+      await _storage.remove('csrf_token_timestamp');
     }
   }
 
   // Obter usuário atual
   UserModel? getCurrentUser() {
-    final userData = _storage.read('user');
+    final userData = _storage.read(ApiConstants.userDataKey);
     if (userData != null) {
       return UserModel.fromJson(Map<String, dynamic>.from(userData));
     }
@@ -118,27 +103,25 @@ class AuthService {
 
   // Verificar se está logado
   bool isLoggedIn() {
-    return _storage.read('access_token') != null;
+    return _storage.read(ApiConstants.accessTokenKey) != null;
   }
 
   // Obter dados do usuário da API
   Future<UserModel> getMe() async {
     try {
-      final response = await _httpClient.get('/auth/me', requiresAuth: true);
+      final data = await _apiClient.get<Map<String, dynamic>>(
+        '/auth/me',
+        requiresAuth: true,
+      );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final user = UserModel.fromJson(data['user']);
-        
-        // Atualizar dados locais
-        await _storage.write('user', user.toJson());
-        
-        return user;
-      } else {
-        throw Exception('Erro ao obter dados do usuário');
-      }
+      final user = UserModel.fromJson(data['user']);
+      
+      // Atualizar dados locais
+      await _storage.write(ApiConstants.userDataKey, user.toJson());
+      
+      return user;
     } catch (e) {
-      throw Exception('Erro de conexão: $e');
+      throw Exception('Erro ao obter dados do usuário: $e');
     }
   }
 }

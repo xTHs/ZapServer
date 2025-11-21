@@ -31,6 +31,7 @@ interface MessageData {
 export class ChatHandler {
   private mensagemRepository = AppDataSource.getRepository(Mensagem);
   private countersRepository = AppDataSource.getRepository(ServiceCounters);
+  private messageRateLimits: Map<number, { count: number; resetAt: number }> = new Map();
 
   constructor(private _io: Server) {
     this.setupMiddleware();
@@ -70,6 +71,23 @@ export class ChatHandler {
     );
   }
 
+  private checkRateLimit(userId: number): boolean {
+    const now = Date.now();
+    const userLimit = this.messageRateLimits.get(userId);
+
+    if (!userLimit || now > userLimit.resetAt) {
+      this.messageRateLimits.set(userId, { count: 1, resetAt: now + 10000 }); // 10 seconds
+      return true;
+    }
+
+    if (userLimit.count >= 10) { // 10 messages per 10 seconds
+      return false;
+    }
+
+    userLimit.count++;
+    return true;
+  }
+
   private sanitizeMessageText(text: string): string {
     if (!text || typeof text !== 'string') return '';
 
@@ -85,6 +103,11 @@ export class ChatHandler {
   private botResponseTimeout: Map<number, any> = new Map();
 
   private handleBotResponse(serviceId: number, text: string, userId: number) {
+    // Prevent bot from responding to itself
+    if (userId === 1) {
+      return;
+    }
+
     // Clear existing timeout for this service
     const existingTimeout = this.botResponseTimeout.get(serviceId);
     if (existingTimeout) {
@@ -97,7 +120,7 @@ export class ChatHandler {
       const timeout = setTimeout(async () => {
         try {
           const botMessage = await this.saveMessage({
-            serviceId,
+            servicoId: serviceId,
             remetenteId: 1, // Bot user ID
             destinatarioId: userId,
             texto: 'Olá! Como posso ajudá-lo hoje?',
@@ -106,7 +129,7 @@ export class ChatHandler {
 
           this._io.to(`service:${serviceId}`).emit('message', {
             id: botMessage.id,
-            service_id: botMessage.serviceId,
+            service_id: botMessage.servicoId,
             remetente_id: botMessage.remetenteId,
             destinatario_id: botMessage.destinatarioId,
             texto: botMessage.texto,
@@ -128,13 +151,51 @@ export class ChatHandler {
     this._io.on('connection', (socket: AuthenticatedSocket) => {
       console.log(`User ${this.sanitizeForLog(socket.user?.id)} connected`);
 
-      socket.on('join', (data: { service_id: number }) => {
-        socket.join(`service:${data.service_id}`);
-        socket.emit('joined', { service_id: data.service_id });
+      socket.on('join', async (data: { service_id: number }) => {
+        try {
+          if (!data.service_id || typeof data.service_id !== 'number') {
+            socket.emit('error', { message: 'ID de serviço inválido' });
+            return;
+          }
+
+          const { Servico } = await import('@/models/entities/Servico');
+          const service = await AppDataSource.getRepository(Servico).findOne({
+            where: { id: data.service_id },
+          });
+
+          if (!service) {
+            socket.emit('error', { message: 'Serviço não encontrado' });
+            return;
+          }
+
+          const userId = socket.user!.id;
+          const hasAccess = service.clienteId === userId || service.prestadorId === userId;
+
+          if (!hasAccess) {
+            console.warn('Unauthorized chat access attempt', {
+              userId,
+              serviceId: data.service_id,
+            });
+            socket.emit('error', { message: 'Acesso negado a esta conversa' });
+            return;
+          }
+
+          socket.join(`service:${data.service_id}`);
+          socket.emit('joined', { service_id: data.service_id });
+        } catch (error: any) {
+          console.error('Join error:', this.sanitizeForLog(error.message));
+          socket.emit('error', { message: 'Erro ao entrar na sala' });
+        }
       });
 
       socket.on('message', async (data: MessageData) => {
         try {
+          // Rate limiting
+          if (!this.checkRateLimit(socket.user!.id)) {
+            socket.emit('error', { message: 'Muitas mensagens. Aguarde alguns segundos.' });
+            return;
+          }
+
           // Validate message data
           if (!this.validateMessageData(data)) {
             socket.emit('error', { message: 'Dados da mensagem inválidos' });
@@ -149,7 +210,7 @@ export class ChatHandler {
           }
 
           const message = await this.saveMessage({
-            serviceId: data.service_id,
+            servicoId: data.service_id,
             remetenteId: socket.user!.id,
             destinatarioId: data.destinatario_id,
             texto: sanitizedText,
@@ -159,7 +220,7 @@ export class ChatHandler {
           // Broadcast to service room
           this._io.to(`service:${data.service_id}`).emit('message', {
             id: message.id,
-            service_id: message.serviceId,
+            service_id: message.servicoId,
             remetente_id: message.remetenteId,
             destinatario_id: message.destinatarioId,
             texto: message.texto,
@@ -192,12 +253,17 @@ export class ChatHandler {
 
       socket.on('disconnect', () => {
         console.log(`User ${this.sanitizeForLog(socket.user?.id)} disconnected`);
+        
+        // Cleanup rate limits
+        if (socket.user?.id) {
+          this.messageRateLimits.delete(socket.user.id);
+        }
       });
     });
   }
 
   private async saveMessage(data: {
-    serviceId: number;
+    servicoId: number;
     remetenteId: number;
     destinatarioId?: number;
     texto: string;
@@ -215,7 +281,7 @@ export class ChatHandler {
           msgCount: () => 'msg_count + 1',
           lastMsgAt: new Date(),
         })
-        .where('service_id = :serviceId', { serviceId: data.serviceId })
+        .where('service_id = :servicoId', { servicoId: data.servicoId })
         .execute();
     } catch (counterError: any) {
       console.warn('Counter update failed:', this.sanitizeForLog(counterError.message));
