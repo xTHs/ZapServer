@@ -14,6 +14,8 @@ const scheduleController = new ScheduleController();
 
 router.post(
   '/availability',
+  authenticate,
+  csrfProtection,
   scheduleRateLimit,
   validate(availabilitySchema),
   scheduleController.getAvailability

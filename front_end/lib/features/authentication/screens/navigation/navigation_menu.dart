@@ -4,6 +4,7 @@ import 'package:front_end/features/authentication/screens/services/service_page.
 import 'package:front_end/features/authentication/screens/profilemenu/profile_page.dart';
 import 'package:front_end/features/authentication/screens/open_orders/open_orders_page.dart';
 import 'package:front_end/features/authentication/controllers/auth_controller.dart';
+import 'package:front_end/features/home/controllers/home_controller.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,9 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(NavigationController());
+    // Inicializar HomeController
+    Get.find<HomeController>();
+    
     return Scaffold(
       bottomNavigationBar: Obx(
         () => Theme(

@@ -21,6 +21,16 @@ export class PaymentController {
         });
       }
 
+      // Validate minimum amount (R$ 1.00)
+      if (amount < 1) {
+        return res.status(400).json({
+          error: {
+            code: 'INVALID_AMOUNT',
+            message: 'Amount must be at least R$ 1.00',
+          },
+        });
+      }
+
       const payment = await this.paymentService.createPayment(
         {
           amount,
@@ -50,28 +60,41 @@ export class PaymentController {
 
   webhookStripe = async (req: Request, res: Response) => {
     try {
-      await this.paymentService.processWebhook('stripe', req.body);
+      const signature = req.headers['stripe-signature'] as string;
+      if (!signature) {
+        logger.warn('Stripe webhook without signature');
+        return res.status(400).send('Missing signature');
+      }
+      await this.paymentService.processWebhook('stripe', req.body, signature);
       res.status(200).send('OK');
     } catch (error: any) {
       logger.error('Stripe webhook error', { error: error.message });
-      res.status(400).send('Webhook error');
+      const statusCode = error.statusCode || 400;
+      res.status(statusCode).send('Webhook error');
     }
   };
 
   webhookMercadoPago = async (req: Request, res: Response) => {
     try {
-      await this.paymentService.processWebhook('mercadopago', req.body);
+      const signature = req.headers['x-signature'] as string;
+      if (!signature) {
+        logger.warn('MercadoPago webhook without signature');
+        return res.status(400).send('Missing signature');
+      }
+      await this.paymentService.processWebhook('mercadopago', req.body, signature);
       res.status(200).send('OK');
     } catch (error: any) {
       logger.error('MercadoPago webhook error', { error: error.message });
-      res.status(400).send('Webhook error');
+      const statusCode = error.statusCode || 400;
+      res.status(statusCode).send('Webhook error');
     }
   };
 
-  getPaymentStatus = async (req: Request, res: Response) => {
+  getPaymentStatus = async (req: AuthRequest, res: Response) => {
     try {
       const { paymentId } = req.params;
       const { provider = 'mercadopago' } = req.query;
+      const userId = req.user!.id;
 
       if (!paymentId) {
         return res.status(400).json({

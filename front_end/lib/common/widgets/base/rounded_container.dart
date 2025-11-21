@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../core/widgets/base_widget.dart';
 
-class RoundedContainer extends StatelessWidget {
+class RoundedContainer extends BaseWidget {
   const RoundedContainer({
     super.key,
     required this.child,
@@ -20,7 +21,7 @@ class RoundedContainer extends StatelessWidget {
   final double? width;
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildContent(BuildContext context) {
     return Container(
       height: height,
       width: width,

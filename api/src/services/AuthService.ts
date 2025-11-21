@@ -4,7 +4,7 @@ import { createHash } from 'crypto';
 import { AppDataSource } from '@/config/database';
 import { redisClient } from '@/config/redis';
 import { Usuario } from '@/models/entities/Usuario';
-import { encryptField } from '@/utils/crypto';
+import { encryptField, decryptField } from '@/utils/crypto';
 import { logger } from '@/utils/logger';
 
 class AuthError extends Error {
@@ -222,6 +222,20 @@ export class AuthService {
 
   private sanitizeUser(user: Usuario) {
     const { senhaHash, telefoneEncrypted, emailNormSha, ...sanitized } = user;
-    return sanitized;
+    
+    // Descriptografar telefone antes de retornar
+    let telefone: string | null = null;
+    if (telefoneEncrypted) {
+      try {
+        telefone = decryptField(telefoneEncrypted);
+      } catch (error: any) {
+        logger.warn('Failed to decrypt phone number', { userId: user.id, error: error.message });
+      }
+    }
+    
+    return {
+      ...sanitized,
+      telefone,
+    };
   }
 }

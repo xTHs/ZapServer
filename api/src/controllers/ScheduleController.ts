@@ -65,10 +65,10 @@ export class ScheduleController {
       res.json({ slots, date: data, service_id: servico_id });
     } catch (error: any) {
       logger.error('Availability check failed', { error: error.message, body: req.body });
-      const statusCode = error instanceof ScheduleError ? error.statusCode : 500;
+      const statusCode = error instanceof ScheduleError ? error._statusCode : 500;
       res.status(statusCode).json({
         error: {
-          code: error instanceof ScheduleError ? error.code : 'AVAILABILITY_ERROR',
+          code: error instanceof ScheduleError ? error._code : 'AVAILABILITY_ERROR',
           message: error instanceof ScheduleError ? error.message : 'Failed to check availability',
         },
       });
@@ -125,14 +125,31 @@ export class ScheduleController {
       }
 
       // Check if service is in a bookable state
-      if (service.status !== 'pending' && service.status !== 'open') {
+      if (service.status !== 'draft' && service.status !== 'open') {
         throw new ScheduleError('Service is not available for booking', 'SERVICE_NOT_BOOKABLE');
+      }
+
+      // Check for scheduling conflicts
+      const conflictingServices = await this.servicoRepository
+        .createQueryBuilder('servico')
+        .where('servico.prestadorId = :prestadorId', { prestadorId: prestador_id || service.prestadorId })
+        .andWhere('servico.horarioPrevisto = :horarioPrevisto', { horarioPrevisto: scheduledTime })
+        .andWhere('servico.status IN (:...statuses)', { statuses: ['assigned', 'in_progress'] })
+        .andWhere('servico.id != :serviceId', { serviceId: servico_id })
+        .getCount();
+
+      if (conflictingServices > 0) {
+        throw new ScheduleError(
+          'Provider already has a service scheduled at this time',
+          'SCHEDULE_CONFLICT',
+          409
+        );
       }
 
       // Update service with booking information
       const updateData: Partial<Servico> = {
         horarioPrevisto: scheduledTime,
-        status: prestador_id ? 'assigned' : 'scheduled',
+        status: prestador_id ? 'assigned' : 'open',
       };
 
       if (prestador_id) {
@@ -165,10 +182,10 @@ export class ScheduleController {
         userId: req.user?.id,
       });
 
-      const statusCode = error instanceof ScheduleError ? error.statusCode : 500;
+      const statusCode = error instanceof ScheduleError ? error._statusCode : 500;
       res.status(statusCode).json({
         error: {
-          code: error instanceof ScheduleError ? error.code : 'BOOKING_ERROR',
+          code: error instanceof ScheduleError ? error._code : 'BOOKING_ERROR',
           message: error instanceof ScheduleError ? error.message : 'Failed to book service',
         },
       });

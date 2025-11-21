@@ -19,12 +19,9 @@ class _SignUpFormState extends State<SignUpForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _cpfController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final AuthController _authController = Get.find<AuthController>();
-
-  String? _genero;
   double? _latitude;
   double? _longitude;
   bool _locationEnabled = false;
@@ -36,7 +33,6 @@ class _SignUpFormState extends State<SignUpForm> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _cpfController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -48,16 +44,6 @@ class _SignUpFormState extends State<SignUpForm> {
         Get.snackbar(
           TTexts.error,
           TTexts.mustAcceptTerms,
-          backgroundColor: ConsColors.red,
-          colorText: ConsColors.white,
-        );
-        return;
-      }
-
-      if (_genero == null) {
-        Get.snackbar(
-          TTexts.error,
-          TTexts.selectGender,
           backgroundColor: ConsColors.red,
           colorText: ConsColors.white,
         );
@@ -140,36 +126,7 @@ class _SignUpFormState extends State<SignUpForm> {
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 3) CPF (não usado na API, mas mantido para compatibilidade)
-          TextFormField(
-            controller: _cpfController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: TTexts.cpf,
-              prefixIcon: Icon(Iconsax.card),
-            ),
-            validator: (value) => TValidator.validateEmptyText(TTexts.cpf, value),
-          ),
-          const SizedBox(height: TSizes.spaceBtwInputFields),
-
-          /// 4) Gender 
-          DropdownButtonFormField<String>(
-            value: _genero,
-            items: [
-              DropdownMenuItem(value: 'Masculino', child: Text(TTexts.genderMale)),
-              DropdownMenuItem(value: 'Feminino', child: Text(TTexts.genderFemale)),
-            ],
-            onChanged: (val) => setState(() => _genero = val),
-            decoration: const InputDecoration(
-              labelText: TTexts.gender,
-              prefixIcon: Icon(Iconsax.user_tag),
-            ),
-            icon: const Icon(Iconsax.arrow_down_1),
-          ),
-
-          const SizedBox(height: TSizes.spaceBtwInputFields),
-
-          /// 5) Phone Number
+          /// 3) Phone Number
           TextFormField(
             controller: _phoneController,
             keyboardType: TextInputType.phone,
@@ -181,7 +138,7 @@ class _SignUpFormState extends State<SignUpForm> {
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 6) Password
+          /// 4) Password
           TextFormField(
             controller: _passwordController,
             obscureText: _obscurePassword,
@@ -197,7 +154,7 @@ class _SignUpFormState extends State<SignUpForm> {
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 7) Location Toggle
+          /// 5) Location Toggle
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -294,8 +251,8 @@ class _SignUpFormState extends State<SignUpForm> {
           Obx(() => SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _authController.isLoading.value ? null : _submit,
-              child: _authController.isLoading.value
+              onPressed: _authController.isLoading ? null : _submit,
+              child: _authController.isLoading
                   ? const SizedBox(
                       height: 20,
                       width: 20,

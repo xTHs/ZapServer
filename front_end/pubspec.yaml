@@ -30,6 +30,16 @@ dependencies:
   geolocator: ^10.1.0
   permission_handler: ^11.0.1
 
+  # WebSocket & Chat
+  socket_io_client: ^2.0.3+1
+
+  # Upload & Media
+  image_picker: ^1.0.4
+  file_picker: ^6.0.0
+
+  # QR Code (PIX)
+  qr_flutter: ^4.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

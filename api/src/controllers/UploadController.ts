@@ -55,6 +55,59 @@ export class UploadController {
 
   uploadMiddleware = upload.array('files', 5);
 
+  private validateFileMagicBytes(buffer: Buffer, mimetype: string): boolean {
+    if (buffer.length < 4) return false;
+
+    const magicBytes = buffer.slice(0, 8);
+
+    // JPEG: FF D8 FF
+    if (mimetype === 'image/jpeg') {
+      return magicBytes[0] === 0xff && magicBytes[1] === 0xd8 && magicBytes[2] === 0xff;
+    }
+
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    if (mimetype === 'image/png') {
+      return (
+        magicBytes[0] === 0x89 &&
+        magicBytes[1] === 0x50 &&
+        magicBytes[2] === 0x4e &&
+        magicBytes[3] === 0x47
+      );
+    }
+
+    // GIF: 47 49 46 38
+    if (mimetype === 'image/gif') {
+      return (
+        magicBytes[0] === 0x47 &&
+        magicBytes[1] === 0x49 &&
+        magicBytes[2] === 0x46 &&
+        magicBytes[3] === 0x38
+      );
+    }
+
+    // WebP: 52 49 46 46 ... 57 45 42 50
+    if (mimetype === 'image/webp') {
+      return (
+        magicBytes[0] === 0x52 &&
+        magicBytes[1] === 0x49 &&
+        magicBytes[2] === 0x46 &&
+        magicBytes[3] === 0x46
+      );
+    }
+
+    // PDF: 25 50 44 46
+    if (mimetype === 'application/pdf') {
+      return (
+        magicBytes[0] === 0x25 &&
+        magicBytes[1] === 0x50 &&
+        magicBytes[2] === 0x44 &&
+        magicBytes[3] === 0x46
+      );
+    }
+
+    return false;
+  }
+
   uploadFiles = async (req: AuthRequest, res: Response) => {
     try {
       const files = req.files as any[];
@@ -83,6 +136,16 @@ export class UploadController {
       const results = [];
       for (const file of files) {
         try {
+          // Validate file magic bytes
+          if (!this.validateFileMagicBytes(file.buffer, file.mimetype)) {
+            return res.status(400).json({
+              error: {
+                code: 'INVALID_FILE_TYPE',
+                message: `File ${file.originalname} has invalid content type`,
+              },
+            });
+          }
+
           const result = await this.uploadService.uploadFile(
             file.buffer,
             file.originalname,
@@ -114,9 +177,10 @@ export class UploadController {
     }
   };
 
-  getServiceFiles = async (req: Request, res: Response) => {
+  getServiceFiles = async (req: AuthRequest, res: Response) => {
     try {
       const serviceId = parseInt(req.params.serviceId);
+      const userId = req.user!.id;
 
       if (!serviceId || isNaN(serviceId)) {
         return res.status(400).json({

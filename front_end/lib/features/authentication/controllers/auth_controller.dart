@@ -1,19 +1,19 @@
 import 'package:get/get.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../utils/constants/colors.dart';
+import '../../../data/repositories/auth_repository.dart';
+import '../../../core/base/base_controller.dart';
 import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 import '../screens/navigation/navigation_menu.dart';
 import '../screens/login/login.dart';
 
-class AuthController extends GetxController {
+class AuthController extends BaseController {
   static AuthController get instance => Get.find();
 
-  final AuthService _authService = AuthService();
+  final IAuthRepository _authRepository;
+  AuthController(this._authRepository);
 
   // Observables
   final Rx<UserModel?> user = Rx<UserModel?>(null);
-  final RxBool isLoading = false.obs;
   final RxBool isLoggedIn = false.obs;
 
   @override
@@ -23,50 +23,27 @@ class AuthController extends GetxController {
   }
 
   void _checkLoginStatus() {
-    isLoggedIn.value = _authService.isLoggedIn();
+    isLoggedIn.value = _authRepository.isLoggedIn();
     if (isLoggedIn.value) {
-      user.value = _authService.getCurrentUser();
+      user.value = _authRepository.getCurrentUser();
     }
   }
 
   // Login
   Future<void> login(String email, String password) async {
-    try {
-      isLoading.value = true;
-
+    await withLoading(() async {
       final request = LoginRequest(email: email, senha: password);
-      final response = await _authService.login(request);
+      final response = await _authRepository.login(request);
 
       user.value = response.user;
       isLoggedIn.value = true;
 
-      Get.snackbar(
-        'Sucesso',
-        'Login realizado com sucesso!',
-        backgroundColor: ConsColors.success,
-        colorText: ConsColors.white,
-      );
-
-      // Navegar para a tela principal
+      showSuccessMessage('Login realizado com sucesso!');
       Get.offAllNamed(NavigationMenu.route);
-    } catch (e) {
-      String errorMessage = e.toString().replaceAll('Exception: ', '');
-      
-      // Se for erro de conexão, dar dica específica
-      if (errorMessage.contains('conexão') || errorMessage.contains('fetch')) {
-        errorMessage += '\n\n💡 Dicas:\n• Verifique se a API está rodando\n• Tente reiniciar o emulador\n• Verifique a URL da API';
-      }
-      
-      Get.snackbar(
-        'Erro de Conexão',
-        errorMessage,
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-        duration: const Duration(seconds: 5),
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
   }
 
   // Registro
@@ -80,9 +57,7 @@ class AuthController extends GetxController {
     double? longitude,
     int? raioKm,
   }) async {
-    try {
-      isLoading.value = true;
-
+    await withLoading(() async {
       final request = RegisterRequest(
         nome: nome,
         email: email,
@@ -94,80 +69,48 @@ class AuthController extends GetxController {
         raioKm: raioKm,
       );
 
-      final response = await _authService.register(request);
+      final response = await _authRepository.register(request);
 
       user.value = response.user;
       isLoggedIn.value = true;
 
-      Get.snackbar(
-        'Sucesso',
-        'Cadastro realizado com sucesso!',
-        backgroundColor: ConsColors.success,
-        colorText: ConsColors.white,
-      );
-
-      // Navegar para a tela principal
+      showSuccessMessage('Cadastro realizado com sucesso!');
       Get.offAllNamed(NavigationMenu.route);
-    } catch (e) {
-      Get.snackbar(
-        'Erro',
-        e.toString().replaceAll('Exception: ', ''),
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
   }
 
   // Logout
   Future<void> logout() async {
-    try {
-      isLoading.value = true;
-      await _authService.logout();
+    await withLoading(() async {
+      await _authRepository.logout();
 
       user.value = null;
       isLoggedIn.value = false;
 
-      Get.snackbar(
-        'Sucesso',
-        'Logout realizado com sucesso!',
-        backgroundColor: ConsColors.success,
-        colorText: ConsColors.white,
-      );
-
-      // Navegar para a tela de login
+      showSuccessMessage('Logout realizado com sucesso!');
       Get.offAllNamed(LoginScreen.route);
-    } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro ao fazer logout: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
   }
 
-  // Refresh Token (Mock - não implementado)
-  Future<void> refreshToken() async {
-    // Mock service não precisa refresh
-  }
-
-  // Obter dados atualizados do usuário (Mock)
+  // Obter dados atualizados do usuário
   Future<void> getMe() async {
-    // Mock service usa dados locais
-    user.value = _authService.getCurrentUser();
+    try {
+      user.value = await _authRepository.getMe();
+    } catch (e) {
+      handleError(e);
+    }
   }
 
   // Converter cliente em prestador
   Future<void> becomeProvider() async {
-    try {
-      isLoading.value = true;
-      
+    await withLoading(() async {
       if (user.value != null && user.value!.tipo == 'cliente') {
-        // Simular conversão para prestador
         final updatedUser = UserModel(
           id: user.value!.id,
           nome: user.value!.nome,
@@ -183,33 +126,18 @@ class AuthController extends GetxController {
         
         user.value = updatedUser;
         
-        Get.snackbar(
-          'Sucesso',
-          'Agora você é um prestador de serviços!',
-          backgroundColor: ConsColors.success,
-          colorText: ConsColors.white,
-        );
-        
-        // Voltar para tela principal
+        showSuccessMessage('Agora você é um prestador de serviços!');
         Get.offAllNamed(NavigationMenu.route);
       }
-    } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro ao converter conta: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
   }
 
   // Converter prestador em cliente
   Future<void> becomeClient() async {
-    try {
-      isLoading.value = true;
-      
+    await withLoading(() async {
       if (user.value != null && user.value!.tipo == 'prestador') {
         final updatedUser = UserModel(
           id: user.value!.id,
@@ -226,24 +154,12 @@ class AuthController extends GetxController {
         
         user.value = updatedUser;
         
-        Get.snackbar(
-          'Sucesso',
-          'Agora você é um cliente!',
-          backgroundColor: ConsColors.success,
-          colorText: ConsColors.white,
-        );
-        
+        showSuccessMessage('Agora você é um cliente!');
         Get.offAllNamed(NavigationMenu.route);
       }
-    } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro ao converter conta: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
   }
 }

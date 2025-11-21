@@ -43,7 +43,7 @@ class BecomeProviderContent extends StatelessWidget {
           onPressed: () => authController.becomeProvider(),
           backgroundColor: ConsColors.primary,
           textColor: ConsColors.blackText,
-          isLoading: authController.isLoading.value,
+          isLoading: authController.isLoading,
         )),
       ],
     );

@@ -2,6 +2,7 @@ class UserModel {
   final int id;
   final String nome;
   final String email;
+  final String? telefone;
   final String tipo;
   final double? latitude;
   final double? longitude;
@@ -14,6 +15,7 @@ class UserModel {
     required this.id,
     required this.nome,
     required this.email,
+    this.telefone,
     required this.tipo,
     this.latitude,
     this.longitude,
@@ -28,6 +30,7 @@ class UserModel {
       id: json['id'],
       nome: json['nome'],
       email: json['email'],
+      telefone: json['telefone'],
       tipo: json['tipo'],
       latitude: json['latitude']?.toDouble(),
       longitude: json['longitude']?.toDouble(),
@@ -43,6 +46,7 @@ class UserModel {
       'id': id,
       'nome': nome,
       'email': email,
+      'telefone': telefone,
       'tipo': tipo,
       'latitude': latitude,
       'longitude': longitude,

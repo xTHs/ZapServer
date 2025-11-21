@@ -1,16 +1,17 @@
 import 'package:get/get.dart';
-import '../../../data/services/service_api_service.dart';
-import '../../../utils/constants/colors.dart';
+import '../../../data/repositories/service_repository.dart';
+import '../../../core/base/base_controller.dart';
 import '../models/service_model.dart';
+import '../../authentication/controllers/auth_controller.dart';
 
-class ServiceController extends GetxController {
+class ServiceController extends BaseController {
   static ServiceController get instance => Get.find();
 
-  final ServiceApiService _serviceApiService = ServiceApiService();
+  final IServiceRepository _serviceRepository;
+  ServiceController(this._serviceRepository);
 
   // Observables
   final RxList<ServiceModel> services = <ServiceModel>[].obs;
-  final RxBool isLoading = false.obs;
   final RxBool isCreating = false.obs;
 
   @override
@@ -21,20 +22,13 @@ class ServiceController extends GetxController {
 
   // Carregar serviços
   Future<void> loadServices() async {
-    try {
-      isLoading.value = true;
-      final result = await _serviceApiService.getServices();
+    await withLoading(() async {
+      final result = await _serviceRepository.getServices();
       services.value = result;
-    } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro ao carregar serviços: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e, 'Erro ao carregar serviços');
+      return null;
+    });
   }
 
   // Criar serviço
@@ -48,6 +42,12 @@ class ServiceController extends GetxController {
     double? precoEstimado,
   }) async {
     try {
+      // Validar role antes de criar
+      final authController = Get.find<AuthController>();
+      if (authController.user.value?.tipo != 'cliente') {
+        throw Exception('Apenas clientes podem criar solicitações de serviço');
+      }
+
       isCreating.value = true;
 
       final serviceData = {
@@ -58,27 +58,15 @@ class ServiceController extends GetxController {
         'latitude': latitude,
         'longitude': longitude,
         'preco_estimado': precoEstimado,
-        'status': 'draft',
       };
 
-      final newService = await _serviceApiService.createService(serviceData);
+      final newService = await _serviceRepository.createService(serviceData);
       services.add(newService);
 
-      Get.snackbar(
-        'Sucesso',
-        'Serviço criado com sucesso!',
-        backgroundColor: ConsColors.success,
-        colorText: ConsColors.white,
-      );
-
-      Get.back(); // Voltar para tela anterior
+      showSuccessMessage('Serviço criado com sucesso!');
+      Get.back();
     } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro ao criar serviço: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
+      handleError(e, 'Erro ao criar serviço');
     } finally {
       isCreating.value = false;
     }
@@ -91,38 +79,26 @@ class ServiceController extends GetxController {
     double? lon,
     double? raioKm,
   }) async {
-    try {
-      isLoading.value = true;
-      final result = await _serviceApiService.searchServices(
+    await withLoading(() async {
+      final result = await _serviceRepository.searchServices(
         categoriaId: categoriaId,
         lat: lat,
         lon: lon,
         raioKm: raioKm,
       );
       services.value = result;
-    } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro na busca: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    }).catchError((e) {
+      handleError(e, 'Erro na busca');
+      return null;
+    });
   }
 
   // Obter serviço por ID
   Future<ServiceModel?> getServiceById(int id) async {
     try {
-      return await _serviceApiService.getServiceById(id);
+      return await _serviceRepository.getServiceById(id);
     } catch (e) {
-      Get.snackbar(
-        'Erro',
-        'Erro ao carregar serviço: ${e.toString()}',
-        backgroundColor: ConsColors.red,
-        colorText: ConsColors.white,
-      );
+      handleError(e, 'Erro ao carregar serviço');
       return null;
     }
   }
