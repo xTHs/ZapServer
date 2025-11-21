@@ -125,3 +125,51 @@ export const authorize = (allowedTypes: string[]) => {
     }
   };
 };
+
+export const checkOwnership = (resourceType: 'service' | 'payment' | 'upload') => {
+  return async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({
+          error: { code: 'UNAUTHENTICATED', message: 'Authentication required' },
+        });
+      }
+
+      const resourceId = parseInt(req.params.id || req.params.serviceId || req.params.fileId);
+      if (!resourceId || isNaN(resourceId)) {
+        return res.status(400).json({
+          error: { code: 'INVALID_ID', message: 'Valid resource ID required' },
+        });
+      }
+
+      const { AppDataSource } = await import('@/config/database');
+      let isOwner = false;
+
+      if (resourceType === 'service') {
+        const { Servico } = await import('@/models/entities/Servico');
+        const service = await AppDataSource.getRepository(Servico).findOne({
+          where: { id: resourceId },
+        });
+        isOwner = service?.clienteId === req.user.id || service?.prestadorId === req.user.id;
+      }
+
+      if (!isOwner) {
+        logger.warn('Ownership check failed', {
+          userId: req.user.id,
+          resourceType,
+          resourceId,
+        });
+        return res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'You do not own this resource' },
+        });
+      }
+
+      next();
+    } catch (error: any) {
+      logger.error('Ownership check error', { error: error.message });
+      return res.status(500).json({
+        error: { code: 'OWNERSHIP_CHECK_ERROR', message: 'Failed to verify ownership' },
+      });
+    }
+  };
+};

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { ServiceService } from '@/services/ServiceService';
 import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
+import { successResponse, errorResponse, paginatedResponse } from '@/utils/response';
 
 export class ServiceController {
   private serviceService = new ServiceService();
@@ -22,7 +23,18 @@ export class ServiceController {
       };
 
       const result = await this.serviceService.search(searchParams);
-      res.json(result);
+      
+      // Padronizar resposta
+      if (result.pagination) {
+        res.json(paginatedResponse(
+          result.services,
+          result.pagination.page,
+          result.pagination.pageSize,
+          result.pagination.total
+        ));
+      } else {
+        res.json(successResponse(result.services));
+      }
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, query: req.query });
 
@@ -50,7 +62,7 @@ export class ServiceController {
       }
 
       const service = await this.serviceService.getById(id);
-      res.json(service);
+      res.json(successResponse(service));
     } catch (error: any) {
       logger.error('Failed to get service by ID', { error: error.message, id: req.params.id });
 
@@ -82,7 +94,7 @@ export class ServiceController {
       const service = await this.serviceService.create(serviceData, userId);
 
       logger.info('Service created successfully', { serviceId: service.id, userId });
-      res.status(201).json(service);
+      res.status(201).json(successResponse(service));
     } catch (error: any) {
       logger.error('Service creation failed', { error: error.message, userId: req.user?.id });
 
@@ -99,7 +111,7 @@ export class ServiceController {
   getCarousel = async (req: Request, res: Response) => {
     try {
       const services = await this.serviceService.getCarousel();
-      res.json(services);
+      res.json(successResponse(services));
     } catch (error: any) {
       logger.error('Failed to get carousel services', { error: error.message });
 
@@ -129,7 +141,7 @@ export class ServiceController {
       const service = await this.serviceService.update(id, req.body, userId);
 
       logger.info('Service updated successfully', { serviceId: id, userId });
-      res.json(service);
+      res.json(successResponse(service));
     } catch (error: any) {
       logger.error('Service update failed', {
         error: error.message,

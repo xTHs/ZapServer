@@ -1,10 +1,12 @@
 import 'reflect-metadata';
 import 'dotenv/config';
 import { validateEnvVars } from '@/utils/validation';
+import { validateEnvironment } from '@/config/env-validator';
 
 // Validate environment variables on startup
 try {
   validateEnvVars();
+  validateEnvironment(); // Additional security validation
 } catch (error) {
   console.error('Environment validation failed:', error);
   process.exit(1);
@@ -96,7 +98,6 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(requestId);
 app.use(pinoHttp({ logger }));
-app.use(generalRateLimit);
 
 // Security middlewares
 import { auditLog, sanitizeInput, generateCsrfToken } from '@/middlewares/security';
@@ -104,10 +105,13 @@ app.use(auditLog);
 app.use(sanitizeInput);
 app.use(generateCsrfToken);
 
-// Health check
+// Health check (no rate limit)
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+// Apply rate limit only to API routes
+app.use('/api/v1', generalRateLimit);
 
 // API Documentation
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(completeSpecs));

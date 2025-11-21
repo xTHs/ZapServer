@@ -9,22 +9,11 @@ import { Avaliacao } from '@/models/entities/Avaliacao';
 import { Midia } from '@/models/entities/Midia';
 import { PaymentMethod } from '@/models/entities/PaymentMethod';
 
-// Validate database URL
-const validateDatabaseUrl = (): string => {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error('DATABASE_URL environment variable is required');
-  }
-  return url;
-};
-
 export const AppDataSource = new DataSource({
-  type: 'postgres',
-  url: validateDatabaseUrl(),
-  synchronize: false,
+  type: 'sqlite',
+  database: './data/zapserver.sqlite',
+  synchronize: true,
   logging: process.env.NODE_ENV === 'development',
-  connectTimeoutMS: 10000,
-  maxQueryExecutionTime: 5000,
   entities: [
     Usuario,
     Categoria,

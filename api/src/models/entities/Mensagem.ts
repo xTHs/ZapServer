@@ -7,13 +7,13 @@ import {
   BeforeUpdate,
 } from 'typeorm';
 
-@Entity({ schema: 'core', name: 'mensagem' })
+@Entity({ name: 'mensagem' })
 export class Mensagem {
   @PrimaryColumn({ type: 'bigint' })
   id!: string;
 
-  @PrimaryColumn({ name: 'service_id', type: 'int' })
-  serviceId!: number;
+  @Column({ name: 'servico_id', type: 'int' })
+  servicoId!: number;
 
   @Column({ name: 'remetente_id', type: 'int' })
   remetenteId!: number;

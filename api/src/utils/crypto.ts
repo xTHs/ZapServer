@@ -7,9 +7,9 @@ const IV_SIZE = 16; // 128 bits
 // Validate key on startup
 const validateKey = (): Buffer => {
   try {
-    const keyEnv = process.env.FIELD_CRYPTO_KEY;
+    const keyEnv = process.env.ENCRYPTION_KEY;
     if (!keyEnv) {
-      throw new Error('FIELD_CRYPTO_KEY environment variable is required');
+      throw new Error('ENCRYPTION_KEY environment variable is required');
     }
 
     const key = Buffer.from(keyEnv, 'base64');

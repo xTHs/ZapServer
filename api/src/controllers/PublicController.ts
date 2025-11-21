@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { AppDataSource } from '@/config/database';
+import { Categoria } from '@/models/entities/Categoria';
 import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
 
@@ -18,6 +20,7 @@ const safeJsonParse = (jsonString: string): any => {
 };
 
 export class PublicController {
+  private categoriaRepository = AppDataSource.getRepository(Categoria);
   getLanding = async (req: Request, res: Response) => {
     const cacheKey = 'landing:v1';
 
@@ -152,6 +155,52 @@ export class PublicController {
         error: {
           code: 'INTERNAL_ERROR',
           message: 'Erro interno do servidor',
+        },
+      });
+    }
+  };
+
+  getCategories = async (req: Request, res: Response) => {
+    const cacheKey = 'categories:all';
+
+    try {
+      // Tentar buscar do cache
+      const cached = await redisClient.get(cacheKey);
+      if (cached) {
+        const parsedData = safeJsonParse(cached);
+        if (parsedData) {
+          return res.json(parsedData);
+        }
+      }
+
+      // Buscar do banco de dados
+      const categories = await this.categoriaRepository.find({
+        where: { ativo: true },
+        order: { nome: 'ASC' },
+      });
+
+      const response = {
+        data: categories,
+        meta: {
+          total: categories.length,
+          timestamp: new Date().toISOString(),
+        },
+      };
+
+      // Cachear por 10 minutos
+      try {
+        await redisClient.setEx(cacheKey, 10 * 60, JSON.stringify(response));
+      } catch (cacheError: any) {
+        logger.warn('Failed to cache categories', { error: cacheError.message });
+      }
+
+      res.json(response);
+    } catch (error: any) {
+      logger.error('Failed to get categories', { error: error.message });
+      res.status(500).json({
+        error: {
+          code: 'CATEGORIES_ERROR',
+          message: 'Failed to load categories',
         },
       });
     }

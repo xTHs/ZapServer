@@ -51,10 +51,7 @@ export class MessageController {
           'm.createdAt',
           'm.remetenteId',
           'm.destinatarioId',
-          'r.id',
-          'r.nome',
         ])
-        .leftJoin('m.remetente', 'r')
         .where('m.serviceId = :serviceId', { serviceId })
         .orderBy('m.createdAt', 'DESC')
         .limit(parsedLimit);

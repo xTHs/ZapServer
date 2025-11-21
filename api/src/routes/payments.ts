@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { PaymentController } from '@/controllers/PaymentController';
 import { validate } from '@/middlewares/validation';
 import { authenticate } from '@/middlewares/auth';
@@ -23,9 +23,9 @@ router.post(
   paymentController.createPayment
 );
 
-router.get('/:paymentId/status', paymentController.getPaymentStatus);
+router.get('/:paymentId/status', authenticate, paymentController.getPaymentStatus);
 
-router.post('/webhook/stripe', paymentController.webhookStripe);
+router.post('/webhook/stripe', express.raw({ type: 'application/json' }), paymentController.webhookStripe);
 
 router.post('/webhook/mercadopago', paymentController.webhookMercadoPago);
 
