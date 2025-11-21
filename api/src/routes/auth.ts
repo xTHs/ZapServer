@@ -12,18 +12,21 @@ const authController = new AuthController();
 router.post(
   '/register',
   authRateLimit,
-  csrfProtection,
   validate(registerSchema),
   authController.register
 );
 
-router.post('/login', authRateLimit, csrfProtection, validate(loginSchema), authController.login);
+router.post('/login', authRateLimit, validate(loginSchema), authController.login);
 
-router.post('/refresh', csrfProtection, validate(refreshSchema), authController.refresh);
+router.post('/refresh', authRateLimit, validate(refreshSchema), authController.refresh);
 router.post('/logout', authenticate, csrfProtection, authController.logout);
 
-router.get('/csrf-token', generateCsrfToken, (req, res) => {
-  res.json({ csrfToken: res.locals.csrfToken });
+router.get('/csrf-token', (req: any, res) => {
+  if (!req.session) req.session = {};
+  if (!req.session.csrfToken) {
+    req.session.csrfToken = require('crypto').randomBytes(32).toString('hex');
+  }
+  res.json({ csrfToken: req.session.csrfToken });
 });
 router.get('/me', authenticate, authController.me);
 
