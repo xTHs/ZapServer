@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/colors.dart';
+import '../../../core/widgets/base_widget.dart';
 
-class CustomTextField extends StatelessWidget {
+class CustomTextField extends BaseWidget {
   const CustomTextField({
     super.key,
     required this.labelText,
@@ -24,7 +25,7 @@ class CustomTextField extends StatelessWidget {
   final void Function(String)? onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildContent(BuildContext context) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,

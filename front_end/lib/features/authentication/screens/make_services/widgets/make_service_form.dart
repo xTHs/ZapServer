@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
-import 'package:front_end/utils/constants/categories.dart';
 import '../../../../../common/widgets/form_fields/custom_text_field.dart';
 import '../../../../../common/widgets/buttons/custom_button.dart';
 import '../../../../services/controllers/service_controller.dart';
+import '../../../../home/controllers/home_controller.dart';
 import '../../../../../utils/helpers/location_helper.dart';
 import 'photo_picker_widget.dart';
 
@@ -24,15 +24,24 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
   final _descriptionController = TextEditingController();
   final _addressController = TextEditingController();
   final _priceController = TextEditingController();
-  String? _selectedCategory;
+  int? _selectedCategoryId;
+  String? _selectedCategoryName;
   double? _latitude;
   double? _longitude;
   bool _locationEnabled = false;
+  final homeController = Get.find<HomeController>();
 
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.preselectedCategory;
+    if (widget.preselectedCategory != null) {
+      _selectedCategoryName = widget.preselectedCategory;
+      // Encontrar o ID da categoria correspondente
+      final category = homeController.categories.firstWhereOrNull(
+        (cat) => cat.nome == widget.preselectedCategory,
+      );
+      _selectedCategoryId = category?.id;
+    }
   }
 
   @override
@@ -103,24 +112,31 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
           ),
           const SizedBox(height: 16),
 
-          DropdownButtonFormField<String>(
-            value: _selectedCategory,
+          Obx(() => DropdownButtonFormField<int>(
+            value: _selectedCategoryId,
             decoration: const InputDecoration(
               labelText: TTexts.category,
             ),
-            items: AppCategories.dropdownItems,
+            items: homeController.categories.map((category) {
+              return DropdownMenuItem<int>(
+                value: category.id,
+                child: Text(category.nome),
+              );
+            }).toList(),
             onChanged: (value) {
               setState(() {
-                _selectedCategory = value;
+                _selectedCategoryId = value;
+                _selectedCategoryName = homeController.categories
+                    .firstWhereOrNull((cat) => cat.id == value)?.nome;
               });
             },
             validator: (value) {
-              if (value == null || value.isEmpty) {
+              if (value == null) {
                 return TTexts.categoryRequired;
               }
               return null;
             },
-          ),
+          )),
           const SizedBox(height: 16),
 
           CustomTextField(
@@ -188,13 +204,11 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
           const SizedBox(height: 32),
 
           GetBuilder<ServiceController>(
-            init: ServiceController(),
+            init: Get.find<ServiceController>(),
             builder: (controller) => CustomButton(
               text: TTexts.publishService,
               onPressed: controller.isCreating.value ? null : () {
                 if (_formKey.currentState!.validate()) {
-                  final categoryId = AppCategories.getCategoryId(_selectedCategory!);
-                  
                   double? precoEstimado;
                   if (_priceController.text.isNotEmpty) {
                     precoEstimado = double.tryParse(_priceController.text.replaceAll(',', '.'));
@@ -203,7 +217,7 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
                   controller.createService(
                     titulo: _titleController.text.trim(),
                     descricao: _descriptionController.text.trim(),
-                    categoriaId: categoryId,
+                    categoriaId: _selectedCategoryId!,
                     enderecoTexto: _addressController.text.trim(),
                     latitude: _latitude,
                     longitude: _longitude,

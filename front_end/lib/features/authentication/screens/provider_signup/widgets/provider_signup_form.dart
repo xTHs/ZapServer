@@ -147,8 +147,8 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
           Obx(() => SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _authController.isLoading.value ? null : _submit,
-              child: _authController.isLoading.value
+              onPressed: _authController.isLoading ? null : _submit,
+              child: _authController.isLoading
                   ? const SizedBox(
                       height: 20,
                       width: 20,

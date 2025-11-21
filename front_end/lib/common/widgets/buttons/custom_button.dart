@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/colors.dart';
+import '../../../core/widgets/base_widget.dart';
 
-class CustomButton extends StatelessWidget {
+class CustomButton extends BaseWidget {
   const CustomButton({
     super.key,
     required this.text,
@@ -22,7 +23,7 @@ class CustomButton extends StatelessWidget {
   final bool isLoading;
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildContent(BuildContext context) {
     return SizedBox(
       width: width,
       child: ElevatedButton(

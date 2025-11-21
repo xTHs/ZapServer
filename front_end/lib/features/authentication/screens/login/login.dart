@@ -4,6 +4,7 @@ import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:front_end/common/styles/spacing_style.dart';
 import 'package:front_end/common/widgets/authentication/form_divider.dart';
 import 'package:front_end/common/widgets/buttons/social_buttons.dart';
+import 'package:front_end/common/widgets/debug/api_status_widget.dart';
 import 'widgets/login_header.dart';
 import 'widgets/login_form.dart';
 
@@ -19,6 +20,10 @@ class LoginScreen extends StatelessWidget {
           padding: TSpacingStyle.paddingWithAppBarHeight,
           child: Column(
             children: [
+              /// API Status (Debug)
+              const ApiStatusWidget(),
+              const SizedBox(height: TSizes.spaceBtwItems),
+              
               /// Logo, Title & Sub-Title
               const TLoginHeader(),
 

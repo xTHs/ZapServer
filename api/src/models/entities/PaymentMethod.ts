@@ -9,7 +9,7 @@ import {
   BeforeUpdate,
 } from 'typeorm';
 
-@Entity({ schema: 'billing', name: 'payment_methods' })
+@Entity({ name: 'payment_methods' })
 @Index(['usuarioId', 'ativo'])
 @Index(['tipo', 'ativo'])
 export class PaymentMethod {
