@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from 'express';
 // import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
 import crypto from 'crypto';
-import '../types/express-session';
 
 export const csrfProtection = (
   req: Request & { session?: any },

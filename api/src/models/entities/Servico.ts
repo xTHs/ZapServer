@@ -6,7 +6,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity({ schema: 'core', name: 'servico' })
+@Entity({ name: 'servico' })
 export class Servico {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -38,13 +38,13 @@ export class Servico {
   @Column({ type: 'decimal', precision: 11, scale: 8, nullable: true })
   longitude?: number;
 
-  @Column({ name: 'horario_previsto', type: 'timestamptz', nullable: true })
+  @Column({ name: 'horario_previsto', type: 'datetime', nullable: true })
   horarioPrevisto?: Date;
 
   @Column({ type: 'varchar', length: 20, default: 'draft' })
   status!: 'draft' | 'open' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
 
-  @Column({ name: 'posted_at', type: 'timestamptz', default: () => 'NOW()' })
+  @Column({ name: 'posted_at', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
   postedAt!: Date;
 
   @CreateDateColumn({ name: 'created_at' })

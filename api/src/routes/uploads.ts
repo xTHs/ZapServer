@@ -19,7 +19,7 @@ router.post(
   uploadController.uploadFiles
 );
 
-router.get('/service/:serviceId', uploadController.getServiceFiles);
+router.get('/service/:serviceId', authenticate, uploadController.getServiceFiles);
 
 router.delete('/:fileId', authenticate, csrfProtection, uploadController.deleteFile);
 

@@ -49,6 +49,7 @@ export class ServiceService {
       // Cache result (with error handling)
       try {
         await redisClient.setEx(cacheKey, 60, JSON.stringify(result));
+        await redisClient.sAdd('services:cache:keys', cacheKey);
       } catch (cacheError: any) {
         logger.warn('Cache write failed for search', { error: cacheError.message });
       }
@@ -214,23 +215,12 @@ export class ServiceService {
 
   private async invalidateSearchCache() {
     try {
-      // Use SCAN instead of KEYS for better performance
-      const stream = redisClient.scanIterator({
-        MATCH: 'services:search:v1:*',
-        COUNT: 100,
-      });
-
-      const keysToDelete = [];
-      for await (const key of stream) {
-        keysToDelete.push(key);
-        if (keysToDelete.length >= 100) {
-          await redisClient.del(keysToDelete);
-          keysToDelete.length = 0;
-        }
-      }
-
-      if (keysToDelete.length > 0) {
-        await redisClient.del(keysToDelete);
+      // Use Redis Set to track cache keys instead of SCAN
+      const cacheKeys = await redisClient.sMembers('services:cache:keys');
+      
+      if (cacheKeys.length > 0) {
+        await redisClient.del(cacheKeys);
+        await redisClient.del('services:cache:keys');
       }
 
       await redisClient.del('services:carousel:v1');

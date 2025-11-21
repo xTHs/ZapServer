@@ -122,10 +122,10 @@ export class AuthController {
         throw new AuthControllerError('User not found in request', 'USER_NOT_FOUND', 401);
       }
 
-      // Return user info without sensitive data
-      const { id, email, nome, tipo, createdAt } = req.user as any;
+      // Return user info without sensitive data (email removed for security)
+      const { id, nome, tipo, createdAt } = req.user as any;
       res.json({
-        user: { id, email, nome, tipo, createdAt },
+        user: { id, nome, tipo, createdAt },
       });
     } catch (error: any) {
       logger.error('Failed to get user info', { error: error.message, userId: req.user?.id });

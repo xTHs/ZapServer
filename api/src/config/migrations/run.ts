@@ -18,23 +18,18 @@ async function runMigrations() {
 
     // Check for pending migrations
     console.log('🔍 Checking for pending migrations...');
-    const pendingMigrations = await AppDataSource.showMigrations();
+    const hasPendingMigrations = await AppDataSource.showMigrations();
 
-    if (pendingMigrations && pendingMigrations.length > 0) {
-      console.log(`📦 Found ${pendingMigrations.length} pending migrations`);
+    if (hasPendingMigrations) {
+      console.log('📦 Found pending migrations');
 
       // Run migrations
       console.log('⚡ Running migrations...');
       const migrations = await AppDataSource.runMigrations();
-
-      if (migrations.length > 0) {
-        console.log('✅ Migrations completed successfully:');
-        migrations.forEach((migration) => {
-          console.log(`  - ${migration.name}`);
-        });
-      } else {
-        console.log('ℹ️  No migrations were executed');
-      }
+      console.log(`✅ Executed ${migrations.length} migrations`);
+      migrations.forEach((migration) => {
+        console.log(`  - ${migration.name}`);
+      });
     } else {
       console.log('ℹ️  No pending migrations found');
     }

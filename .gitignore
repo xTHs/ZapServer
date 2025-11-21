@@ -7,12 +7,18 @@ yarn-error.log*
 # Build
 dist/
 build/
+*.js.map
 
 # Environment
 .env
 .env.local
 .env.production
 .env.test
+
+# Database
+*.sqlite
+*.sqlite-journal
+*.db
 
 # Logs
 *.log
@@ -27,16 +33,47 @@ coverage/
 .idea/
 *.swp
 *.swo
+*.iml
 
 # OS
 .DS_Store
 Thumbs.db
+*.tmp
 
 # Uploads
 uploads/
+*.upload
 
-# Docker
-.dockerignore
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+pubspec.lock
 
-# Test scripts
-testes.bat
+# Android
+*.apk
+*.ap_
+*.aab
+local.properties
+
+# iOS
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+.symlinks/
+
+# Documentation (temporários)
+*.md.backup
+ANALISE_*.md
+CORRECOES_*.md
+SECURITY_FIXES_*.md
+TESTE_*.md
+RESUMO_*.md
+QUICK_*.md
+INDICE_*.md
+CHECKLIST_*.md
+README_CORRECOES.md

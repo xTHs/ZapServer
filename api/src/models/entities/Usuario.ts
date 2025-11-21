@@ -9,7 +9,7 @@ import {
   BeforeUpdate,
 } from 'typeorm';
 
-@Entity({ schema: 'core', name: 'usuario' })
+@Entity({ name: 'usuario' })
 @Index(['tipo', 'ativo'])
 @Index(['latitude', 'longitude'])
 export class Usuario {
@@ -19,7 +19,7 @@ export class Usuario {
   @Column({ type: 'varchar', length: 255 })
   nome!: string;
 
-  @Column({ type: 'citext', unique: true })
+  @Column({ type: 'varchar', length: 255, unique: true })
   email!: string;
 
   @Column({ name: 'email_norm_sha', type: 'varchar', length: 64, unique: true })
