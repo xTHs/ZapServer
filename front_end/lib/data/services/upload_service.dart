@@ -1,13 +1,23 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../utils/constants/api_constants.dart';
 import '../../core/network/api_client.dart';
 
 class UploadService {
   final _storage = GetStorage();
-  final _apiClient = ApiClient();
+  ApiClient get _apiClient => Get.find<ApiClient>();
+  
+  String get _baseUrl {
+    if (kIsWeb || Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      return ApiConstants.baseUrl;
+    } else {
+      return ApiConstants.baseUrlEmulator;
+    }
+  }
 
   Future<List<Map<String, dynamic>>> uploadFiles({
     required List<File> files,
@@ -15,7 +25,7 @@ class UploadService {
   }) async {
     final token = _storage.read('access_token');
     final csrfToken = _storage.read('csrf_token');
-    var uri = Uri.parse('${ApiConstants.baseUrl}/uploads');
+    var uri = Uri.parse('$_baseUrl/uploads');
     var request = http.MultipartRequest('POST', uri);
 
     request.headers['Authorization'] = 'Bearer $token';

@@ -59,10 +59,16 @@ class _SignUpFormState extends State<SignUpForm> {
         }
       }
 
+      // Formatar telefone brasileiro
+      String telefone = _phoneController.text.trim();
+      if (!telefone.startsWith('+55')) {
+        telefone = '+55$telefone';
+      }
+
       _authController.register(
         nome: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        telefone: _phoneController.text.trim(),
+        telefone: telefone,
         senha: _passwordController.text,
         tipo: 'cliente',
         latitude: _latitude,

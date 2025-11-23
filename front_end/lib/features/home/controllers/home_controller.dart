@@ -7,7 +7,7 @@ import '../../services/models/service_model.dart';
 class HomeController extends BaseController {
   static HomeController get instance => Get.find();
 
-  final PublicService _publicService = Get.find<PublicService>();
+  PublicService get _publicService => Get.find<PublicService>();
 
   // Observables
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
@@ -22,16 +22,17 @@ class HomeController extends BaseController {
 
   // Carregar dados da home
   Future<void> loadHomeData() async {
-    await withLoading(() async {
-      await Future.wait([
-        loadCategories(),
-        loadFeaturedServices(),
-        loadLandingData(),
-      ]);
-    }).catchError((e) {
+    try {
+      await withLoading(() async {
+        await Future.wait([
+          loadCategories(),
+          loadFeaturedServices(),
+          loadLandingData(),
+        ]);
+      });
+    } catch (e) {
       handleError(e, 'Erro ao carregar dados da home');
-      return null;
-    });
+    }
   }
 
   // Carregar categorias

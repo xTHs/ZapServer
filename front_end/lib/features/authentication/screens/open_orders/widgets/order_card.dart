@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
+import '../../../../orders/controllers/order_controller.dart';
 
 class OrderCard extends StatelessWidget {
   final Map<String, dynamic> order;
@@ -21,7 +23,7 @@ class OrderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    order['title'],
+                    order['titulo'] ?? order['title'] ?? 'Sem título',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -35,7 +37,7 @@ class OrderCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    order['category'],
+                    order['categoria'] ?? order['category'] ?? 'Categoria',
                     style: const TextStyle(
                       fontSize: 12,
                       color: ConsColors.blackText,
@@ -46,7 +48,7 @@ class OrderCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              order['description'],
+              order['descricao'] ?? order['description'] ?? 'Sem descrição',
               style: const TextStyle(
                 fontSize: 14,
                 color: ConsColors.gray,
@@ -59,7 +61,7 @@ class OrderCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    order['address'],
+                    order['endereco'] ?? order['address'] ?? 'Sem endereço',
                     style: const TextStyle(fontSize: 12, color: ConsColors.gray),
                   ),
                 ),
@@ -67,27 +69,40 @@ class OrderCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '${TTexts.clientLabel}${order['clientName']}',
+              '${TTexts.clientLabel}${order['cliente_nome'] ?? order['clientName'] ?? 'Cliente'}',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Pedido #${order['id']} ${TTexts.orderAcceptedSuccess}'),
-                      backgroundColor: ConsColors.green,
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final controller = Get.find<OrderController>();
+                      await controller.acceptOrder(order['id']);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ConsColors.primary,
+                      foregroundColor: ConsColors.blackText,
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ConsColors.primary,
-                  foregroundColor: ConsColors.blackText,
+                    child: const Text(TTexts.acceptOrderButton),
+                  ),
                 ),
-                child: const Text(TTexts.acceptOrderButton),
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () async {
+                      final controller = Get.find<OrderController>();
+                      await controller.rejectOrder(order['id']);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: ConsColors.error,
+                      side: const BorderSide(color: ConsColors.error),
+                    ),
+                    child: const Text('Recusar'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

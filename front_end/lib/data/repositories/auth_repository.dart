@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../../core/network/api_client.dart';
 import '../../features/authentication/models/auth_response_model.dart';
 import '../../features/authentication/models/user_model.dart';
@@ -13,7 +14,7 @@ abstract class IAuthRepository {
 }
 
 class AuthRepository implements IAuthRepository {
-  final ApiClient _apiClient = ApiClient();
+  ApiClient get _apiClient => Get.find<ApiClient>();
   final GetStorage _storage = GetStorage();
 
   @override

@@ -1,6 +1,7 @@
 class ApiConstants {
   // Base URL da API
   static const String baseUrl = 'http://localhost:8847/api/v1';
+  static const String baseUrlEmulator = 'http://192.168.3.215:8847/api/v1';
   
   // Endpoints de autenticação
   static const String loginEndpoint = '/auth/login';

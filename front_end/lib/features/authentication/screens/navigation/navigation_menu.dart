@@ -37,7 +37,7 @@ class NavigationMenu extends StatelessWidget {
             selectedIndex: controller.selectedIndex.value,
             onDestinationSelected: (index) => controller.selectedIndex.value = index,
             backgroundColor: ConsColors.primary,
-            indicatorColor: ConsColors.blackText.withValues(alpha: 0.2),
+            indicatorColor: ConsColors.blackText.withOpacity(0.2),
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           destinations: controller.destinations,
           ),

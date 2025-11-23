@@ -1,7 +1,8 @@
+import 'package:get/get.dart';
 import '../../core/network/api_client.dart';
 
 class PublicService {
-  final ApiClient _apiClient = ApiClient();
+  ApiClient get _apiClient => Get.find<ApiClient>();
 
   // Obter dados da landing page
   Future<Map<String, dynamic>> getLandingData() async {

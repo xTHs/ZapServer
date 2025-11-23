@@ -4,9 +4,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:front_end/core/base/base_controller.dart';
 import 'package:front_end/data/services/upload_service.dart';
+import 'package:front_end/utils/helpers/permission_helper.dart';
+import 'package:front_end/utils/constants/colors.dart';
 
 class UploadController extends BaseController {
-  final UploadService _uploadService = UploadService();
+  UploadService get _uploadService => Get.find<UploadService>();
   final ImagePicker _imagePicker = ImagePicker();
 
   final RxList<File> selectedFiles = <File>[].obs;
@@ -15,15 +17,31 @@ class UploadController extends BaseController {
 
   Future<void> pickImages({int maxImages = 5}) async {
     try {
+      final hasPermission = await PermissionHelper.checkAndRequestImagePermissions();
+      if (!hasPermission) return;
+
       final List<XFile> images = await _imagePicker.pickMultiImage();
       
       if (images.length > maxImages) {
-        Get.snackbar('Aviso', 'Máximo de $maxImages imagens permitidas',
-            snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar(
+          'Aviso', 
+          'Máximo de $maxImages imagens permitidas',
+          backgroundColor: ConsColors.orange,
+          colorText: ConsColors.white,
+        );
         return;
       }
 
       selectedFiles.value = images.map((xFile) => File(xFile.path)).toList();
+      
+      if (selectedFiles.isNotEmpty) {
+        Get.snackbar(
+          'Sucesso',
+          '${selectedFiles.length} imagem(ns) selecionada(s)',
+          backgroundColor: ConsColors.success,
+          colorText: ConsColors.white,
+        );
+      }
     } catch (e) {
       handleError(e, 'Erro ao selecionar imagens');
     }
@@ -53,23 +71,35 @@ class UploadController extends BaseController {
 
   Future<void> uploadFiles(int serviceId) async {
     if (selectedFiles.isEmpty) {
-      Get.snackbar('Aviso', 'Selecione arquivos para enviar',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Aviso', 
+        'Selecione arquivos para enviar',
+        backgroundColor: ConsColors.orange,
+        colorText: ConsColors.white,
+      );
       return;
     }
 
-    await withLoading(() async {
-      final files = await _uploadService.uploadFiles(
-        files: selectedFiles,
-        serviceId: serviceId,
-      );
+    try {
+      await withLoading(() async {
+        final files = await _uploadService.uploadFiles(
+          files: selectedFiles,
+          serviceId: serviceId,
+        );
 
-      uploadedFiles.addAll(files);
-      selectedFiles.clear();
-      
-      Get.snackbar('Sucesso', '${files.length} arquivo(s) enviado(s)',
-          snackPosition: SnackPosition.BOTTOM);
-    });
+        uploadedFiles.addAll(files);
+        selectedFiles.clear();
+        
+        Get.snackbar(
+          'Sucesso', 
+          '${files.length} arquivo(s) enviado(s)',
+          backgroundColor: ConsColors.success,
+          colorText: ConsColors.white,
+        );
+      });
+    } catch (e) {
+      handleError(e, 'Erro ao fazer upload');
+    }
   }
 
   Future<void> loadServiceFiles(int serviceId) async {

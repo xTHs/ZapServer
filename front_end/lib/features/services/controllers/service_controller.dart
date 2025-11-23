@@ -22,13 +22,14 @@ class ServiceController extends BaseController {
 
   // Carregar serviços
   Future<void> loadServices() async {
-    await withLoading(() async {
-      final result = await _serviceRepository.getServices();
-      services.value = result;
-    }).catchError((e) {
+    try {
+      await withLoading(() async {
+        final result = await _serviceRepository.getServices();
+        services.value = result;
+      });
+    } catch (e) {
       handleError(e, 'Erro ao carregar serviços');
-      return null;
-    });
+    }
   }
 
   // Criar serviço
@@ -79,18 +80,19 @@ class ServiceController extends BaseController {
     double? lon,
     double? raioKm,
   }) async {
-    await withLoading(() async {
-      final result = await _serviceRepository.searchServices(
-        categoriaId: categoriaId,
-        lat: lat,
-        lon: lon,
-        raioKm: raioKm,
-      );
-      services.value = result;
-    }).catchError((e) {
+    try {
+      await withLoading(() async {
+        final result = await _serviceRepository.searchServices(
+          categoriaId: categoriaId,
+          lat: lat,
+          lon: lon,
+          raioKm: raioKm,
+        );
+        services.value = result;
+      });
+    } catch (e) {
       handleError(e, 'Erro na busca');
-      return null;
-    });
+    }
   }
 
   // Obter serviço por ID

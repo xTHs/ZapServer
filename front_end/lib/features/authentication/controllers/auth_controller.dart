@@ -31,19 +31,20 @@ class AuthController extends BaseController {
 
   // Login
   Future<void> login(String email, String password) async {
-    await withLoading(() async {
-      final request = LoginRequest(email: email, senha: password);
-      final response = await _authRepository.login(request);
+    try {
+      await withLoading(() async {
+        final request = LoginRequest(email: email, senha: password);
+        final response = await _authRepository.login(request);
 
-      user.value = response.user;
-      isLoggedIn.value = true;
+        user.value = response.user;
+        isLoggedIn.value = true;
 
-      showSuccessMessage('Login realizado com sucesso!');
-      Get.offAllNamed(NavigationMenu.route);
-    }).catchError((e) {
+        showSuccessMessage('Login realizado com sucesso!');
+        Get.offAllNamed(NavigationMenu.route);
+      });
+    } catch (e) {
       handleError(e);
-      return null;
-    });
+    }
   }
 
   // Registro
@@ -57,45 +58,47 @@ class AuthController extends BaseController {
     double? longitude,
     int? raioKm,
   }) async {
-    await withLoading(() async {
-      final request = RegisterRequest(
-        nome: nome,
-        email: email,
-        telefone: telefone,
-        senha: senha,
-        tipo: tipo,
-        latitude: latitude,
-        longitude: longitude,
-        raioKm: raioKm,
-      );
+    try {
+      await withLoading(() async {
+        final request = RegisterRequest(
+          nome: nome,
+          email: email,
+          telefone: telefone,
+          senha: senha,
+          tipo: tipo,
+          latitude: latitude,
+          longitude: longitude,
+          raioKm: raioKm,
+        );
 
-      final response = await _authRepository.register(request);
+        final response = await _authRepository.register(request);
 
-      user.value = response.user;
-      isLoggedIn.value = true;
+        user.value = response.user;
+        isLoggedIn.value = true;
 
-      showSuccessMessage('Cadastro realizado com sucesso!');
-      Get.offAllNamed(NavigationMenu.route);
-    }).catchError((e) {
+        showSuccessMessage('Cadastro realizado com sucesso!');
+        Get.offAllNamed(NavigationMenu.route);
+      });
+    } catch (e) {
       handleError(e);
-      return null;
-    });
+    }
   }
 
   // Logout
   Future<void> logout() async {
-    await withLoading(() async {
-      await _authRepository.logout();
+    try {
+      await withLoading(() async {
+        await _authRepository.logout();
 
-      user.value = null;
-      isLoggedIn.value = false;
+        user.value = null;
+        isLoggedIn.value = false;
 
-      showSuccessMessage('Logout realizado com sucesso!');
-      Get.offAllNamed(LoginScreen.route);
-    }).catchError((e) {
+        showSuccessMessage('Logout realizado com sucesso!');
+        Get.offAllNamed(LoginScreen.route);
+      });
+    } catch (e) {
       handleError(e);
-      return null;
-    });
+    }
   }
 
   // Obter dados atualizados do usuário
@@ -109,57 +112,59 @@ class AuthController extends BaseController {
 
   // Converter cliente em prestador
   Future<void> becomeProvider() async {
-    await withLoading(() async {
-      if (user.value != null && user.value!.tipo == 'cliente') {
-        final updatedUser = UserModel(
-          id: user.value!.id,
-          nome: user.value!.nome,
-          email: user.value!.email,
-          tipo: 'prestador',
-          latitude: user.value!.latitude,
-          longitude: user.value!.longitude,
-          raioKm: user.value!.raioKm,
-          ativo: user.value!.ativo,
-          createdAt: user.value!.createdAt,
-          updatedAt: DateTime.now(),
-        );
-        
-        user.value = updatedUser;
-        
-        showSuccessMessage('Agora você é um prestador de serviços!');
-        Get.offAllNamed(NavigationMenu.route);
-      }
-    }).catchError((e) {
+    try {
+      await withLoading(() async {
+        if (user.value != null && user.value!.tipo == 'cliente') {
+          final updatedUser = UserModel(
+            id: user.value!.id,
+            nome: user.value!.nome,
+            email: user.value!.email,
+            tipo: 'prestador',
+            latitude: user.value!.latitude,
+            longitude: user.value!.longitude,
+            raioKm: user.value!.raioKm,
+            ativo: user.value!.ativo,
+            createdAt: user.value!.createdAt,
+            updatedAt: DateTime.now(),
+          );
+          
+          user.value = updatedUser;
+          
+          showSuccessMessage('Agora você é um prestador de serviços!');
+          Get.offAllNamed(NavigationMenu.route);
+        }
+      });
+    } catch (e) {
       handleError(e);
-      return null;
-    });
+    }
   }
 
   // Converter prestador em cliente
   Future<void> becomeClient() async {
-    await withLoading(() async {
-      if (user.value != null && user.value!.tipo == 'prestador') {
-        final updatedUser = UserModel(
-          id: user.value!.id,
-          nome: user.value!.nome,
-          email: user.value!.email,
-          tipo: 'cliente',
-          latitude: user.value!.latitude,
-          longitude: user.value!.longitude,
-          raioKm: user.value!.raioKm,
-          ativo: user.value!.ativo,
-          createdAt: user.value!.createdAt,
-          updatedAt: DateTime.now(),
-        );
-        
-        user.value = updatedUser;
-        
-        showSuccessMessage('Agora você é um cliente!');
-        Get.offAllNamed(NavigationMenu.route);
-      }
-    }).catchError((e) {
+    try {
+      await withLoading(() async {
+        if (user.value != null && user.value!.tipo == 'prestador') {
+          final updatedUser = UserModel(
+            id: user.value!.id,
+            nome: user.value!.nome,
+            email: user.value!.email,
+            tipo: 'cliente',
+            latitude: user.value!.latitude,
+            longitude: user.value!.longitude,
+            raioKm: user.value!.raioKm,
+            ativo: user.value!.ativo,
+            createdAt: user.value!.createdAt,
+            updatedAt: DateTime.now(),
+          );
+          
+          user.value = updatedUser;
+          
+          showSuccessMessage('Agora você é um cliente!');
+          Get.offAllNamed(NavigationMenu.route);
+        }
+      });
+    } catch (e) {
       handleError(e);
-      return null;
-    });
+    }
   }
 }

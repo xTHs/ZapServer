@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/categories.dart';
+import '../../../orders/controllers/order_controller.dart';
 import 'widgets/order_card.dart';
 
 class OpenOrdersPage extends StatefulWidget {
@@ -21,11 +23,13 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
     _selectedCategory = widget.selectedCategory;
   }
 
-  List<Map<String, dynamic>> get _filteredOrders {
+  List<Map<String, dynamic>> _getFilteredOrders(OrderController controller) {
+    final orders = controller.openOrders;
+    
     if (_selectedCategory == null || _selectedCategory == 'Todas') {
-      return _mockOrders;
+      return orders;
     }
-    return _mockOrders.where((order) => order['category'] == _selectedCategory).toList();
+    return orders.where((order) => order['categoria'] == _selectedCategory).toList();
   }
 
   @override
@@ -65,12 +69,52 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _filteredOrders.length,
-              itemBuilder: (context, index) {
-                return OrderCard(order: _filteredOrders[index]);
-              },
+            child: GetBuilder<OrderController>(
+              builder: (controller) => Obx(() {
+                if (controller.isLoading) {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: ConsColors.primary,
+                    ),
+                  );
+                }
+                
+                final filteredOrders = _getFilteredOrders(controller);
+                
+                if (filteredOrders.isEmpty) {
+                  return const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          size: 64,
+                          color: ConsColors.gray,
+                        ),
+                        SizedBox(height: 16),
+                        Text(
+                          'Nenhum pedido disponível',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: ConsColors.gray,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                
+                return RefreshIndicator(
+                  onRefresh: () => controller.refreshData(),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: filteredOrders.length,
+                    itemBuilder: (context, index) {
+                      return OrderCard(order: filteredOrders[index]);
+                    },
+                  ),
+                );
+              }),
             ),
           ),
         ],
@@ -79,41 +123,3 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
   }
 }
 
-final List<Map<String, dynamic>> _mockOrders = [
-  {
-    'id': 1,
-    'title': 'Reparo elétrico urgente',
-    'description': 'Preciso de um eletricista para trocar disjuntor',
-    'category': 'Elétrica',
-    'address': 'Rua das Flores, 123',
-    'clientName': 'João Silva',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 2)),
-  },
-  {
-    'id': 2,
-    'title': 'Limpeza pós obra',
-    'description': 'Limpeza completa de apartamento após reforma',
-    'category': 'Limpeza',
-    'address': 'Av. Principal, 456',
-    'clientName': 'Maria Santos',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 5)),
-  },
-  {
-    'id': 3,
-    'title': 'Pintura de quarto',
-    'description': 'Pintar quarto de casal, cor branca',
-    'category': 'Pintura',
-    'address': 'Rua Central, 789',
-    'clientName': 'Pedro Costa',
-    'createdAt': DateTime.now().subtract(const Duration(days: 1)),
-  },
-  {
-    'id': 4,
-    'title': 'Conserto de torneira',
-    'description': 'Torneira da cozinha está vazando',
-    'category': 'Encanamento',
-    'address': 'Av. Brasil, 321',
-    'clientName': 'Ana Lima',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 8)),
-  },
-];

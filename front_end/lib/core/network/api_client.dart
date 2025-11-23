@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:get_storage/get_storage.dart';
 import '../errors/app_exception.dart';
@@ -12,6 +13,14 @@ class ApiClient {
 
   final GetStorage _storage = GetStorage();
   final http.Client _client = http.Client();
+  
+  String get _baseUrl {
+    if (kIsWeb || Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      return ApiConstants.baseUrl;
+    } else {
+      return ApiConstants.baseUrlEmulator;
+    }
+  }
 
   Map<String, String> get _baseHeaders => {
     'Content-Type': 'application/json',
@@ -44,7 +53,7 @@ class ApiClient {
     int retryCount = 0,
   }) async {
     try {
-      var uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      var uri = Uri.parse('$_baseUrl$endpoint');
       if (queryParams != null) {
         uri = uri.replace(queryParameters: queryParams);
       }
@@ -80,7 +89,7 @@ class ApiClient {
         await _ensureCsrfToken();
       }
       
-      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final uri = Uri.parse('$_baseUrl$endpoint');
       final response = await _client
           .post(
             uri,
@@ -122,7 +131,7 @@ class ApiClient {
     try {
       await _ensureCsrfToken();
       
-      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final uri = Uri.parse('$_baseUrl$endpoint');
       final response = await _client
           .put(
             uri,
@@ -161,7 +170,7 @@ class ApiClient {
     try {
       await _ensureCsrfToken();
       
-      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final uri = Uri.parse('$_baseUrl$endpoint');
       final response = await _client
           .delete(uri, headers: _getHeaders(requiresAuth: requiresAuth))
           .timeout(ApiConstants.connectTimeout);
@@ -244,7 +253,7 @@ class ApiClient {
       try {
         final response = await _client
             .get(
-              Uri.parse('${ApiConstants.baseUrl}/auth/csrf-token'),
+              Uri.parse('$_baseUrl/auth/csrf-token'),
               headers: _baseHeaders,
             )
             .timeout(ApiConstants.connectTimeout);
@@ -269,7 +278,7 @@ class ApiClient {
       if (refreshToken == null) return false;
 
       final response = await _client.post(
-        Uri.parse('${ApiConstants.baseUrl}/auth/refresh'),
+        Uri.parse('$_baseUrl/auth/refresh'),
         headers: _baseHeaders,
         body: jsonEncode({'refreshToken': refreshToken}),
       ).timeout(ApiConstants.connectTimeout);

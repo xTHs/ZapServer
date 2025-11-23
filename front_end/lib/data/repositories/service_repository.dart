@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../../core/network/api_client.dart';
 import '../../features/services/models/service_model.dart';
 
@@ -18,7 +19,7 @@ abstract class IServiceRepository {
 }
 
 class ServiceRepository implements IServiceRepository {
-  final ApiClient _apiClient = ApiClient();
+  ApiClient get _apiClient => Get.find<ApiClient>();
 
   @override
   Future<List<ServiceModel>> getServices() async {
@@ -35,12 +36,12 @@ class ServiceRepository implements IServiceRepository {
   @override
   Future<ServiceModel> createService(Map<String, dynamic> serviceData) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
-      '/services',
+      '/servicos',
       body: serviceData,
       requiresAuth: true,
     );
 
-    return ServiceModel.fromJson(response);
+    return ServiceModel.fromJson(response['data'] ?? response);
   }
 
   @override
