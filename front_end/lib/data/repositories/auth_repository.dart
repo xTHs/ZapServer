@@ -76,9 +76,17 @@ class AuthRepository implements IAuthRepository {
   }
 
   Future<void> _saveAuthData(AuthResponseModel authResponse) async {
+    print('Saving auth data...');
+    print('Access Token: ${authResponse.accessToken}');
+    print('Refresh Token: ${authResponse.refreshToken}');
     await _storage.write('access_token', authResponse.accessToken);
     await _storage.write('refresh_token', authResponse.refreshToken);
     await _storage.write('user', authResponse.user.toJson());
+    print('Auth data saved successfully');
+    
+    // Verificar se foi salvo
+    final savedToken = _storage.read('access_token');
+    print('Verification - Token in storage: $savedToken');
   }
 
   Future<void> _clearAuthData() async {

@@ -7,12 +7,14 @@ import '../../../../../common/widgets/buttons/custom_button.dart';
 import '../../../../services/controllers/service_controller.dart';
 import '../../../../home/controllers/home_controller.dart';
 import '../../../../../utils/helpers/location_helper.dart';
+import '../../navigation/navigation_menu.dart';
 import 'photo_picker_widget.dart';
 
 class MakeServiceForm extends StatefulWidget {
-  const MakeServiceForm({super.key, this.preselectedCategory});
+  const MakeServiceForm({super.key, this.preselectedCategory, this.serviceToEdit});
 
   final String? preselectedCategory;
+  final Map<String, dynamic>? serviceToEdit;
 
   @override
   State<MakeServiceForm> createState() => _MakeServiceFormState();
@@ -34,7 +36,30 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
   @override
   void initState() {
     super.initState();
-    if (widget.preselectedCategory != null) {
+    // Garantir que ServiceController esteja inicializado
+    try {
+      Get.find<ServiceController>();
+    } catch (e) {
+      // Controller não encontrado, não faz nada
+    }
+    
+    // Carregar categorias se estiver vazio
+    if (homeController.categories.isEmpty) {
+      homeController.loadCategories();
+    }
+    
+    // Se está editando, preencher os campos
+    if (widget.serviceToEdit != null) {
+      final service = widget.serviceToEdit!;
+      _titleController.text = service['titulo'] ?? '';
+      _descriptionController.text = service['descricao'] ?? '';
+      _addressController.text = service['endereco_texto'] ?? '';
+      _priceController.text = service['preco_estimado']?.toString() ?? '';
+      _selectedCategoryId = service['categoria_id'];
+      _latitude = service['latitude']?.toDouble();
+      _longitude = service['longitude']?.toDouble();
+      _locationEnabled = _latitude != null && _longitude != null;
+    } else if (widget.preselectedCategory != null) {
       _selectedCategoryName = widget.preselectedCategory;
       // Encontrar o ID da categoria correspondente
       final category = homeController.categories.firstWhereOrNull(
@@ -100,6 +125,7 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
           TextFormField(
             controller: _descriptionController,
             maxLines: 4,
+            style: const TextStyle(color: ConsColors.blackText),
             decoration: const InputDecoration(
               labelText: TTexts.descriptionService,
             ),
@@ -126,8 +152,6 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
             onChanged: (value) {
               setState(() {
                 _selectedCategoryId = value;
-                _selectedCategoryName = homeController.categories
-                    .firstWhereOrNull((cat) => cat.id == value)?.nome;
               });
             },
             validator: (value) {
@@ -203,30 +227,54 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
           const PhotoPickerWidget(),
           const SizedBox(height: 32),
 
-          GetBuilder<ServiceController>(
-            init: Get.find<ServiceController>(),
-            builder: (controller) => CustomButton(
-              text: TTexts.publishService,
-              onPressed: controller.isCreating.value ? null : () {
+          Obx(() {
+            final controller = Get.find<ServiceController>();
+            return CustomButton(
+              text: widget.serviceToEdit != null ? 'Atualizar Serviço' : TTexts.publishService,
+              onPressed: controller.isCreating.value ? null : () async {
                 if (_formKey.currentState!.validate()) {
                   double? precoEstimado;
                   if (_priceController.text.isNotEmpty) {
                     precoEstimado = double.tryParse(_priceController.text.replaceAll(',', '.'));
                   }
                   
-                  controller.createService(
-                    titulo: _titleController.text.trim(),
-                    descricao: _descriptionController.text.trim(),
-                    categoriaId: _selectedCategoryId!,
-                    enderecoTexto: _addressController.text.trim(),
-                    latitude: _latitude,
-                    longitude: _longitude,
-                    precoEstimado: precoEstimado,
-                  );
+                  if (widget.serviceToEdit != null) {
+                    // Editar serviço existente
+                    final serviceData = {
+                      'titulo': _titleController.text.trim(),
+                      'descricao': _descriptionController.text.trim(),
+                      'categoria_id': _selectedCategoryId!,
+                      'endereco_texto': _addressController.text.trim(),
+                      'latitude': _latitude,
+                      'longitude': _longitude,
+                      'preco_estimado': precoEstimado,
+                    };
+                    await controller.updateService(widget.serviceToEdit!['id'], serviceData);
+                    Get.offAllNamed('/navigation');
+                    Future.delayed(const Duration(milliseconds: 100), () {
+                      try {
+                        final navController = Get.find<NavigationController>();
+                        navController.selectedIndex.value = 2;
+                      } catch (e) {
+                        print('Erro ao mudar aba: $e');
+                      }
+                    });
+                  } else {
+                    // Criar novo serviço
+                    await controller.createService(
+                      titulo: _titleController.text.trim(),
+                      descricao: _descriptionController.text.trim(),
+                      categoriaId: _selectedCategoryId!,
+                      enderecoTexto: _addressController.text.trim(),
+                      latitude: _latitude,
+                      longitude: _longitude,
+                      precoEstimado: precoEstimado,
+                    );
+                  }
                 }
               },
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );

@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'widgets/service_card.dart';
 import '../../../../common/widgets/buttons/add_button.dart';
 import '../make_services/make_service_page.dart';
+import '../../../../features/services/controllers/service_controller.dart';
 
-class ServicePage extends StatelessWidget {
+class ServicePage extends StatefulWidget {
   const ServicePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final activeServices = _mockServices.where((s) => s['status'] != 'Concluído').toList();
-    final completedServices = _mockServices.where((s) => s['status'] == 'Concluído').toList();
+  State<ServicePage> createState() => _ServicePageState();
+}
 
+class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.find<ServiceController>().loadServices();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -30,23 +46,72 @@ class ServicePage extends StatelessWidget {
             ),
           ),
         ),
-        body: TabBarView(
-          children: [
-            ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: activeServices.length,
-              itemBuilder: (context, index) {
-                return ServiceCard(service: activeServices[index]);
-              },
-            ),
-            ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: completedServices.length,
-              itemBuilder: (context, index) {
-                return ServiceCard(service: completedServices[index]);
-              },
-            ),
-          ],
+        body: GetX<ServiceController>(
+          builder: (controller) {
+            final activeServices = controller.services
+                .where((s) => s.status != 'completed' && s.status != 'cancelled' && s.status != 'concluido' && s.status != 'cancelado')
+                .toList();
+            final completedServices = controller.services
+                .where((s) => s.status == 'completed' || s.status == 'cancelled' || s.status == 'concluido' || s.status == 'cancelado')
+                .toList();
+
+            return TabBarView(
+              children: [
+                activeServices.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Nenhum serviço ativo',
+                          style: TextStyle(color: ConsColors.gray),
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: activeServices.length,
+                        itemBuilder: (context, index) {
+                          final service = activeServices[index];
+                          return ServiceCard(
+                            service: {
+                              'id': service.id,
+                              'title': service.titulo,
+                              'description': service.descricao ?? '',
+                              'category': service.categoriaId.toString(),
+                              'status': service.status,
+                              'createdAt': service.createdAt,
+                              'address': service.enderecoTexto ?? '',
+                              'price': service.precoEstimado,
+                            },
+                          );
+                        },
+                      ),
+                completedServices.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Nenhum serviço concluído',
+                          style: TextStyle(color: ConsColors.gray),
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: completedServices.length,
+                        itemBuilder: (context, index) {
+                          final service = completedServices[index];
+                          return ServiceCard(
+                            service: {
+                              'id': service.id,
+                              'title': service.titulo,
+                              'description': service.descricao ?? '',
+                              'category': service.categoriaId.toString(),
+                              'status': service.status,
+                              'createdAt': service.createdAt,
+                              'address': service.enderecoTexto ?? '',
+                              'price': service.precoEstimado,
+                            },
+                          );
+                        },
+                      ),
+              ],
+            );
+          },
         ),
         floatingActionButton: AddButton(
           onPressed: () {
@@ -62,30 +127,3 @@ class ServicePage extends StatelessWidget {
     );
   }
 }
-
-final List<Map<String, dynamic>> _mockServices = [
-  {
-    'id': 1,
-    'title': 'Reparo elétrico em casa',
-    'description': 'Preciso trocar disjuntor da cozinha',
-    'category': 'Elétrica',
-    'status': 'Aberto',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 2)),
-  },
-  {
-    'id': 2,
-    'title': 'Limpeza pós mudança',
-    'description': 'Limpeza completa do apartamento',
-    'category': 'Limpeza',
-    'status': 'Em andamento',
-    'createdAt': DateTime.now().subtract(const Duration(days: 1)),
-  },
-  {
-    'id': 3,
-    'title': 'Pintura da sala',
-    'description': 'Pintar parede da sala de estar',
-    'category': 'Pintura',
-    'status': 'Concluído',
-    'createdAt': DateTime.now().subtract(const Duration(days: 3)),
-  },
-];

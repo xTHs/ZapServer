@@ -7,6 +7,7 @@ import 'package:front_end/features/authentication/screens/signup/signup.dart';
 import 'package:front_end/features/authentication/screens/provider_signup/provider_signup.dart';
 import 'package:front_end/features/authentication/screens/become_provider/become_provider_page.dart';
 import 'package:front_end/features/authentication/screens/navigation/navigation_menu.dart';
+import 'package:front_end/features/authentication/screens/make_services/make_service_page.dart';
 import 'package:front_end/utils/theme/theme.dart';
 import 'package:front_end/core/di/dependency_injection.dart';
 
@@ -28,6 +29,7 @@ class App extends StatelessWidget {
         GetPage(name: ProviderSignupScreen.route, page: () => const ProviderSignupScreen()),
         GetPage(name: BecomeProviderPage.route, page: () => const BecomeProviderPage()),
         GetPage(name: NavigationMenu.route, page: () => const NavigationMenu()),
+        GetPage(name: '/edit-service', page: () => const MakeServicePage()),
       ],
     );
   }

@@ -25,15 +25,15 @@ export class ServiceController {
       const result = await this.serviceService.search(searchParams);
       
       // Padronizar resposta
-      if (result.pagination) {
+      if (result.data) {
         res.json(paginatedResponse(
-          result.services,
-          result.pagination.page,
-          result.pagination.pageSize,
-          result.pagination.total
+          result.data,
+          result.page,
+          result.pageSize,
+          result.total
         ));
       } else {
-        res.json(successResponse(result.services));
+        res.json(successResponse(result));
       }
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, query: req.query });
@@ -138,7 +138,17 @@ export class ServiceController {
         });
       }
 
-      const service = await this.serviceService.update(id, req.body, userId);
+      const updateData = {
+        titulo: req.body.titulo,
+        descricao: req.body.descricao,
+        categoriaId: req.body.categoria_id,
+        enderecoTexto: req.body.endereco_texto,
+        latitude: req.body.latitude,
+        longitude: req.body.longitude,
+        precoEstimado: req.body.preco_estimado,
+      };
+
+      const service = await this.serviceService.update(id, updateData, userId);
 
       logger.info('Service updated successfully', { serviceId: id, userId });
       res.json(successResponse(service));

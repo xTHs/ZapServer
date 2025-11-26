@@ -22,14 +22,54 @@ class ServiceRepository implements IServiceRepository {
 
   @override
   Future<List<ServiceModel>> getServices() async {
-    final response = await _apiClient.get<Map<String, dynamic>>(
-      '/services/search',
-      requiresAuth: false,
-      queryParams: {'page': '1', 'pageSize': '20'},
-    );
+    try {
+      // Tentar primeiro com autenticação
+      final response = await _apiClient.get<Map<String, dynamic>>(
+        '/services/search',
+        requiresAuth: true,
+        queryParams: {'page': '1', 'pageSize': '100'},
+      );
 
-    final List<dynamic> servicesJson = response['services'] ?? response['data'] ?? [];
-    return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
+      print('Response getServices: $response');
+      
+      // Extrair dados da resposta
+      List<dynamic> servicesJson = [];
+      if (response['data'] is List) {
+        servicesJson = response['data'];
+      } else if (response['data'] != null) {
+        servicesJson = response['data'];
+      }
+      
+      print('Services JSON: $servicesJson');
+      return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
+    } catch (e) {
+      print('Erro em getServices autenticado: $e');
+      
+      // Se falhar, tentar endpoint público
+      try {
+        final response = await _apiClient.get<Map<String, dynamic>>(
+          '/public/services/search',
+          requiresAuth: false,
+          queryParams: {'page': '1', 'pageSize': '100'},
+        );
+
+        print('Response getServices público: $response');
+        
+        // Extrair dados da resposta
+        List<dynamic> servicesJson = [];
+        if (response['data'] is List) {
+          servicesJson = response['data'];
+        } else if (response['data'] != null) {
+          servicesJson = response['data'];
+        }
+        
+        print('Services JSON público: $servicesJson');
+        return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
+      } catch (publicError) {
+        print('Erro em getServices público: $publicError');
+        rethrow;
+      }
+    }
   }
 
   @override
@@ -40,7 +80,8 @@ class ServiceRepository implements IServiceRepository {
       requiresAuth: true,
     );
 
-    return ServiceModel.fromJson(response);
+    final serviceJson = response['data'] ?? response;
+    return ServiceModel.fromJson(serviceJson);
   }
 
   @override
@@ -79,7 +120,8 @@ class ServiceRepository implements IServiceRepository {
       requiresAuth: true,
     );
 
-    return ServiceModel.fromJson(response);
+    final serviceJson = response['data'] ?? response;
+    return ServiceModel.fromJson(serviceJson);
   }
 
   @override
@@ -90,7 +132,8 @@ class ServiceRepository implements IServiceRepository {
       requiresAuth: true,
     );
 
-    return ServiceModel.fromJson(response);
+    final serviceJson = response['data'] ?? response;
+    return ServiceModel.fromJson(serviceJson);
   }
 
   @override

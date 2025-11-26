@@ -31,7 +31,7 @@ class CustomTextField extends BaseWidget {
       keyboardType: keyboardType,
       obscureText: obscureText,
       onChanged: onChanged,
-      style: const TextStyle(color: ConsColors.lightGray),
+      style: const TextStyle(color: ConsColors.blackText),
       decoration: InputDecoration(
         labelText: labelText,
         prefixIcon: prefixIcon,

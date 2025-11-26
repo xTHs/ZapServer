@@ -23,12 +23,16 @@ class ApiClient {
     
     if (requiresAuth) {
       final token = _storage.read(ApiConstants.accessTokenKey);
+      print('Token from storage: $token');
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
+        print('Authorization header added');
+      } else {
+        print('WARNING: No token found in storage!');
       }
     }
     
-    // Add CSRF token for mutations
+    // Add CSRF token if available
     final csrfToken = _storage.read('csrf_token');
     if (csrfToken != null) {
       headers['x-csrf-token'] = csrfToken;
@@ -81,11 +85,17 @@ class ApiClient {
       }
       
       final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final bodyJson = body != null ? jsonEncode(body) : null;
+      
+      print('POST $uri');
+      print('Headers: ${_getHeaders(requiresAuth: requiresAuth)}');
+      print('Body: $bodyJson');
+      
       final response = await _client
           .post(
             uri,
             headers: _getHeaders(requiresAuth: requiresAuth),
-            body: body != null ? jsonEncode(body) : null,
+            body: bodyJson,
           )
           .timeout(ApiConstants.connectTimeout);
 
@@ -204,6 +214,8 @@ class ApiClient {
         throw ForbiddenException(_getErrorMessage(response));
       case 404:
         throw NotFoundException(_getErrorMessage(response));
+      case 409:
+        throw ConflictException(_getErrorMessage(response));
       case 500:
         throw ServerException(_getErrorMessage(response));
       default:
@@ -214,8 +226,11 @@ class ApiClient {
   String _getErrorMessage(http.Response response) {
     try {
       final data = jsonDecode(response.body);
-      return data['error']?['message'] ?? data['message'] ?? 'Erro desconhecido';
+      final errorMsg = data['error']?['message'] ?? data['message'] ?? 'Erro desconhecido';
+      print('API Error Response: $data'); // Debug
+      return errorMsg;
     } catch (e) {
+      print('Failed to parse error: ${response.body}'); // Debug
       return 'Erro na resposta do servidor';
     }
   }

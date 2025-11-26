@@ -15,14 +15,13 @@ router.get('/:id', authenticate, serviceController.getById);
 router.post(
   '/',
   authenticate,
-  authorize(['prestador']),
-  csrfProtection,
+  authorize(['cliente', 'prestador']),
   validate(createServiceSchema),
   serviceController.create
 );
 
-router.put('/:id', authenticate, checkOwnership('service'), csrfProtection, serviceController.update);
+router.put('/:id', authenticate, checkOwnership('service'), serviceController.update);
 
-router.delete('/:id', authenticate, checkOwnership('service'), csrfProtection, serviceController.delete);
+router.delete('/:id', authenticate, checkOwnership('service'), serviceController.delete);
 
 export default router;
