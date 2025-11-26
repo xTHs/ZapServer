@@ -34,27 +34,33 @@ class ServiceModel {
   });
 
   factory ServiceModel.fromJson(Map<String, dynamic> json) {
-    return ServiceModel(
-      id: json['id'],
-      clienteId: json['clienteId'] ?? json['cliente_id'],
-      prestadorId: json['prestadorId'] ?? json['prestador_id'],
-      categoriaId: json['categoriaId'] ?? json['categoria_id'],
-      titulo: json['titulo'],
-      descricao: json['descricao'],
-      precoEstimado: json['precoEstimado']?.toDouble() ?? json['preco_estimado']?.toDouble(),
-      enderecoTexto: json['enderecoTexto'] ?? json['endereco_texto'],
-      latitude: json['latitude']?.toDouble(),
-      longitude: json['longitude']?.toDouble(),
-      horarioPrevisto: json['horarioPrevisto'] != null 
-          ? DateTime.parse(json['horarioPrevisto']) 
-          : json['horario_previsto'] != null 
-              ? DateTime.parse(json['horario_previsto'])
-              : null,
-      status: json['status'],
-      postedAt: DateTime.parse(json['postedAt'] ?? json['posted_at']),
-      createdAt: DateTime.parse(json['createdAt'] ?? json['created_at']),
-      updatedAt: DateTime.parse(json['updatedAt'] ?? json['updated_at']),
-    );
+    try {
+      return ServiceModel(
+        id: json['id'] as int,
+        clienteId: (json['clienteId'] ?? json['cliente_id']) as int,
+        prestadorId: json['prestadorId'] ?? json['prestador_id'],
+        categoriaId: (json['categoriaId'] ?? json['categoria_id']) as int,
+        titulo: json['titulo'] as String,
+        descricao: json['descricao'] as String?,
+        precoEstimado: (json['precoEstimado'] ?? json['preco_estimado'])?.toDouble(),
+        enderecoTexto: json['enderecoTexto'] ?? json['endereco_texto'],
+        latitude: json['latitude']?.toDouble(),
+        longitude: json['longitude']?.toDouble(),
+        horarioPrevisto: json['horarioPrevisto'] != null 
+            ? DateTime.parse(json['horarioPrevisto']) 
+            : json['horario_previsto'] != null 
+                ? DateTime.parse(json['horario_previsto'])
+                : null,
+        status: json['status'] as String? ?? 'pendente',
+        postedAt: DateTime.parse(json['postedAt'] ?? json['posted_at'] ?? DateTime.now().toIso8601String()),
+        createdAt: DateTime.parse(json['createdAt'] ?? json['created_at'] ?? DateTime.now().toIso8601String()),
+        updatedAt: DateTime.parse(json['updatedAt'] ?? json['updated_at'] ?? DateTime.now().toIso8601String()),
+      );
+    } catch (e) {
+      print('Erro ao parsear ServiceModel: $e');
+      print('JSON recebido: $json');
+      rethrow;
+    }
   }
 
   Map<String, dynamic> toJson() {

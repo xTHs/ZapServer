@@ -10,8 +10,8 @@ export const registerSchema = z.object({
   telefone: z
     .string()
     .min(10, 'Phone number too short')
-    .max(15, 'Phone number too long')
-    .regex(/^\+?[1-9]\d{1,14}$/, 'Invalid phone format'),
+    .max(20, 'Phone number too long')
+    .regex(/^[\d\s\(\)\-\+]+$/, 'Invalid phone format'),
   senha: z.string().min(6, 'Password must be at least 6 characters').max(128, 'Password too long'),
   tipo: z.enum(['cliente', 'prestador'], {
     errorMap: () => ({ message: 'Type must be cliente or prestador' }),

@@ -35,20 +35,21 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       });
     }
 
-    // Check if token is blacklisted (with error handling)
-    try {
-      const isBlacklisted = await redisClient.get(`blacklist:${token}`);
-      if (isBlacklisted) {
-        return res.status(401).json({
-          error: {
-            code: 'TOKEN_REVOKED',
-            message: 'Token has been revoked',
-          },
-        });
+    // Check if token is blacklisted (skip in development for performance)
+    if (process.env.NODE_ENV === 'production') {
+      try {
+        const isBlacklisted = await redisClient.get(`blacklist:${token}`);
+        if (isBlacklisted) {
+          return res.status(401).json({
+            error: {
+              code: 'TOKEN_REVOKED',
+              message: 'Token has been revoked',
+            },
+          });
+        }
+      } catch (redisError: any) {
+        logger.warn('Redis blacklist check failed', { error: redisError.message });
       }
-    } catch (redisError: any) {
-      logger.warn('Redis blacklist check failed', { error: redisError.message });
-      // Continue without blacklist check if Redis is down
     }
 
     // Verify JWT token

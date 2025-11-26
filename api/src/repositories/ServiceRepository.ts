@@ -37,16 +37,22 @@ export class ServiceRepository {
           's.id',
           's.titulo',
           's.descricao',
-          's.preco_estimado',
+          's.precoEstimado',
           's.status',
-          's.posted_at',
-          's.categoria_id',
+          's.postedAt',
+          's.categoriaId',
+          's.clienteId',
+          's.enderecoTexto',
+          's.latitude',
+          's.longitude',
         ])
-        .where('s.status IN (:...statuses)', { statuses: ['open', 'assigned'] });
+        .where('s.status IN (:...statuses)', { statuses: ['draft', 'open', 'assigned', 'aceito', 'in_progress'] });
+      
+      logger.info('Search query params', { params, statuses: ['draft', 'open', 'assigned', 'aceito', 'in_progress'] });
 
       // Category filter (indexed)
       if (categoria_id) {
-        query = query.andWhere('s.categoria_id = :categoria_id', { categoria_id });
+        query = query.andWhere('s.categoriaId = :categoria_id', { categoria_id });
       }
 
       // Text search (limit search term length)
@@ -57,7 +63,7 @@ export class ServiceRepository {
         });
       }
 
-      // Geo search with validation
+      // Geo search with validation (SQLite compatible)
       if (lat && lon && raio_km) {
         if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
           throw new Error('Invalid coordinates');
@@ -66,20 +72,22 @@ export class ServiceRepository {
           throw new Error('Search radius too large');
         }
 
-        const raio_m = raio_km * 1000;
+        // Simple distance calculation for SQLite (Haversine formula approximation)
+        const latDiff = raio_km / 111; // Roughly 111km per degree of latitude
+        const lonDiff = raio_km / (111 * Math.cos(lat * Math.PI / 180));
+        
         query = query
-          .andWhere('ST_DWithin(s.location, ST_MakePoint(:lon, :lat)::geography, :raio_m)', {
-            lat,
-            lon,
-            raio_m,
+          .andWhere('s.latitude BETWEEN :minLat AND :maxLat', {
+            minLat: lat - latDiff,
+            maxLat: lat + latDiff,
           })
-          .addSelect(
-            'ST_Distance(s.location, ST_MakePoint(:lon, :lat)::geography) / 1000',
-            'distancia_km'
-          )
-          .orderBy('distancia_km', 'ASC');
+          .andWhere('s.longitude BETWEEN :minLon AND :maxLon', {
+            minLon: lon - lonDiff,
+            maxLon: lon + lonDiff,
+          })
+          .orderBy('s.postedAt', 'DESC');
       } else {
-        query = query.orderBy('s.posted_at', 'DESC');
+        query = query.orderBy('s.postedAt', 'DESC');
       }
 
       const [services, total] = await query
@@ -87,13 +95,18 @@ export class ServiceRepository {
         .take(Math.min(pageSize, 100)) // Limit page size
         .getManyAndCount();
 
-      return {
+      logger.info('Search results', { total, servicesCount: services.length });
+
+      const response = {
         data: services,
         total,
         page,
         pageSize,
         totalPages: Math.ceil(total / pageSize),
       };
+      
+      logger.info('Search response', { response });
+      return response;
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, params });
       throw error;
@@ -106,12 +119,9 @@ export class ServiceRepository {
         throw new Error('Valid service ID is required');
       }
 
-      return await this.repository
-        .createQueryBuilder('s')
-        .leftJoinAndSelect('s.categoria', 'c')
-        .leftJoinAndSelect('s.cliente', 'cl')
-        .where('s.id = :id', { id })
-        .getOne();
+      return await this.repository.findOne({
+        where: { id }
+      });
     } catch (error: any) {
       logger.error('Failed to find service by ID', { error: error.message, id });
       throw error;
@@ -134,9 +144,9 @@ export class ServiceRepository {
 
       return await this.repository
         .createQueryBuilder('s')
-        .select(['s.id', 's.titulo', 's.descricao', 's.preco_estimado', 's.posted_at'])
+        .select(['s.id', 's.titulo', 's.descricao', 's.precoEstimado', 's.postedAt'])
         .where('s.status = :status', { status: 'open' })
-        .orderBy('s.posted_at', 'DESC')
+        .orderBy('s.postedAt', 'DESC')
         .limit(safeLimit)
         .getMany();
     } catch (error: any) {

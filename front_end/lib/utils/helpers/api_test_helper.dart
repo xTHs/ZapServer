@@ -47,7 +47,7 @@ class ApiTestHelper {
     } catch (e) {
       return {
         'connected': false,
-        'status': 'Conexão falhou: Verifique se a API está rodando em http://localhost:8847',
+        'status': 'Conexão falhou: Verifique se a API está rodando em ${ApiConstants.baseUrl.replaceAll('/api/v1', '')}',
         'data': null,
       };
     }

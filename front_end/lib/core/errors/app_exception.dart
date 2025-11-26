@@ -29,3 +29,7 @@ class NotFoundException extends AppException {
 class ServerException extends AppException {
   const ServerException(super.message);
 }
+
+class ConflictException extends AppException {
+  const ConflictException(super.message);
+}

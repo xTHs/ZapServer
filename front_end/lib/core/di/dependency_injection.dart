@@ -13,19 +13,19 @@ import '../../features/schedule/controllers/schedule_controller.dart';
 class DependencyInjection {
   static void init() {
     // Services
-    Get.lazyPut(() => PublicService());
+    Get.lazyPut(() => PublicService(), fenix: true);
     
     // Repositories
-    Get.lazyPut<IAuthRepository>(() => AuthRepository());
-    Get.lazyPut<IServiceRepository>(() => ServiceRepository());
+    Get.lazyPut<IAuthRepository>(() => AuthRepository(), fenix: true);
+    Get.lazyPut<IServiceRepository>(() => ServiceRepository(), fenix: true);
     
     // Controllers
-    Get.lazyPut(() => AuthController(Get.find<IAuthRepository>()));
-    Get.lazyPut(() => ServiceController(Get.find<IServiceRepository>()));
-    Get.lazyPut(() => HomeController());
-    Get.lazyPut(() => PaymentController());
-    Get.lazyPut(() => ChatController());
-    Get.lazyPut(() => UploadController());
-    Get.lazyPut(() => ScheduleController());
+    Get.lazyPut(() => AuthController(Get.find<IAuthRepository>()), fenix: true);
+    Get.lazyPut(() => ServiceController(Get.find<IServiceRepository>()), fenix: true);
+    Get.lazyPut(() => HomeController(), fenix: true);
+    Get.lazyPut(() => PaymentController(), fenix: true);
+    Get.lazyPut(() => ChatController(), fenix: true);
+    Get.lazyPut(() => UploadController(), fenix: true);
+    Get.lazyPut(() => ScheduleController(), fenix: true);
   }
 }

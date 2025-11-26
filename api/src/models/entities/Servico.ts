@@ -41,7 +41,7 @@ export class Servico {
   @Column({ name: 'horario_previsto', type: 'datetime', nullable: true })
   horarioPrevisto?: Date;
 
-  @Column({ type: 'varchar', length: 20, default: 'draft' })
+  @Column({ type: 'varchar', length: 20, default: 'open' })
   status!: 'draft' | 'open' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
 
   @Column({ name: 'posted_at', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })

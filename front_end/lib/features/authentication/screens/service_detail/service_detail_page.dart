@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
+import '../../../../features/services/controllers/service_controller.dart';
 
 class ServiceDetailPage extends StatelessWidget {
   final Map<String, dynamic> service;
@@ -14,15 +16,42 @@ class ServiceDetailPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: ConsColors.primary,
         title: const Text(
-          TTexts.serviceDetailsTitle,
+          'Detalhes do Pedido',
           style: TextStyle(
             color: ConsColors.blackText,
             fontWeight: FontWeight.w600,
           ),
         ),
         iconTheme: const IconThemeData(color: ConsColors.blackText),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) => _handleMenuAction(context, value),
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    Icon(Icons.edit, color: ConsColors.primary),
+                    SizedBox(width: 8),
+                    Text('Editar'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete, color: ConsColors.error),
+                    SizedBox(width: 8),
+                    Text('Deletar'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,83 +81,62 @@ class ServiceDetailPage extends StatelessWidget {
             ),
             
             const SizedBox(height: 24),
+            const Divider(),
+            const SizedBox(height: 16),
             
-            const Text(
-              TTexts.descriptionLabel,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              service['description'],
-              style: const TextStyle(fontSize: 16),
-            ),
+            _buildInfoRow(Icons.description, 'Descrição', service['description']),
+            const SizedBox(height: 16),
             
-            const SizedBox(height: 24),
+            if (service['address'] != null && service['address'].toString().isNotEmpty)
+              _buildInfoRow(Icons.location_on, 'Endereço', service['address']),
+            if (service['address'] != null && service['address'].toString().isNotEmpty)
+              const SizedBox(height: 16),
             
-            const Text(
-              TTexts.createdAtLabel,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _formatDate(service['createdAt']),
-              style: const TextStyle(fontSize: 16),
-            ),
+            if (service['price'] != null)
+              _buildInfoRow(Icons.attach_money, 'Preço Estimado', 'R\$ ${service['price'].toStringAsFixed(2)}'),
+            if (service['price'] != null)
+              const SizedBox(height: 16),
             
-            const SizedBox(height: 24),
+            _buildInfoRow(Icons.calendar_today, 'Criado em', _formatDate(service['createdAt'])),
+            const SizedBox(height: 16),
             
-            Row(
-              children: [
-                const Text(
-                  TTexts.categoryLabel,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: ConsColors.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    service['category'],
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: ConsColors.blackText,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            
-            const Spacer(),
-            
-            if (service['status'] != TTexts.statusCompleted)
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    _showCancelDialog(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ConsColors.red,
-                    foregroundColor: ConsColors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: const Text(TTexts.cancelOrderButton),
-                ),
-              ),
+            _buildInfoRow(Icons.category, 'Categoria', service['category']),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildInfoRow(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: ConsColors.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: ConsColors.gray,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: ConsColors.blackText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -145,33 +153,52 @@ class ServiceDetailPage extends StatelessWidget {
     }
   }
 
-  void _showCancelDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(TTexts.cancelOrderTitle),
-        content: const Text(TTexts.cancelOrderMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(TTexts.no),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(TTexts.orderCancelledSuccess),
-                  backgroundColor: ConsColors.red,
-                ),
-              );
-            },
-            child: const Text(TTexts.yes),
-          ),
-        ],
-      ),
-    );
+  void _handleMenuAction(BuildContext context, String action) async {
+    if (action == 'edit') {
+      final controller = Get.find<ServiceController>();
+      final fullService = await controller.getServiceById(service['id']);
+      
+      if (fullService != null) {
+        final serviceData = {
+          'id': fullService.id,
+          'titulo': fullService.titulo,
+          'descricao': fullService.descricao,
+          'categoria_id': fullService.categoriaId,
+          'endereco_texto': fullService.enderecoTexto,
+          'latitude': fullService.latitude,
+          'longitude': fullService.longitude,
+          'preco_estimado': fullService.precoEstimado,
+        };
+        final result = await Get.toNamed('/edit-service', arguments: serviceData);
+        if (result == true) {
+          Get.back(result: true);
+        }
+      }
+    } else if (action == 'delete') {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Confirmar exclusão'),
+          content: const Text('Deseja realmente deletar este pedido?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Deletar', style: TextStyle(color: ConsColors.error)),
+            ),
+          ],
+        ),
+      );
+
+      if (confirm == true && context.mounted) {
+        final controller = Get.find<ServiceController>();
+        await controller.deleteService(service['id']);
+        if (context.mounted) Get.back(result: true);
+      }
+    }
   }
 
   String _formatDate(DateTime date) {

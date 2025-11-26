@@ -12,6 +12,9 @@ class AuthResponseModel {
   });
 
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
+    print('AuthResponseModel.fromJson: $json');
+    print('accessToken: ${json['accessToken']}');
+    print('refreshToken: ${json['refreshToken']}');
     return AuthResponseModel(
       user: UserModel.fromJson(json['user']),
       accessToken: json['accessToken'],
@@ -79,6 +82,7 @@ class RegisterRequest {
     if (longitude != null) data['longitude'] = longitude;
     if (raioKm != null) data['raio_km'] = raioKm;
 
+    print('RegisterRequest.toJson(): $data');
     return data;
   }
 }

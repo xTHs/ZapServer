@@ -42,8 +42,8 @@ class _SignUpFormState extends State<SignUpForm> {
     if (_formKey.currentState?.validate() ?? false) {
       if (!_acceptTerms) {
         Get.snackbar(
-          TTexts.error,
-          TTexts.mustAcceptTerms,
+          'Erro',
+          'Você precisa aceitar os termos',
           backgroundColor: ConsColors.red,
           colorText: ConsColors.white,
         );
@@ -59,10 +59,19 @@ class _SignUpFormState extends State<SignUpForm> {
         }
       }
 
+      // Limpar telefone (remover caracteres especiais)
+      final telefone = _phoneController.text.trim().replaceAll(RegExp(r'[^0-9+]'), '');
+      
+      print('Enviando cadastro:');
+      print('Nome: ${_nameController.text.trim()}');
+      print('Email: ${_emailController.text.trim()}');
+      print('Telefone: $telefone');
+      print('Tipo: cliente');
+
       _authController.register(
         nome: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        telefone: _phoneController.text.trim(),
+        telefone: telefone,
         senha: _passwordController.text,
         tipo: 'cliente',
         latitude: _latitude,

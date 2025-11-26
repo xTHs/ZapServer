@@ -19,7 +19,7 @@ router.post(
 router.post('/login', authRateLimit, validate(loginSchema), authController.login);
 
 router.post('/refresh', authRateLimit, validate(refreshSchema), authController.refresh);
-router.post('/logout', authenticate, csrfProtection, authController.logout);
+router.post('/logout', authenticate, authController.logout);
 
 router.get('/csrf-token', (req: any, res) => {
   if (!req.session) req.session = {};

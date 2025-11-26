@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:front_end/utils/constants/text_strings.dart';
 import '../../../../../common/widgets/base_tile.dart';
 
 class HistoryTile extends StatelessWidget {
-  const HistoryTile({super.key});
+  const HistoryTile({
+    super.key,
+    this.title = 'Serviço',
+    this.description,
+    this.onTap,
+  });
+
+  final String title;
+  final String? description;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return const BaseTile(
-      icon: Icons.image,
-      title: TTexts.description,
+    return BaseTile(
+      icon: Icons.work_outline,
+      title: title,
+      onTap: onTap,
     );
   }
 }
