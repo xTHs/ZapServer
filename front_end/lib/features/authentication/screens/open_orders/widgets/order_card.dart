@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
+import '../../../../services/controllers/service_controller.dart';
+import '../../service_detail/service_detail_page.dart';
 
 class OrderCard extends StatelessWidget {
   final Map<String, dynamic> order;
@@ -11,9 +14,18 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ServiceDetailPage(service: order),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -74,13 +86,24 @@ class OrderCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Pedido #${order['id']} ${TTexts.orderAcceptedSuccess}'),
-                      backgroundColor: ConsColors.green,
-                    ),
-                  );
+                onPressed: () async {
+                  try {
+                    final serviceController = Get.find<ServiceController>();
+                    await serviceController.updateService(order['id'], {'status': 'accepted'});
+                    Get.snackbar(
+                      'Sucesso',
+                      'Pedido aceito com sucesso!',
+                      backgroundColor: ConsColors.primary,
+                      colorText: ConsColors.blackText,
+                    );
+                  } catch (e) {
+                    Get.snackbar(
+                      'Erro',
+                      'Erro ao aceitar pedido: $e',
+                      backgroundColor: ConsColors.red,
+                      colorText: ConsColors.white,
+                    );
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ConsColors.primary,
@@ -90,6 +113,7 @@ class OrderCard extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

@@ -72,13 +72,13 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
 // Pre-configured rate limiters
 export const generalRateLimit = createRateLimit(
   15 * 60 * 1000, // 15 minutes
-  100, // 100 requests
+  1000, // 1000 requests (aumentado para desenvolvimento)
   'Too many requests from this IP'
 );
 
 export const authRateLimit = createRateLimit(
   15 * 60 * 1000, // 15 minutes
-  10, // 10 requests
+  100, // 100 requests (aumentado para desenvolvimento)
   'Too many authentication attempts'
 );
 

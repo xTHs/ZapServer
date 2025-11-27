@@ -73,10 +73,10 @@ app.use(
 
 app.use(
   cors({
-    origin: corsOrigins,
+    origin: process.env.NODE_ENV === 'development' ? true : corsOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token', 'X-Requested-With'],
   })
 );
 

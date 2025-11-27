@@ -220,6 +220,31 @@ export class AuthService {
     }
   }
 
+  async updateUserType(userId: number, tipo: 'cliente' | 'prestador') {
+    try {
+      const user = await this.userRepository.findOne({
+        where: { id: userId, ativo: true },
+      });
+
+      if (!user) {
+        throw new AuthError('User not found', 'USER_NOT_FOUND', 404);
+      }
+
+      user.tipo = tipo;
+      user.updatedAt = new Date();
+      
+      await this.userRepository.save(user);
+      
+      logger.info('User type updated successfully', { userId, newType: tipo });
+      return this.sanitizeUser(user);
+    } catch (error: any) {
+      logger.error('Failed to update user type', { error: error.message, userId });
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Failed to update user type', 'UPDATE_TYPE_ERROR', 500);
+    }
+  }
+
   private sanitizeUser(user: Usuario) {
     const { senhaHash, telefoneEncrypted, emailNormSha, ...sanitized } = user;
     

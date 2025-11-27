@@ -10,6 +10,7 @@ abstract class IAuthRepository {
   Future<UserModel> getMe();
   UserModel? getCurrentUser();
   bool isLoggedIn();
+  Future<UserModel> updateUserType(String tipo);
 }
 
 class AuthRepository implements IAuthRepository {
@@ -93,5 +94,18 @@ class AuthRepository implements IAuthRepository {
     await _storage.remove('access_token');
     await _storage.remove('refresh_token');
     await _storage.remove('user');
+  }
+
+  @override
+  Future<UserModel> updateUserType(String tipo) async {
+    final response = await _apiClient.put<Map<String, dynamic>>(
+      '/auth/update-type',
+      body: {'tipo': tipo},
+      requiresAuth: true,
+    );
+
+    final user = UserModel.fromJson(response['user']);
+    await _storage.write('user', user.toJson());
+    return user;
   }
 }

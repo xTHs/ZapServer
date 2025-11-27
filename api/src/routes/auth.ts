@@ -29,5 +29,6 @@ router.get('/csrf-token', (req: any, res) => {
   res.json({ csrfToken: req.session.csrfToken });
 });
 router.get('/me', authenticate, authController.me);
+router.put('/update-type', authenticate, authController.updateUserType);
 
 export default router;

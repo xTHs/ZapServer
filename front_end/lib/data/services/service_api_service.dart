@@ -6,8 +6,7 @@ class ServiceApiService {
 
   Future<List<ServiceModel>> getServices() async {
     final data = await _apiClient.get<Map<String, dynamic>>(
-      '/services/search',
-      requiresAuth: true,
+      '/public/services/search',
     );
     final List<dynamic> servicesJson = data['data'] ?? data['services'] ?? [];
     return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();

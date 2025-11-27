@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import '../../../../features/services/controllers/service_controller.dart';
+import '../../../authentication/controllers/auth_controller.dart';
 
 class ServiceDetailPage extends StatelessWidget {
   final Map<String, dynamic> service;
@@ -24,31 +25,33 @@ class ServiceDetailPage extends StatelessWidget {
         ),
         iconTheme: const IconThemeData(color: ConsColors.blackText),
         actions: [
-          PopupMenuButton<String>(
-            onSelected: (value) => _handleMenuAction(context, value),
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(Icons.edit, color: ConsColors.primary),
-                    SizedBox(width: 8),
-                    Text('Editar'),
-                  ],
+          // Só mostra menu para clientes (donos do serviço)
+          if (Get.find<AuthController>().user.value?.tipo == 'cliente')
+            PopupMenuButton<String>(
+              onSelected: (value) => _handleMenuAction(context, value),
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit, color: ConsColors.primary),
+                      SizedBox(width: 8),
+                      Text('Editar'),
+                    ],
+                  ),
                 ),
-              ),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(Icons.delete, color: ConsColors.error),
-                    SizedBox(width: 8),
-                    Text('Deletar'),
-                  ],
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete, color: ConsColors.error),
+                      SizedBox(width: 8),
+                      Text('Deletar'),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -57,7 +60,7 @@ class ServiceDetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              service['title'],
+              service['title'] ?? 'Título não disponível',
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -72,7 +75,7 @@ class ServiceDetailPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                service['status'],
+                service['status'] ?? 'Status não disponível',
                 style: const TextStyle(
                   color: ConsColors.white,
                   fontWeight: FontWeight.w500,
@@ -84,11 +87,11 @@ class ServiceDetailPage extends StatelessWidget {
             const Divider(),
             const SizedBox(height: 16),
             
-            _buildInfoRow(Icons.description, 'Descrição', service['description']),
+            _buildInfoRow(Icons.description, 'Descrição', service['description'] ?? 'Descrição não disponível'),
             const SizedBox(height: 16),
             
             if (service['address'] != null && service['address'].toString().isNotEmpty)
-              _buildInfoRow(Icons.location_on, 'Endereço', service['address']),
+              _buildInfoRow(Icons.location_on, 'Endereço', service['address'] ?? 'Endereço não disponível'),
             if (service['address'] != null && service['address'].toString().isNotEmpty)
               const SizedBox(height: 16),
             
@@ -97,10 +100,12 @@ class ServiceDetailPage extends StatelessWidget {
             if (service['price'] != null)
               const SizedBox(height: 16),
             
-            _buildInfoRow(Icons.calendar_today, 'Criado em', _formatDate(service['createdAt'])),
+            if (service['createdAt'] != null)
+              _buildInfoRow(Icons.calendar_today, 'Criado em', _formatDate(service['createdAt'])),
+            if (service['createdAt'] != null)
             const SizedBox(height: 16),
             
-            _buildInfoRow(Icons.category, 'Categoria', service['category']),
+            _buildInfoRow(Icons.category, 'Categoria', service['category'] ?? 'Categoria não disponível'),
           ],
         ),
       ),
@@ -127,7 +132,7 @@ class ServiceDetailPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                value,
+                value ?? 'Não disponível',
                 style: const TextStyle(
                   fontSize: 16,
                   color: ConsColors.blackText,
@@ -140,8 +145,8 @@ class ServiceDetailPage extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status) {
+  Color _getStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
       case 'Aberto':
         return ConsColors.blue;
       case 'Em andamento':
@@ -201,7 +206,22 @@ class ServiceDetailPage extends StatelessWidget {
     }
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} às ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+  String _formatDate(dynamic date) {
+    if (date == null) return 'Data não disponível';
+    
+    DateTime dateTime;
+    if (date is String) {
+      try {
+        dateTime = DateTime.parse(date);
+      } catch (e) {
+        return 'Data inválida';
+      }
+    } else if (date is DateTime) {
+      dateTime = date;
+    } else {
+      return 'Data não disponível';
+    }
+    
+    return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year} às ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 }

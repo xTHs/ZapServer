@@ -103,26 +103,27 @@ class ProfileActions extends StatelessWidget {
           
           const BaseDivider(indent: 56),
           
-          Obx(() {
-            final authController = Get.find<AuthController>();
-            final userType = authController.user.value?.tipo;
-            
-            if (userType == 'prestador') {
-              return ProfileTile(
-                icon: Icons.person_outline,
-                title: 'Voltar a ser Cliente',
-                textColor: ConsColors.primary,
-                onTap: () => authController.becomeClient(),
-              );
-            } else {
-              return ProfileTile(
-                icon: Icons.groups_outlined,
-                title: TTexts.workWithUs,
-                textColor: ConsColors.primary,
-                onTap: () => Navigator.pushNamed(context, '/become-provider'),
-              );
-            }
-          }),
+          GetBuilder<AuthController>(
+            builder: (authController) {
+              final userType = authController.user.value?.tipo;
+              
+              if (userType == 'prestador') {
+                return ProfileTile(
+                  icon: Icons.person_outline,
+                  title: 'Voltar a ser Cliente',
+                  textColor: ConsColors.primary,
+                  onTap: () => authController.becomeClient(),
+                );
+              } else {
+                return ProfileTile(
+                  icon: Icons.groups_outlined,
+                  title: TTexts.workWithUs,
+                  textColor: ConsColors.primary,
+                  onTap: () => Navigator.pushNamed(context, '/become-provider'),
+                );
+              }
+            },
+          ),
           
           const BaseDivider(indent: 56),
           ProfileTile(

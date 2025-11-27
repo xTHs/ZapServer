@@ -138,4 +138,28 @@ export class AuthController {
       });
     }
   };
+
+  updateUserType = async (req: AuthRequest, res: Response) => {
+    try {
+      const { tipo } = req.body;
+      
+      if (!tipo || !['cliente', 'prestador'].includes(tipo)) {
+        throw new AuthControllerError('Invalid user type', 'INVALID_TYPE', 400);
+      }
+
+      const updatedUser = await this.authService.updateUserType(req.user!.id, tipo);
+      
+      logger.info('User type updated', { userId: req.user!.id, newType: tipo });
+      res.json({ user: updatedUser });
+    } catch (error: any) {
+      logger.error('Failed to update user type', { error: error.message, userId: req.user?.id });
+
+      res.status(400).json({
+        error: {
+          code: 'UPDATE_TYPE_ERROR',
+          message: error.message || 'Failed to update user type',
+        },
+      });
+    }
+  };
 }

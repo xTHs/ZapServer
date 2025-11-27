@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/categories.dart';
+import '../../../services/controllers/service_controller.dart';
 import 'widgets/order_card.dart';
 
 class OpenOrdersPage extends StatefulWidget {
@@ -14,18 +16,13 @@ class OpenOrdersPage extends StatefulWidget {
 
 class _OpenOrdersPageState extends State<OpenOrdersPage> {
   String? _selectedCategory;
+  final ServiceController _serviceController = Get.find<ServiceController>();
   
   @override
   void initState() {
     super.initState();
     _selectedCategory = widget.selectedCategory;
-  }
-
-  List<Map<String, dynamic>> get _filteredOrders {
-    if (_selectedCategory == null || _selectedCategory == 'Todas') {
-      return _mockOrders;
-    }
-    return _mockOrders.where((order) => order['category'] == _selectedCategory).toList();
+    _serviceController.loadServices();
   }
 
   @override
@@ -65,13 +62,37 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _filteredOrders.length,
-              itemBuilder: (context, index) {
-                return OrderCard(order: _filteredOrders[index]);
-              },
-            ),
+            child: Obx(() {
+              final services = _serviceController.services
+                  .where((service) => service.status == 'open')
+                  .toList();
+              
+              if (services.isEmpty) {
+                return const Center(
+                  child: Text('Nenhum pedido aberto encontrado'),
+                );
+              }
+              
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: services.length,
+                itemBuilder: (context, index) {
+                  final service = services[index];
+                  return OrderCard(
+                    order: {
+                      'id': service.id,
+                      'title': service.titulo,
+                      'description': service.descricao ?? '',
+                      'category': 'Categoria ${service.categoriaId}',
+                      'address': service.enderecoTexto ?? '',
+                      'clientName': 'Cliente #${service.clienteId}',
+                      'createdAt': service.postedAt,
+                      'service': service,
+                    },
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),
@@ -79,41 +100,3 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
   }
 }
 
-final List<Map<String, dynamic>> _mockOrders = [
-  {
-    'id': 1,
-    'title': 'Reparo elétrico urgente',
-    'description': 'Preciso de um eletricista para trocar disjuntor',
-    'category': 'Elétrica',
-    'address': 'Rua das Flores, 123',
-    'clientName': 'João Silva',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 2)),
-  },
-  {
-    'id': 2,
-    'title': 'Limpeza pós obra',
-    'description': 'Limpeza completa de apartamento após reforma',
-    'category': 'Limpeza',
-    'address': 'Av. Principal, 456',
-    'clientName': 'Maria Santos',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 5)),
-  },
-  {
-    'id': 3,
-    'title': 'Pintura de quarto',
-    'description': 'Pintar quarto de casal, cor branca',
-    'category': 'Pintura',
-    'address': 'Rua Central, 789',
-    'clientName': 'Pedro Costa',
-    'createdAt': DateTime.now().subtract(const Duration(days: 1)),
-  },
-  {
-    'id': 4,
-    'title': 'Conserto de torneira',
-    'description': 'Torneira da cozinha está vazando',
-    'category': 'Encanamento',
-    'address': 'Av. Brasil, 321',
-    'clientName': 'Ana Lima',
-    'createdAt': DateTime.now().subtract(const Duration(hours: 8)),
-  },
-];

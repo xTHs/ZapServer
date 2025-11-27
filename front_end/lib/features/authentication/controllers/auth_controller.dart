@@ -111,20 +111,9 @@ class AuthController extends BaseController {
   Future<void> becomeProvider() async {
     await withLoading(() async {
       if (user.value != null && user.value!.tipo == 'cliente') {
-        final updatedUser = UserModel(
-          id: user.value!.id,
-          nome: user.value!.nome,
-          email: user.value!.email,
-          tipo: 'prestador',
-          latitude: user.value!.latitude,
-          longitude: user.value!.longitude,
-          raioKm: user.value!.raioKm,
-          ativo: user.value!.ativo,
-          createdAt: user.value!.createdAt,
-          updatedAt: DateTime.now(),
-        );
-        
+        final updatedUser = await _authRepository.updateUserType('prestador');
         user.value = updatedUser;
+        update();
         
         showSuccessMessage('Agora você é um prestador de serviços!');
         Get.offAllNamed(NavigationMenu.route);
@@ -139,20 +128,9 @@ class AuthController extends BaseController {
   Future<void> becomeClient() async {
     await withLoading(() async {
       if (user.value != null && user.value!.tipo == 'prestador') {
-        final updatedUser = UserModel(
-          id: user.value!.id,
-          nome: user.value!.nome,
-          email: user.value!.email,
-          tipo: 'cliente',
-          latitude: user.value!.latitude,
-          longitude: user.value!.longitude,
-          raioKm: user.value!.raioKm,
-          ativo: user.value!.ativo,
-          createdAt: user.value!.createdAt,
-          updatedAt: DateTime.now(),
-        );
-        
+        final updatedUser = await _authRepository.updateUserType('cliente');
         user.value = updatedUser;
+        update();
         
         showSuccessMessage('Agora você é um cliente!');
         Get.offAllNamed(NavigationMenu.route);
