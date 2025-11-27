@@ -28,9 +28,17 @@ ZapServer/
 ## 🚀 Como Executar
 
 ### Pré-requisitos
+- Git
 - Node.js 20+
 - Flutter 3.0+
 - SQLite (ou PostgreSQL)
+
+### 0. Clonar o Repositório
+
+```bash
+git clone https://github.com/xTHs/ZapServer.git
+cd ZapServer
+```
 
 ### 1. Backend (API)
 
@@ -194,6 +202,17 @@ PORT=8847
 NODE_ENV=development
 ```
 
+## 🗄️ Banco de Dados
+
+O banco de dados é **configurado automaticamente** ao iniciar a API:
+- Tabelas criadas via TypeORM
+- Dados iniciais populados (categorias, usuários, serviços)
+- Nenhum script manual necessário
+
+Para resetar: delete `api/data/zapserver.sqlite` e reinicie a API.
+
+Veja detalhes em: `api/DATABASE_SETUP.md`
+
 ## 🧪 Testes
 
 ```bash
@@ -211,8 +230,13 @@ flutter test
 ### Backend (Docker)
 ```bash
 cd api
+
+# Desenvolvimento
+docker-compose up -d
+
+# Produção
 docker build -t zapserver-api .
-docker run -p 8847:8847 zapserver-api
+docker run -p 8847:8847 -v $(pwd)/data:/app/data zapserver-api
 ```
 
 ### Frontend

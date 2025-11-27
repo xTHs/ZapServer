@@ -22,6 +22,7 @@ import pinoHttp from 'pino-http';
 
 import { AppDataSource } from '@/config/database';
 import { connectRedis } from '@/config/redis';
+import { autoSeedDatabase } from '@/config/migrations/auto-seed';
 import { logger } from '@/utils/logger';
 import { requestId } from '@/middlewares/requestId';
 import { errorHandler } from '@/middlewares/error';
@@ -135,7 +136,7 @@ app.use('*', (req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 8847;
+const PORT = Number(process.env.PORT) || 8847;
 
 async function bootstrap() {
   try {
@@ -143,6 +144,9 @@ async function bootstrap() {
     console.log('Connecting to database...');
     await AppDataSource.initialize();
     console.log('Database connected successfully');
+
+    // Auto-seed database if empty
+    await autoSeedDatabase();
 
     // Initialize Redis (optional for development)
     try {
@@ -153,7 +157,7 @@ async function bootstrap() {
     }
 
     // Start server
-    server.listen(PORT, () => {
+    server.listen(PORT, '0.0.0.0', () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`API Documentation: http://localhost:${PORT}/docs`);
       console.log(`Health check: http://localhost:${PORT}/health`);

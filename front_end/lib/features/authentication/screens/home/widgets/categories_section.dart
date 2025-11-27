@@ -27,8 +27,13 @@ class CategoriesSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        homeController.isLoading
-            ? const Center(child: CircularProgressIndicator())
+        homeController.categories.isEmpty
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text('Nenhuma categoria disponível'),
+                ),
+              )
             : SizedBox(
                 height: 140,
                 child: ListView.separated(

@@ -22,17 +22,7 @@ const safeJsonParse = (jsonString: string): any => {
 export class PublicController {
   private categoriaRepository = AppDataSource.getRepository(Categoria);
   getLanding = async (req: Request, res: Response) => {
-    const cacheKey = 'landing:v1';
-
     try {
-      const cached = await redisClient.get(cacheKey);
-      if (cached) {
-        const parsedData = safeJsonParse(cached);
-        if (parsedData) {
-          return res.json(parsedData);
-        }
-      }
-
       const landingData = {
         title: 'ZapServer - Conectando Você aos Melhores Serviços',
         subtitle: 'Encontre profissionais qualificados para suas necessidades',
@@ -50,13 +40,6 @@ export class PublicController {
         ],
         heroImages: ['/images/hero1.jpg', '/images/hero2.jpg', '/images/hero3.jpg'],
       };
-
-      // Cache with error handling to prevent resource leaks
-      try {
-        await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(landingData));
-      } catch (cacheError: any) {
-        logger.warn('Failed to cache landing data', { error: cacheError.message });
-      }
 
       res.json(landingData);
     } catch (error: any) {
@@ -161,19 +144,7 @@ export class PublicController {
   };
 
   getCategories = async (req: Request, res: Response) => {
-    const cacheKey = 'categories:all';
-
     try {
-      // Tentar buscar do cache
-      const cached = await redisClient.get(cacheKey);
-      if (cached) {
-        const parsedData = safeJsonParse(cached);
-        if (parsedData) {
-          return res.json(parsedData);
-        }
-      }
-
-      // Buscar do banco de dados
       const categories = await this.categoriaRepository.find({
         where: { ativo: true },
         order: { nome: 'ASC' },
@@ -186,13 +157,6 @@ export class PublicController {
           timestamp: new Date().toISOString(),
         },
       };
-
-      // Cachear por 10 minutos
-      try {
-        await redisClient.setEx(cacheKey, 10 * 60, JSON.stringify(response));
-      } catch (cacheError: any) {
-        logger.warn('Failed to cache categories', { error: cacheError.message });
-      }
 
       res.json(response);
     } catch (error: any) {

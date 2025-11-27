@@ -28,9 +28,10 @@ class PublicService {
         requiresAuth: false,
       );
       
-      final List<dynamic> services = response['services'] ?? [];
+      final List<dynamic> services = response['data'] ?? [];
       return services.cast<Map<String, dynamic>>();
     } catch (e) {
+      print('🔴 Erro ao carregar carousel: $e');
       return [];
     }
   }
@@ -38,23 +39,21 @@ class PublicService {
   // Obter categorias disponíveis
   Future<List<Map<String, dynamic>>> getCategories() async {
     try {
+      print('🌐 Chamando API: /public/categories');
       final response = await _apiClient.get<Map<String, dynamic>>(
         '/public/categories',
         requiresAuth: false,
       );
+      print('🌐 Resposta completa: $response');
+      print('🌐 Tipo da resposta: ${response.runtimeType}');
       
       final List<dynamic> categories = response['data'] ?? [];
+      print('🌐 Categorias extraídas: ${categories.length}');
       return categories.cast<Map<String, dynamic>>();
-    } catch (e) {
-      // Retornar categorias padrão se a API não estiver disponível
-      return [
-        {'id': 1, 'nome': 'Limpeza', 'icone': 'cleaning_services', 'ativo': true},
-        {'id': 2, 'nome': 'Elétrica', 'icone': 'electrical_services', 'ativo': true},
-        {'id': 3, 'nome': 'Encanamento', 'icone': 'plumbing', 'ativo': true},
-        {'id': 4, 'nome': 'Jardinagem', 'icone': 'grass', 'ativo': true},
-        {'id': 5, 'nome': 'Pintura', 'icone': 'format_paint', 'ativo': true},
-        {'id': 6, 'nome': 'Montagem', 'icone': 'build', 'ativo': true},
-      ];
+    } catch (e, stack) {
+      print('🔴 Erro na API de categorias: $e');
+      print('🔴 Stack: $stack');
+      rethrow;
     }
   }
 }
