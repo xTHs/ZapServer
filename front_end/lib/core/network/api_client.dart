@@ -18,24 +18,22 @@ class ApiClient {
     'Accept': 'application/json',
   };
 
-  Map<String, String> _getHeaders({bool requiresAuth = false}) {
+  Map<String, String> _getHeaders({bool requiresAuth = false, bool includeCsrf = false}) {
     final headers = Map<String, String>.from(_baseHeaders);
     
     if (requiresAuth) {
       final token = _storage.read(ApiConstants.accessTokenKey);
-      print('Token from storage: $token');
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
-        print('Authorization header added');
-      } else {
-        print('WARNING: No token found in storage!');
       }
     }
     
-    // Add CSRF token if available
-    final csrfToken = _storage.read('csrf_token');
-    if (csrfToken != null) {
-      headers['x-csrf-token'] = csrfToken;
+    // Add CSRF token only for mutations (POST, PUT, DELETE)
+    if (includeCsrf) {
+      final csrfToken = _storage.read('csrf_token');
+      if (csrfToken != null) {
+        headers['x-csrf-token'] = csrfToken;
+      }
     }
     
     return headers;
@@ -53,9 +51,15 @@ class ApiClient {
         uri = uri.replace(queryParameters: queryParams);
       }
 
+      print('🔵 GET $uri');
+      print('🔵 Headers: ${_getHeaders(requiresAuth: requiresAuth)}');
+      
       final response = await _client
           .get(uri, headers: _getHeaders(requiresAuth: requiresAuth))
           .timeout(ApiConstants.connectTimeout);
+      
+      print('✅ Status: ${response.statusCode}');
+      print('✅ Body length: ${response.body.length}');
 
       return _handleResponse<T>(response);
     } on UnauthorizedException catch (e) {
@@ -94,7 +98,7 @@ class ApiClient {
       final response = await _client
           .post(
             uri,
-            headers: _getHeaders(requiresAuth: requiresAuth),
+            headers: _getHeaders(requiresAuth: requiresAuth, includeCsrf: true),
             body: bodyJson,
           )
           .timeout(ApiConstants.connectTimeout);
@@ -136,7 +140,7 @@ class ApiClient {
       final response = await _client
           .put(
             uri,
-            headers: _getHeaders(requiresAuth: requiresAuth),
+            headers: _getHeaders(requiresAuth: requiresAuth, includeCsrf: true),
             body: body != null ? jsonEncode(body) : null,
           )
           .timeout(ApiConstants.connectTimeout);
@@ -173,7 +177,7 @@ class ApiClient {
       
       final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
       final response = await _client
-          .delete(uri, headers: _getHeaders(requiresAuth: requiresAuth))
+          .delete(uri, headers: _getHeaders(requiresAuth: requiresAuth, includeCsrf: true))
           .timeout(ApiConstants.connectTimeout);
 
       _handleResponse(response);

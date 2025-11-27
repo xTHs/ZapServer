@@ -9,13 +9,13 @@ class ApiConstants {
   static String get baseUrl {
     switch (environment) {
       case 'emulator':
-        return 'http://10.0.2.2:18847/api/v1';
+        return 'http://10.0.2.2:8847/api/v1';
       case 'simulator':
-        return 'http://localhost:18847/api/v1';
+        return 'http://localhost:8847/api/v1';
       case 'device':
-        return 'http://$deviceIp:18847/api/v1';
+        return 'http://$deviceIp:8847/api/v1';
       default:
-        return 'http://localhost:18847/api/v1';
+        return 'http://localhost:8847/api/v1';
     }
   }
   
@@ -46,8 +46,8 @@ class ApiConstants {
   };
   
   // Timeouts
-  static const Duration connectTimeout = Duration(seconds: 30);
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  static const Duration connectTimeout = Duration(seconds: 60);
+  static const Duration receiveTimeout = Duration(seconds: 60);
   
   // Storage keys
   static const String accessTokenKey = 'access_token';

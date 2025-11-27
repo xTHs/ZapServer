@@ -22,57 +22,27 @@ class HomeController extends BaseController {
 
   // Carregar dados da home
   Future<void> loadHomeData() async {
-    await withLoading(() async {
-      await Future.wait([
-        loadCategories(),
-        loadFeaturedServices(),
-        loadLandingData(),
-      ]);
-    }).catchError((e) {
-      handleError(e, 'Erro ao carregar dados da home');
-      return null;
-    });
+    // Carregar em paralelo sem bloquear
+    loadCategories();
+    loadFeaturedServices();
+    loadLandingData();
   }
 
   // Carregar categorias
   Future<void> loadCategories() async {
     try {
+      print('🔵 Iniciando loadCategories...');
       final categoriesData = await _publicService.getCategories();
+      print('🔵 Dados recebidos: ${categoriesData.length} categorias');
+      print('🔵 Primeira categoria: ${categoriesData.isNotEmpty ? categoriesData[0] : "vazio"}');
       categories.value = categoriesData
           .map((json) => CategoryModel.fromJson(json))
           .toList();
-    } catch (e) {
-      // Usar categorias padrão em caso de erro
-      categories.value = [
-        CategoryModel(
-          id: 1,
-          nome: 'Limpeza',
-          icone: 'cleaning_services',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-        CategoryModel(
-          id: 2,
-          nome: 'Elétrica',
-          icone: 'electrical_services',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-        CategoryModel(
-          id: 3,
-          nome: 'Encanamento',
-          icone: 'plumbing',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-        CategoryModel(
-          id: 4,
-          nome: 'Jardinagem',
-          icone: 'grass',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-      ];
+      print('✅ ${categories.length} categorias carregadas!');
+    } catch (e, stack) {
+      print('❌ Erro categorias: $e');
+      print('❌ Stack: $stack');
+      categories.value = [];
     }
   }
 
@@ -84,7 +54,6 @@ class HomeController extends BaseController {
           .map((json) => ServiceModel.fromJson(json))
           .toList();
     } catch (e) {
-      // Em caso de erro, manter lista vazia
       featuredServices.value = [];
     }
   }
