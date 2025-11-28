@@ -148,13 +148,16 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _authController.isLoading ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                foregroundColor: ConsColors.primary
+              ),
               child: _authController.isLoading
                   ? const SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Cadastrar como Prestador'),
+                  : const Text('Cadastrar'),
             ),
           )),
         ],
