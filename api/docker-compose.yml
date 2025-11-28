@@ -27,14 +27,16 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-in-production-min-32-chars}
       SESSION_SECRET: ${SESSION_SECRET:-change-this-in-production-min-32-chars}
       FIELD_CRYPTO_KEY: ${FIELD_CRYPTO_KEY:-change-this-base64-key-in-production}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-change-this-base64-key-in-production}
+      CSRF_SECRET: ${CSRF_SECRET:-change-this-csrf-secret}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:9234,http://localhost:9567}
+
     depends_on:
       redis:
         condition: service_healthy
     volumes:
-      - .:/app
-      - /app/node_modules
       - ./data:/app/data
+    command: ["node", "dist/src/index.js"]  # 👈 força o comando correto
     restart: unless-stopped
 
 volumes:

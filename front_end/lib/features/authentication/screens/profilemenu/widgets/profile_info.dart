@@ -43,8 +43,8 @@ class ProfileInfo extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    '(11) 99999-9999',
+                  Text(
+                    user?.telefone ?? 'Número de telefone',
                     style: TextStyle(
                       fontSize: 13,
                       color: ConsColors.textGrey,

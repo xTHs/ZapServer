@@ -21,4 +21,4 @@ USER zapserver
 
 EXPOSE 8847
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/src/index.js"]

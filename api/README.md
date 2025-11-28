@@ -50,3 +50,11 @@ npm run dev
 ## 📚 Documentação
 
 Acesse `http://localhost:8847/docs` para Swagger completo.
+
+
+## EMILIANO - SUBIR API LOCAL
+
+cd C:\Users\emili\Downloads\111\ZapServer\api
+docker compose down
+npm install
+npm run dev

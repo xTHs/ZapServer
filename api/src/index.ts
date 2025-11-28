@@ -1,16 +1,10 @@
+import 'module-alias/register';
 import 'reflect-metadata';
 import 'dotenv/config';
+
 import { validateEnvVars } from '@/utils/validation';
 import { validateEnvironment } from '@/config/env-validator';
 
-// Validate environment variables on startup
-try {
-  validateEnvVars();
-  validateEnvironment(); // Additional security validation
-} catch (error) {
-  console.error('Environment validation failed:', error);
-  process.exit(1);
-}
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -29,9 +23,20 @@ import { generalRateLimit } from '@/middlewares/rateLimit';
 import { ChatHandler } from '@/ws/ChatHandler';
 import { completeSpecs } from '@/docs/swagger-complete';
 import routes from '@/routes';
+import { auditLog, sanitizeInput, generateCsrfToken } from '@/middlewares/security';
+
+// Validate environment variables on startup
+try {
+  validateEnvVars();
+  validateEnvironment(); // Additional security validation
+} catch (error) {
+  console.error('Environment validation failed:', error);
+  process.exit(1);
+}
 
 const app = express();
 const server = createServer(app);
+
 // Validate CORS origins
 const validateCorsOrigins = (origins: string): string[] => {
   const allowedPatterns = [
@@ -100,7 +105,6 @@ app.use(requestId);
 app.use(pinoHttp({ logger }));
 
 // Security middlewares
-import { auditLog, sanitizeInput, generateCsrfToken } from '@/middlewares/security';
 app.use(auditLog);
 app.use(sanitizeInput);
 app.use(generateCsrfToken);
