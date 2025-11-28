@@ -1,3 +1,5 @@
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
+
 import '../../core/network/api_client.dart';
 import '../../features/services/models/service_model.dart';
 
@@ -30,7 +32,7 @@ class ServiceRepository implements IServiceRepository {
         queryParams: {'page': '1', 'pageSize': '100'},
       );
 
-      print('Response getServices: $response');
+      AppLogger.i('Response getServices: $response');
       
       // Extrair dados da resposta
       List<dynamic> servicesJson = [];
@@ -40,10 +42,10 @@ class ServiceRepository implements IServiceRepository {
         servicesJson = response['data'];
       }
       
-      print('Services JSON: $servicesJson');
+      AppLogger.i('Services JSON: $servicesJson');
       return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
     } catch (e) {
-      print('Erro em getServices autenticado: $e');
+      AppLogger.e('Erro em getServices autenticado: $e');
       
       // Se falhar, tentar endpoint público
       try {
@@ -53,7 +55,7 @@ class ServiceRepository implements IServiceRepository {
           queryParams: {'page': '1', 'pageSize': '100'},
         );
 
-        print('Response getServices público: $response');
+        AppLogger.i('Response getServices público: $response');
         
         // Extrair dados da resposta
         List<dynamic> servicesJson = [];
@@ -63,10 +65,10 @@ class ServiceRepository implements IServiceRepository {
           servicesJson = response['data'];
         }
         
-        print('Services JSON público: $servicesJson');
+        AppLogger.i('Services JSON público: $servicesJson');
         return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
       } catch (publicError) {
-        print('Erro em getServices público: $publicError');
+        AppLogger.i('Erro em getServices público: $publicError');
         rethrow;
       }
     }

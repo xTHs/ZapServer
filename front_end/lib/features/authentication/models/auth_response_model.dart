@@ -1,3 +1,5 @@
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
+
 import 'user_model.dart';
 
 class AuthResponseModel {
@@ -12,9 +14,9 @@ class AuthResponseModel {
   });
 
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
-    print('AuthResponseModel.fromJson: $json');
-    print('accessToken: ${json['accessToken']}');
-    print('refreshToken: ${json['refreshToken']}');
+    AppLogger.i('AuthResponseModel.fromJson: $json');
+    AppLogger.i('accessToken: ${json['accessToken']}');
+    AppLogger.i('refreshToken: ${json['refreshToken']}');
     return AuthResponseModel(
       user: UserModel.fromJson(json['user']),
       accessToken: json['accessToken'],
@@ -82,7 +84,7 @@ class RegisterRequest {
     if (longitude != null) data['longitude'] = longitude;
     if (raioKm != null) data['raio_km'] = raioKm;
 
-    print('RegisterRequest.toJson(): $data');
+    AppLogger.i('RegisterRequest.toJson(): $data');
     return data;
   }
 }

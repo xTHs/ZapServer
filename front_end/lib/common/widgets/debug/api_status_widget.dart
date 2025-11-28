@@ -57,7 +57,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
     final status = _apiStatus!['status'] as String;
 
     return Card(
-      color: isConnected ? ConsColors.success.withOpacity(0.1) : ConsColors.red.withOpacity(0.1),
+      color: isConnected ? ConsColors.success.withValues(alpha: 0.1) : ConsColors.red.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
 import 'package:http/http.dart' as http;
 import 'package:get_storage/get_storage.dart';
 import '../errors/app_exception.dart';
@@ -23,12 +24,12 @@ class ApiClient {
     
     if (requiresAuth) {
       final token = _storage.read(ApiConstants.accessTokenKey);
-      print('Token from storage: $token');
+      AppLogger.i('Token from storage: $token');
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
-        print('Authorization header added');
+        AppLogger.i('Authorization header added');
       } else {
-        print('WARNING: No token found in storage!');
+        AppLogger.w('WARNING: No token found in storage!');
       }
     }
     
@@ -66,7 +67,7 @@ class ApiClient {
           return get<T>(endpoint, requiresAuth: requiresAuth, queryParams: queryParams, retryCount: retryCount + 1);
         }
       }
-      throw e;
+      rethrow;
     } catch (e) {
       throw _handleError(e);
     }
@@ -87,9 +88,9 @@ class ApiClient {
       final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
       final bodyJson = body != null ? jsonEncode(body) : null;
       
-      print('POST $uri');
-      print('Headers: ${_getHeaders(requiresAuth: requiresAuth)}');
-      print('Body: $bodyJson');
+      AppLogger.i('POST $uri');
+      AppLogger.i('Headers: ${_getHeaders(requiresAuth: requiresAuth)}');
+      AppLogger.i('Body: $bodyJson');
       
       final response = await _client
           .post(
@@ -108,7 +109,7 @@ class ApiClient {
           return post<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
         }
       }
-      throw e;
+      rethrow;
     } on ForbiddenException catch (e) {
       // Renovar CSRF token se erro 403 relacionado a CSRF
       if (e.message.toLowerCase().contains('csrf') && retryCount < 1) {
@@ -117,7 +118,7 @@ class ApiClient {
         await _ensureCsrfToken();
         return post<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
       }
-      throw e;
+      rethrow;
     } catch (e) {
       throw _handleError(e);
     }
@@ -149,7 +150,7 @@ class ApiClient {
           return put<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
         }
       }
-      throw e;
+      rethrow;
     } on ForbiddenException catch (e) {
       if (e.message.toLowerCase().contains('csrf') && retryCount < 1) {
         await _storage.remove('csrf_token');
@@ -157,7 +158,7 @@ class ApiClient {
         await _ensureCsrfToken();
         return put<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
       }
-      throw e;
+      rethrow;
     } catch (e) {
       throw _handleError(e);
     }
@@ -184,7 +185,7 @@ class ApiClient {
           return delete(endpoint, requiresAuth: requiresAuth, retryCount: retryCount + 1);
         }
       }
-      throw e;
+      rethrow;
     } on ForbiddenException catch (e) {
       if (e.message.toLowerCase().contains('csrf') && retryCount < 1) {
         await _storage.remove('csrf_token');
@@ -192,7 +193,7 @@ class ApiClient {
         await _ensureCsrfToken();
         return delete(endpoint, requiresAuth: requiresAuth, retryCount: retryCount + 1);
       }
-      throw e;
+      rethrow;
     } catch (e) {
       throw _handleError(e);
     }
@@ -227,10 +228,10 @@ class ApiClient {
     try {
       final data = jsonDecode(response.body);
       final errorMsg = data['error']?['message'] ?? data['message'] ?? 'Erro desconhecido';
-      print('API Error Response: $data'); // Debug
+      AppLogger.e('API Error Response: $data'); // Debug
       return errorMsg;
     } catch (e) {
-      print('Failed to parse error: ${response.body}'); // Debug
+      AppLogger.e('Failed to parse error: ${response.body}'); // Debug
       return 'Erro na resposta do servidor';
     }
   }

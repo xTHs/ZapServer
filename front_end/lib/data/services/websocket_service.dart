@@ -1,3 +1,4 @@
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import '../../utils/constants/api_constants.dart';
 
@@ -15,19 +16,19 @@ class WebSocketService {
     });
 
     _socket!.onConnect((_) {
-      print('WebSocket conectado');
+      AppLogger.i('WebSocket conectado');
     });
 
     _socket!.onDisconnect((_) {
-      print('WebSocket desconectado');
+      AppLogger.w('WebSocket desconectado');
     });
 
     _socket!.onConnectError((error) {
-      print('Erro de conexão: $error');
+      AppLogger.e('Erro de conexão WebSocket', error);
     });
 
     _socket!.onError((error) {
-      print('Erro WebSocket: $error');
+      AppLogger.e('Erro WebSocket', error);
     });
 
     _socket!.connect();

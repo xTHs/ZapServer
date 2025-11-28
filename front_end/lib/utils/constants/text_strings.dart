@@ -44,7 +44,8 @@ class TTexts {
   static const String orSignInWith       = "ou entre com";
   static const String login              = "Login";
   static const String signIn             = "Entrar";
-  static const String signUp             = "Sair";
+  static const String signUp             = "Cadastrar";
+  static const String signOut            = "Sair";
   static const String register           = "Registrar";
   static const String backToLogin        = "Back to Login";
   static const String submit             = "Submit";

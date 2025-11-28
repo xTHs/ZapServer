@@ -2,11 +2,13 @@ import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/sizes.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../controllers/auth_controller.dart';
 import 'package:front_end/utils/validators/form_validators.dart';
 import '../../../../../utils/helpers/location_helper.dart';
+
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -62,12 +64,12 @@ class _SignUpFormState extends State<SignUpForm> {
       // Limpar telefone (remover caracteres especiais)
       final telefone = _phoneController.text.trim().replaceAll(RegExp(r'[^0-9+]'), '');
       
-      print('Enviando cadastro:');
-      print('Nome: ${_nameController.text.trim()}');
-      print('Email: ${_emailController.text.trim()}');
-      print('Telefone: $telefone');
-      print('Tipo: cliente');
-
+      AppLogger.i('Enviando cadastro:');
+      AppLogger.d('Nome: ${_nameController.text.trim()}');
+      AppLogger.d('Email: ${_emailController.text.trim()}');
+      AppLogger.d('Telefone: $telefone');
+      AppLogger.d('Tipo: cliente');
+      
       _authController.register(
         nome: _nameController.text.trim(),
         email: _emailController.text.trim(),

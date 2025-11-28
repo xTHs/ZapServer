@@ -157,7 +157,7 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Cadastrar'),
+                  : Text(TTexts.signUp),
             ),
           )),
         ],

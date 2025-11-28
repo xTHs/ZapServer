@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
 import 'package:get/get.dart';
 import '../../../data/repositories/service_repository.dart';
 import '../../../data/services/upload_service.dart';
@@ -29,7 +30,7 @@ class ServiceController extends BaseController {
   // Carregar serviços
   Future<void> loadServices() async {
     if (_isLoadingServices.value) {
-      print('Já existe uma requisição de serviços em andamento');
+      AppLogger.e('Já existe uma requisição de serviços em andamento');
       return;
     }
     
@@ -89,7 +90,7 @@ class ServiceController extends BaseController {
           );
           selectedImages.clear();
         } catch (e) {
-          print('Erro ao fazer upload das imagens: $e');
+          AppLogger.e('Erro ao fazer upload das imagens: $e');
           // Não bloqueia a criação do serviço se upload falhar
         }
       }
@@ -104,12 +105,12 @@ class ServiceController extends BaseController {
           final navController = Get.find<NavigationController>();
           navController.selectedIndex.value = 2;
         } catch (e) {
-          print('Erro ao mudar aba: $e');
+          AppLogger.e('Erro ao mudar aba: $e');
         }
       });
     } catch (e, stackTrace) {
-      print('Erro ao criar serviço: $e');
-      print('Stack trace: $stackTrace');
+      AppLogger.e('Erro ao criar serviço: $e');
+      AppLogger.e('Stack trace: $stackTrace');
       handleError(e, 'Erro ao criar serviço');
     } finally {
       isCreating.value = false;
@@ -167,7 +168,7 @@ class ServiceController extends BaseController {
           );
           selectedImages.clear();
         } catch (e) {
-          print('Erro ao fazer upload das imagens: $e');
+          AppLogger.e('Erro ao fazer upload das imagens: $e');
         }
       }
       

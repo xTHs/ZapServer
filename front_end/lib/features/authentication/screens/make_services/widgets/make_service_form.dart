@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
 import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
@@ -256,7 +257,7 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
                         final navController = Get.find<NavigationController>();
                         navController.selectedIndex.value = 2;
                       } catch (e) {
-                        print('Erro ao mudar aba: $e');
+                        AppLogger.e('Erro ao mudar aba: $e');
                       }
                     });
                   } else {
