@@ -1,7 +1,20 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class ApiConstants {
-  // Base URL da API
-  static const String baseUrl = 'http://localhost:8847/api/v1';
-  
+  // Porta da API
+  static const int _apiPort = 8847;
+
+  // Base URL da API (muda conforme a plataforma)
+  static String get baseUrl {
+    if (kIsWeb) {
+      // Quando roda no navegador (Flutter Web no Chrome do PC)
+      return 'http://localhost:$_apiPort/api/v1';
+    }
+
+    // Quando roda no emulador Android (10.0.2.2 = host/PC)
+    return 'http://10.0.2.2:$_apiPort/api/v1';
+  }
+
   // Endpoints de autenticação
   static const String loginEndpoint = '/auth/login';
   static const String registerEndpoint = '/auth/register';
