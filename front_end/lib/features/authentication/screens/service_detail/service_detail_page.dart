@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:front_end/features/home/controllers/home_controller.dart';
 import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
@@ -87,25 +88,46 @@ class ServiceDetailPage extends StatelessWidget {
             const Divider(),
             const SizedBox(height: 16),
             
-            _buildInfoRow(Icons.description, 'Descrição', service['description'] ?? 'Descrição não disponível'),
+            _buildInfoRow(
+              Icons.description,
+              'Descrição',
+              service['description'] ?? 'Descrição não disponível',
+            ),
             const SizedBox(height: 16),
             
             if (service['address'] != null && service['address'].toString().isNotEmpty)
-              _buildInfoRow(Icons.location_on, 'Endereço', service['address'] ?? 'Endereço não disponível'),
+              _buildInfoRow(
+                Icons.location_on,
+                'Endereço',
+                service['address'] ?? 'Endereço não disponível',
+              ),
             if (service['address'] != null && service['address'].toString().isNotEmpty)
               const SizedBox(height: 16),
             
             if (service['price'] != null)
-              _buildInfoRow(Icons.attach_money, 'Preço Estimado', 'R\$ ${service['price'].toStringAsFixed(2)}'),
+              _buildInfoRow(
+                Icons.attach_money,
+                'Preço Estimado',
+                'R\$ ${service['price'].toStringAsFixed(2)}',
+              ),
             if (service['price'] != null)
               const SizedBox(height: 16),
             
             if (service['createdAt'] != null)
-              _buildInfoRow(Icons.calendar_today, 'Criado em', _formatDate(service['createdAt'])),
+              _buildInfoRow(
+                Icons.calendar_today,
+                'Criado em',
+                _formatDate(service['createdAt']),
+              ),
             if (service['createdAt'] != null)
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
             
-            _buildInfoRow(Icons.category, 'Categoria', service['category'] ?? 'Categoria não disponível'),
+            // 🔥 Aqui aplicamos a lógica de converter ID -> nome da categoria
+            _buildInfoRow(
+              Icons.category,
+              'Categoria',
+              _getCategoryName(),
+            ),
           ],
         ),
       ),
@@ -132,7 +154,7 @@ class ServiceDetailPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                value ?? 'Não disponível',
+                value,
                 style: const TextStyle(
                   fontSize: 16,
                   color: ConsColors.blackText,
@@ -145,13 +167,60 @@ class ServiceDetailPage extends StatelessWidget {
     );
   }
 
+  /// Converte o que veio em [service['category']] ou [service['categoria_id']]
+  /// para o NOME da categoria usando o HomeController.
+  String _getCategoryName() {
+    // 1) Se já vier o nome pronto no map, usamos direto
+    if (service['categoryName'] is String &&
+        (service['categoryName'] as String).trim().isNotEmpty) {
+      return service['categoryName'] as String;
+    }
+
+    // 2) Pega o valor bruto da categoria (pode ser id ou já ser nome)
+    final dynamic raw = service['category'] ?? service['categoria_id'];
+
+    // Se já for String não numérica, consideramos que é nome
+    if (raw is String && raw.trim().isNotEmpty && int.tryParse(raw) == null) {
+      return raw;
+    }
+
+    // 3) Tentar extrair ID (int)
+    int? id;
+    if (raw is int) {
+      id = raw;
+    } else if (raw is String) {
+      id = int.tryParse(raw);
+    }
+
+    if (id == null) {
+      return 'Categoria não disponível';
+    }
+
+    // 4) Buscar no HomeController pelo ID
+    try {
+      final homeController = Get.find<HomeController>();
+      final category = homeController.categories.firstWhereOrNull(
+        (c) => c.id == id,
+      );
+      if (category != null && category.nome.isNotEmpty) {
+        return category.nome;
+      }
+    } catch (_) {
+      // Se não tiver HomeController registrado ou der erro, cai no fallback
+    }
+
+    // 5) Fallback
+    return 'Categoria $id';
+  }
+
   Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
-      case 'Aberto':
+      case 'aberto':
         return ConsColors.blue;
-      case 'Em andamento':
+      case 'em andamento':
         return ConsColors.orange;
-      case 'Concluído':
+      case 'concluído':
+      case 'concluido':
         return ConsColors.green;
       default:
         return ConsColors.gray;

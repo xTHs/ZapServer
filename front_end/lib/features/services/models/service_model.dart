@@ -1,3 +1,5 @@
+import 'package:front_end/utils/helpers/app_logger_helper.dart';
+
 class ServiceModel {
   final int id;
   final int clienteId;
@@ -57,8 +59,8 @@ class ServiceModel {
         updatedAt: DateTime.parse(json['updatedAt'] ?? json['updated_at'] ?? DateTime.now().toIso8601String()),
       );
     } catch (e) {
-      print('Erro ao parsear ServiceModel: $e');
-      print('JSON recebido: $json');
+      AppLogger.e('Erro ao parsear ServiceModel: $e');
+      AppLogger.i('JSON recebido: $json');
       rethrow;
     }
   }
