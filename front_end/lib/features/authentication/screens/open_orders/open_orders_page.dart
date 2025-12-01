@@ -128,23 +128,23 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
                 itemBuilder: (context, index) {
                   final service = services[index];
 
-                  // 🔥 Buscar o nome da categoria no HomeController
+                  // Buscar o nome da categoria no HomeController
                   final category = _homeController.categories.firstWhereOrNull(
                     (cat) => cat.id == service.categoriaId,
                   );
                   final String categoryName =
                       category?.nome ?? 'Categoria ${service.categoriaId}';
 
+                  // 🔥 Usa o NOME do cliente (clienteNome) em vez do ID
                   return OrderCard(
                     order: {
                       'id': service.id,
                       'title': service.titulo,
                       'description': service.descricao ?? '',
-                      // agora manda o NOME, não "Categoria 3"
                       'category': categoryName,
-                      'categoryName': categoryName, // opcional, ajuda no detalhe
+                      'categoryName': categoryName,
                       'address': service.enderecoTexto ?? '',
-                      'clientName': 'Cliente #${service.clienteId}',
+                      'clientName': service.clienteNome, // <- aqui
                       'createdAt': service.postedAt,
                       'service': service,
                     },
