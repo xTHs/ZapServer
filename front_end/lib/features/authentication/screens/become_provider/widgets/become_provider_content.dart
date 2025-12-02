@@ -41,8 +41,8 @@ class BecomeProviderContent extends StatelessWidget {
         Obx(() => CustomButton(
           text: TTexts.becomeProviderButton,
           onPressed: () => authController.becomeProvider(),
-          backgroundColor: ConsColors.primary,
-          textColor: ConsColors.blackText,
+          backgroundColor: ConsColors.blackText,
+          textColor: ConsColors.primary,
           isLoading: authController.isLoading,
         )),
       ],
