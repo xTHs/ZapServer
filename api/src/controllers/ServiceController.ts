@@ -111,7 +111,7 @@ export class ServiceController {
   getCarousel = async (req: Request, res: Response) => {
     try {
       const services = await this.serviceService.getCarousel();
-      res.json(successResponse(services));
+      res.json({ services });
     } catch (error: any) {
       logger.error('Failed to get carousel services', { error: error.message });
 

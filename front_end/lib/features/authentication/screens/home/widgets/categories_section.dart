@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'category_card.dart';
 import '../../make_services/make_service_page.dart';
@@ -14,16 +14,18 @@ class CategoriesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeController = Get.find<HomeController>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
 
     return Obx(() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           TTexts.categories,
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: ConsColors.blackText,
+            color: textPrimary,
           ),
         ),
         const SizedBox(height: 14),

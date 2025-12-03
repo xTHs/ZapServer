@@ -1,4 +1,3 @@
-import 'package:front_end/utils/constants/colors.dart';
 import 'widgets/profile_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -14,15 +13,13 @@ class ProfileScreen extends StatelessWidget {
     final bottomInset = MediaQuery.of(context).viewPadding.bottom;
 
     return Scaffold(
-      backgroundColor: ConsColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: ListView(
         padding: EdgeInsets.fromLTRB(0, topPadding + 12, 0, kBottomNavigationBarHeight + bottomInset + 12),
         children: [
-          /// CARD branco com cabeçalho do usuário
           const ProfileHeader(),
           const SizedBox(height: 16),
 
-          /// CARD branco com as ações (lista densa + divisores)
           ProfileActions(
             onLogout: () {
               final authController = Get.find<AuthController>();

@@ -9,6 +9,7 @@ import 'package:front_end/features/authentication/screens/become_provider/become
 import 'package:front_end/features/authentication/screens/navigation/navigation_menu.dart';
 import 'package:front_end/features/authentication/screens/make_services/make_service_page.dart';
 import 'package:front_end/utils/theme/theme.dart';
+import 'package:front_end/utils/theme/theme_controller.dart';
 import 'package:front_end/core/di/dependency_injection.dart';
 
 class App extends StatelessWidget {
@@ -16,12 +17,14 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Inicializar dependências
     DependencyInjection.init();
+    final themeController = Get.put(ThemeController());
     
-    return GetMaterialApp( 
+    return Obx(() => GetMaterialApp( 
       debugShowCheckedModeBanner: false,
       theme: TAppTheme.lightTheme,
+      darkTheme: TAppTheme.darkTheme,
+      themeMode: themeController.themeMode.value,
       initialRoute: _getInitialRoute(),
       getPages: [
         GetPage(name: LoginScreen.route, page: () => const LoginScreen()),
@@ -31,7 +34,7 @@ class App extends StatelessWidget {
         GetPage(name: NavigationMenu.route, page: () => const NavigationMenu()),
         GetPage(name: '/edit-service', page: () => const MakeServicePage()),
       ],
-    );
+    ));
   }
 
   String _getInitialRoute() {

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
+import 'package:front_end/utils/theme/theme_controller.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'profile_tile.dart';
-import '../../../../../common/widgets/base/rounded_container.dart';
-import '../../../../../common/widgets/base/base_divider.dart';
 import '../../menu/edit_profile/edit_profile_page.dart';
 import '../../menu/edit_phone/edit_phone_page.dart';
 import '../../menu/settings/settings_page.dart';
@@ -21,13 +20,45 @@ class ProfileActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RoundedContainer(
-      width: double.infinity,
-      color: ConsColors.white,
-      radius: 0,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: border, width: 1),
+        boxShadow: isDark ? null : [
+          BoxShadow(
+            color: AppColors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Column(
         children: [
-          // --------- Bloco 1
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  'CONTA',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: textSecondary,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
           ProfileTile(
             icon: Icons.edit_outlined,
             title: TTexts.editProfile,
@@ -38,9 +69,7 @@ class ProfileActions extends StatelessWidget {
               ),
             ),
           ),
-          
-          const BaseDivider(indent: 56),
-          
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.smartphone_outlined,
             title: TTexts.editPhone,
@@ -51,25 +80,19 @@ class ProfileActions extends StatelessWidget {
               ),
             ),
           ),
-          
-          const BaseDivider(indent: 56),
-          
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.star_border,
             title: TTexts.avaliation,
-            onTap: () {}, // TODO: Implementar tela
+            onTap: () {},
           ),
-          
-          const BaseDivider(indent: 56),
-          
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.credit_card_outlined,
             title: TTexts.creditCards,
-            onTap: () {}, // TODO: Implementar tela
+            onTap: () {},
           ),
-          
-          const BaseDivider(indent: 56),
-          
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.history,
             title: TTexts.history,
@@ -80,16 +103,33 @@ class ProfileActions extends StatelessWidget {
               ),
             ),
           ),
-
-          /// Barra separadora cinza entre os blocos
-          RoundedContainer(
-            height: 12,
-            color: ConsColors.lightGray,
-            radius: 0,
-            child: const SizedBox(),
+          const SizedBox(height: 16),
+          Container(
+            height: 8,
+            color: bgColor,
           ),
-
-          // --------- Bloco 2
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  'CONFIGURAÇÕES',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: textSecondary,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ProfileTile(
+            icon: isDark ? Icons.light_mode : Icons.dark_mode,
+            title: isDark ? 'Tema Claro' : 'Tema Escuro',
+            onTap: () => ThemeController.instance.toggleTheme(),
+          ),
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.settings_outlined,
             title: TTexts.settings,
@@ -100,9 +140,27 @@ class ProfileActions extends StatelessWidget {
               ),
             ),
           ),
-          
-          const BaseDivider(indent: 56),
-          
+          const SizedBox(height: 16),
+          Container(
+            height: 8,
+            color: bgColor,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Text(
+                  'AJUDA',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: textSecondary,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
           Obx(() {
             final authController = Get.find<AuthController>();
             final userType = authController.user.value?.tipo;
@@ -111,32 +169,30 @@ class ProfileActions extends StatelessWidget {
               return ProfileTile(
                 icon: Icons.person_outline,
                 title: 'Voltar a ser Cliente',
-                textColor: ConsColors.primary,
+                textColor: primary,
                 onTap: () => authController.becomeClient(),
               );
             } else {
               return ProfileTile(
                 icon: Icons.groups_outlined,
                 title: TTexts.workWithUs,
-                textColor: ConsColors.primary,
+                textColor: primary,
                 onTap: () => Navigator.pushNamed(context, '/become-provider'),
               );
             }
           }),
-          
-          const BaseDivider(indent: 56),
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.chat_bubble_outline,
             title: TTexts.talkWithUs,
-            onTap: () => Navigator.push
-              (context,
+            onTap: () => Navigator.push(
+              context,
               MaterialPageRoute(
-              builder: (context) => const ContactPage(),
+                builder: (context) => const ContactPage(),
               ),
             ),
           ),
-
-          const BaseDivider(indent: 56),
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.article_outlined,
             title: TTexts.termsAndConditions,
@@ -147,7 +203,7 @@ class ProfileActions extends StatelessWidget {
               ),
             ),
           ),
-          const BaseDivider(indent: 56),
+          Divider(height: 1, color: border, indent: 54, endIndent: 16),
           ProfileTile(
             icon: Icons.privacy_tip_outlined,
             title: TTexts.privacyPolicy,
@@ -158,19 +214,16 @@ class ProfileActions extends StatelessWidget {
               ),
             ),
           ),
-
-          /// Barra separadora antes do sair
-          RoundedContainer(
-            height: 12,
-            color: ConsColors.lightGray,
-            radius: 0,
-            child: const SizedBox(),
+          const SizedBox(height: 16),
+          Container(
+            height: 8,
+            color: bgColor,
           ),
-
+          const SizedBox(height: 16),
           ProfileTile(
             icon: Icons.logout,
             title: TTexts.exit,
-            textColor: ConsColors.red,
+            textColor: AppColors.error,
             onTap: () {
               onLogout?.call();
               Navigator.of(context)
