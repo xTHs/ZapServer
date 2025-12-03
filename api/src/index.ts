@@ -52,8 +52,8 @@ const corsOrigins = process.env.CORS_ORIGINS
 
 const io = new Server(server, {
   cors: {
-    origin: corsOrigins,
-    credentials: true,
+    origin: process.env.NODE_ENV === 'production' ? corsOrigins : '*',
+    credentials: process.env.NODE_ENV === 'production',
   },
 });
 
@@ -73,8 +73,8 @@ app.use(
 
 app.use(
   cors({
-    origin: corsOrigins,
-    credentials: true,
+    origin: process.env.NODE_ENV === 'production' ? corsOrigins : '*',
+    credentials: process.env.NODE_ENV === 'production',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
   })
@@ -143,6 +143,10 @@ async function bootstrap() {
     console.log('Connecting to database...');
     await AppDataSource.initialize();
     console.log('Database connected successfully');
+
+    // Seed database with sample data
+    const { seedDatabase } = await import('@/utils/seeder');
+    await seedDatabase();
 
     // Initialize Redis (optional for development)
     try {

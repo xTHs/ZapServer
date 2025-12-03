@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import '../../service_detail/service_detail_page.dart';
 import '../../../../../features/services/controllers/service_controller.dart';
 
@@ -11,8 +11,21 @@ class ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textTertiary = isDark ? AppColors.darkTextTertiary : AppColors.lightTextTertiary;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: border, width: 1),
+      ),
       child: InkWell(
         onTap: () async {
           final result = await Navigator.push(
@@ -25,105 +38,116 @@ class ServiceCard extends StatelessWidget {
             Get.find<ServiceController>().loadServices();
           }
         },
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
                       service['title'],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
+                        color: textPrimary,
                       ),
                     ),
                   ),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _getStatusColor(service['status']),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          service['status'],
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: ConsColors.white,
-                          ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(service['status'], isDark).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: _getStatusColor(service['status'], isDark), width: 1),
+                    ),
+                    child: Text(
+                      service['status'],
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _getStatusColor(service['status'], isDark),
+                      ),
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    icon: Icon(Icons.more_vert, color: textSecondary, size: 20),
+                    color: isDark ? AppColors.darkSurfaceElevated : AppColors.lightSurface,
+                    onSelected: (value) => _handleMenuAction(context, value),
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_outlined, color: primary, size: 18),
+                            const SizedBox(width: 8),
+                            Text('Editar', style: TextStyle(color: textPrimary)),
+                          ],
                         ),
                       ),
-                      PopupMenuButton<String>(
-                        onSelected: (value) => _handleMenuAction(context, value),
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(
-                            value: 'edit',
-                            child: Row(
-                              children: [
-                                Icon(Icons.edit, color: ConsColors.primary),
-                                SizedBox(width: 8),
-                                Text('Editar'),
-                              ],
-                            ),
-                          ),
-                          const PopupMenuItem(
-                            value: 'delete',
-                            child: Row(
-                              children: [
-                                Icon(Icons.delete, color: ConsColors.error),
-                                SizedBox(width: 8),
-                                Text('Deletar'),
-                              ],
-                            ),
-                          ),
-                        ],
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.delete_outline, color: AppColors.error, size: 18),
+                            const SizedBox(width: 8),
+                            Text('Deletar', style: TextStyle(color: textPrimary)),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 service['description'],
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: ConsColors.gray,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: textSecondary,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               if (service['address'] != null && service['address'].toString().isNotEmpty)
-                Row(
-                  children: [
-                    const Icon(Icons.location_on, size: 16, color: ConsColors.gray),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        service['address'],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: ConsColors.gray),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_on_outlined, size: 16, color: textTertiary),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          service['address'],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: textTertiary),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               if (service['price'] != null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
                   children: [
-                    const SizedBox(height: 4),
                     Text(
-                      'R\$ ${service['price'].toStringAsFixed(2)}',
-                      style: const TextStyle(
+                      'R\$ ',
+                      style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: ConsColors.primary,
+                        fontWeight: FontWeight.w600,
+                        color: primary,
+                      ),
+                    ),
+                    Text(
+                      service['price'].toStringAsFixed(2),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: textPrimary,
                       ),
                     ),
                   ],
@@ -135,21 +159,21 @@ class ServiceCard extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(String status, bool isDark) {
     switch (status.toLowerCase()) {
       case 'aberto':
       case 'pendente':
-        return ConsColors.blue;
+        return isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
       case 'em andamento':
       case 'aceito':
-        return ConsColors.orange;
+        return AppColors.warning;
       case 'concluido':
       case 'concluído':
-        return ConsColors.green;
+        return AppColors.success;
       case 'cancelado':
-        return ConsColors.error;
+        return AppColors.error;
       default:
-        return ConsColors.gray;
+        return isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     }
   }
 
@@ -184,7 +208,7 @@ class ServiceCard extends StatelessWidget {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Deletar', style: TextStyle(color: ConsColors.error)),
+              child: const Text('Deletar', style: TextStyle(color: AppColors.error)),
             ),
           ],
         ),

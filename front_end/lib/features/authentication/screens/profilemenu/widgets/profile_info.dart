@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import 'package:get/get.dart';
 import '../../../controllers/auth_controller.dart';
-import '../../../../../common/widgets/base/rounded_container.dart';
 
 class ProfileInfo extends StatelessWidget {
   const ProfileInfo({super.key});
@@ -10,21 +9,42 @@ class ProfileInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     
-    return RoundedContainer(
-      width: double.infinity,
-      color: ConsColors.white,
-      radius: 0,
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: border, width: 1),
+        boxShadow: isDark ? null : [
+          BoxShadow(
+            color: AppColors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Row(
         children: [
-          const CircleAvatar(
-            radius: 28,
-            backgroundColor: ConsColors.profileAvatarBg,
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: primary.withOpacity(0.15),
+              shape: BoxShape.circle,
+              border: Border.all(color: primary, width: 2),
+            ),
             child: Icon(
-              Icons.person_outline,
-              size: 30,
-              color: ConsColors.blackText,
+              Icons.person,
+              size: 32,
+              color: primary,
             ),
           ),
           const SizedBox(width: 16),
@@ -36,27 +56,34 @@ class ProfileInfo extends StatelessWidget {
                 children: [
                   Text(
                     user?.nome ?? 'Usuário',
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: ConsColors.blackText,
+                      color: textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    user?.email ?? 'email@exemplo.com',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    '(11) 99999-9999',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: ConsColors.textGrey,
-                      fontWeight: FontWeight.w600,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: primary.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    user?.email ?? 'email@exemplo.com',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: ConsColors.textGrey,
+                    child: Text(
+                      user?.tipo == 'prestador' ? 'Prestador' : 'Cliente',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: primary,
+                      ),
                     ),
                   ),
                 ],

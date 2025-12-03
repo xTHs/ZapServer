@@ -12,6 +12,7 @@ class HomeController extends BaseController {
   // Observables
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
   final RxList<ServiceModel> featuredServices = <ServiceModel>[].obs;
+  final RxList<ServiceModel> userHistory = <ServiceModel>[].obs;
   final RxString welcomeMessage = 'Bem-vindo ao ZapServer!'.obs;
 
   @override
@@ -26,6 +27,7 @@ class HomeController extends BaseController {
       await Future.wait([
         loadCategories(),
         loadFeaturedServices(),
+        loadUserHistory(),
         loadLandingData(),
       ]);
     }).catchError((e) {
@@ -96,6 +98,17 @@ class HomeController extends BaseController {
       welcomeMessage.value = landingData['subtitle'] ?? 'Bem-vindo ao ZapServer!';
     } catch (e) {
       // Manter mensagem padrão
+    }
+  }
+
+  // Carregar histórico do usuário
+  Future<void> loadUserHistory() async {
+    try {
+      // TODO: Implementar endpoint de histórico no backend
+      // Por enquanto, manter lista vazia
+      userHistory.value = [];
+    } catch (e) {
+      userHistory.value = [];
     }
   }
 

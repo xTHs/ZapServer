@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 
 class CategoryCard extends StatelessWidget {
   const CategoryCard({
@@ -13,41 +13,48 @@ class CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+
+    return InkWell(
       onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            height: 96,
-            decoration: const BoxDecoration(
-              color: ConsColors.lightGray,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(6),
-                topRight: Radius.circular(6),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: border, width: 1),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: primary.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: Icon(Icons.category, color: primary, size: 28),
             ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-            decoration: const BoxDecoration(
-              color: ConsColors.primary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(6),
-                bottomRight: Radius.circular(6),
-              ),
-            ),
-            child: Text(
+            const SizedBox(height: 8),
+            Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 11,
-                color: ConsColors.blackText,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+                color: textPrimary,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

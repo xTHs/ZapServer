@@ -1,22 +1,8 @@
+import '../../core/config/env_config.dart';
+
 class ApiConstants {
-  // Configuração de ambiente
-  // MUDE AQUI: 'emulator' para emulador Android, 'simulator' para iOS, 'device' para físico
-  static const String environment = 'device'; // 'emulator', 'simulator', 'device'
-  
-  // Para dispositivo físico, coloque o IP da sua máquina aqui
-  static const String deviceIp = '192.168.1.196';
-  
   static String get baseUrl {
-    switch (environment) {
-      case 'emulator':
-        return 'http://10.0.2.2:18847/api/v1';
-      case 'simulator':
-        return 'http://localhost:18847/api/v1';
-      case 'device':
-        return 'http://$deviceIp:18847/api/v1';
-      default:
-        return 'http://localhost:18847/api/v1';
-    }
+    return '${EnvConfig.apiBaseUrl}/api/v1';
   }
   
   // Endpoints de autenticação

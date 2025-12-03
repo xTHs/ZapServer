@@ -24,9 +24,13 @@ class ApiTestHelper {
 
   static Future<Map<String, dynamic>> getApiStatus() async {
     try {
+      final apiUrl = ApiConstants.baseUrl.replaceAll('/api/v1', '');
+      final healthUrl = '$apiUrl/health';
+      print('[DEBUG] Testing API at: $healthUrl');
+      
       final response = await http
           .get(
-            Uri.parse('${ApiConstants.baseUrl.replaceAll('/api/v1', '')}/health'),
+            Uri.parse(healthUrl),
             headers: {'Content-Type': 'application/json'},
           )
           .timeout(const Duration(seconds: 5));
@@ -45,10 +49,12 @@ class ApiTestHelper {
         };
       }
     } catch (e) {
+      final apiUrl = ApiConstants.baseUrl.replaceAll('/api/v1', '');
       return {
         'connected': false,
-        'status': 'Conexão falhou: Verifique se a API está rodando em ${ApiConstants.baseUrl.replaceAll('/api/v1', '')}',
+        'status': 'Conexão falhou com $apiUrl\n\nVerifique:\n1. API está rodando (docker-compose up)\n2. URL correta no arquivo .env\n3. Firewall/rede permite conexão',
         'data': null,
+        'error': e.toString(),
       };
     }
   }

@@ -1,6 +1,5 @@
-import 'package:front_end/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
-import '../../../../../common/widgets/base/flat_tile.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 
 class ProfileTile extends StatelessWidget {
   const ProfileTile({
@@ -18,12 +17,40 @@ class ProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FlatTile(
-      icon: icon,
-      title: title,
-      height: 56,
-      textColor: textColor ?? ConsColors.blackText,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textTertiary = isDark ? AppColors.darkTextTertiary : AppColors.lightTextTertiary;
+
+    return InkWell(
       onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 22,
+              color: textColor ?? textPrimary,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: textColor ?? textPrimary,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: textTertiary,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
