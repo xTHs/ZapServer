@@ -1,18 +1,16 @@
-import 'package:front_end/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 
 class TOutlinedButtonTheme {
   TOutlinedButtonTheme._();
 
-  /* -- Light Theme -- */
   static final lightOutlinedButtonTheme = OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       elevation: 0,
-      foregroundColor: ConsColors.black,
-      side: const BorderSide(color: ConsColors.primary),
+      foregroundColor: AppColors.lightTextPrimary,
+      side: const BorderSide(color: AppColors.lightPrimary),
       textStyle: const TextStyle(
         fontSize: 16,
-        color: ConsColors.black,
         fontWeight: FontWeight.w600,
       ),
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
@@ -20,9 +18,21 @@ class TOutlinedButtonTheme {
         borderRadius: BorderRadius.circular(14),
       ),
     ),
-  ); // OutlinedButtonThemeData
+  );
 
-
+  static final darkOutlinedButtonTheme = OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      elevation: 0,
+      foregroundColor: AppColors.darkTextPrimary,
+      side: const BorderSide(color: AppColors.darkPrimary),
+      textStyle: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+    ),
+  );
 }
-
-

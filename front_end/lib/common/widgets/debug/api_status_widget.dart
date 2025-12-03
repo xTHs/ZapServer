@@ -22,6 +22,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
   Future<void> _checkApiStatus() async {
     setState(() => _isLoading = true);
     final status = await ApiTestHelper.getApiStatus();
+    print('[DEBUG] API Status: $status');
     setState(() {
       _apiStatus = status;
       _isLoading = false;

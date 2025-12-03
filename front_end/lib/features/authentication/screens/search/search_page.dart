@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:front_end/common/widgets/search_bar/custom_search_bar.dart';
-import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:front_end/features/services/controllers/service_controller.dart';
 import 'widgets/recommended_section.dart';
@@ -16,18 +15,15 @@ class SearchScreen extends StatelessWidget {
     final serviceController = Get.find<ServiceController>();
 
     return Scaffold(
-      backgroundColor: ConsColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           children: [
-            /// Search bar
             CustomSearchBar(
               hintText: TTexts.searchServices,
               onMenuTap: () {},
-              onChanged: (value) {
-                // Busca em tempo real pode ser implementada aqui
-              },
+              onChanged: (value) {},
               onSubmitted: (value) {
                 if (value.isNotEmpty) {
                   serviceController.searchServices();
@@ -36,14 +32,11 @@ class SearchScreen extends StatelessWidget {
             ),
             const SizedBox(height: 28),
 
-            /// Recomendados
             const RecommendedSection(),
             const SizedBox(height: 28),
 
-            /// Todas as Categorias
             const AllCategoriesSection(),
 
-            /// Respiro para não colar na NavBar
             SizedBox(height: kBottomNavigationBarHeight + bottomInset + 12),
           ],
         ),

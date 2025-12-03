@@ -6,6 +6,16 @@ const validateLogLevel = (level: string): string => {
   return validLevels.includes(level) ? level : 'info';
 };
 
+// Check if pino-pretty is available
+const isPinoPrettyAvailable = () => {
+  try {
+    require.resolve('pino-pretty');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 // Create logger configuration
 const createLoggerConfig = () => {
   const isDevelopment = process.env.NODE_ENV === 'development';
@@ -49,8 +59,8 @@ const createLoggerConfig = () => {
     },
   };
 
-  // Development transport (pretty printing)
-  if (isDevelopment) {
+  // Development transport (pretty printing) - only if available
+  if (isDevelopment && isPinoPrettyAvailable()) {
     config.transport = {
       target: 'pino-pretty',
       options: {

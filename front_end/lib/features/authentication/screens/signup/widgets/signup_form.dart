@@ -1,4 +1,4 @@
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import 'package:front_end/utils/constants/sizes.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:flutter/material.dart';
@@ -44,13 +44,12 @@ class _SignUpFormState extends State<SignUpForm> {
         Get.snackbar(
           'Erro',
           'Você precisa aceitar os termos',
-          backgroundColor: ConsColors.red,
-          colorText: ConsColors.white,
+          backgroundColor: AppColors.error,
+          colorText: AppColors.white,
         );
         return;
       }
 
-      // Capturar localização se habilitada mas ainda não capturada
       if (_locationEnabled && (_latitude == null || _longitude == null)) {
         final locationData = await LocationHelper.getLocationData();
         if (locationData != null) {
@@ -59,14 +58,7 @@ class _SignUpFormState extends State<SignUpForm> {
         }
       }
 
-      // Limpar telefone (remover caracteres especiais)
       final telefone = _phoneController.text.trim().replaceAll(RegExp(r'[^0-9+]'), '');
-      
-      print('Enviando cadastro:');
-      print('Nome: ${_nameController.text.trim()}');
-      print('Email: ${_emailController.text.trim()}');
-      print('Telefone: $telefone');
-      print('Tipo: cliente');
 
       _authController.register(
         nome: _nameController.text.trim(),
@@ -93,8 +85,8 @@ class _SignUpFormState extends State<SignUpForm> {
         Get.snackbar(
           'Localização Capturada',
           'Sua localização foi salva com sucesso!',
-          backgroundColor: ConsColors.success,
-          colorText: ConsColors.white,
+          backgroundColor: AppColors.success,
+          colorText: AppColors.white,
         );
       }
     } else {
@@ -108,54 +100,97 @@ class _SignUpFormState extends State<SignUpForm> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+
     return Form(
       key: _formKey,
       child: Column(
         children: [
-          /// 1) Name
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(
+            style: TextStyle(color: textPrimary),
+            decoration: InputDecoration(
               labelText: TTexts.name,
-              prefixIcon: Icon(Iconsax.user),
+              labelStyle: TextStyle(color: textSecondary),
+              prefixIcon: Icon(Iconsax.user, color: textSecondary),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: border),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: primary, width: 2),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
             ),
             validator: (value) => TValidator.validateEmptyText(TTexts.name, value),
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 2) Email
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
+            style: TextStyle(color: textPrimary),
+            decoration: InputDecoration(
               labelText: TTexts.email,
-              prefixIcon: Icon(Iconsax.direct),
+              labelStyle: TextStyle(color: textSecondary),
+              prefixIcon: Icon(Iconsax.direct, color: textSecondary),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: border),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: primary, width: 2),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
             ),
             validator: TValidator.validateEmail,
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 3) Phone Number
           TextFormField(
             controller: _phoneController,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
+            style: TextStyle(color: textPrimary),
+            decoration: InputDecoration(
               labelText: TTexts.phoneNumber,
-              prefixIcon: Icon(Iconsax.call),
+              labelStyle: TextStyle(color: textSecondary),
+              prefixIcon: Icon(Iconsax.call, color: textSecondary),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: border),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: primary, width: 2),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
             ),
             validator: TValidator.validatePhoneNumber,
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 4) Password
           TextFormField(
             controller: _passwordController,
             obscureText: _obscurePassword,
+            style: TextStyle(color: textPrimary),
             decoration: InputDecoration(
               labelText: TTexts.password,
-              prefixIcon: const Icon(Iconsax.password_check),
+              labelStyle: TextStyle(color: textSecondary),
+              prefixIcon: Icon(Iconsax.password_check, color: textSecondary),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: border),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: primary, width: 2),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
               suffixIcon: IconButton(
-                icon: Icon(_obscurePassword ? Iconsax.eye_slash : Iconsax.eye),
+                icon: Icon(_obscurePassword ? Iconsax.eye_slash : Iconsax.eye, color: textSecondary),
                 onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
               ),
             ),
@@ -163,18 +198,18 @@ class _SignUpFormState extends State<SignUpForm> {
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          /// 5) Location Toggle
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              border: Border.all(color: ConsColors.greyShade300),
-              borderRadius: BorderRadius.circular(8),
+              color: surface,
+              border: Border.all(color: border),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
                 Icon(
                   _locationEnabled ? Iconsax.location : Iconsax.location_slash,
-                  color: _locationEnabled ? ConsColors.success : ConsColors.gray,
+                  color: _locationEnabled ? AppColors.success : textSecondary,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -183,16 +218,18 @@ class _SignUpFormState extends State<SignUpForm> {
                     children: [
                       Text(
                         'Compartilhar Localização',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        style: TextStyle(
                           fontWeight: FontWeight.w500,
+                          color: textPrimary,
                         ),
                       ),
                       Text(
                         _locationEnabled 
                             ? 'Localização capturada ✓' 
                             : 'Opcional - para encontrar serviços próximos',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: _locationEnabled ? ConsColors.success : ConsColors.greyShade600,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _locationEnabled ? AppColors.success : textSecondary,
                         ),
                       ),
                     ],
@@ -201,13 +238,13 @@ class _SignUpFormState extends State<SignUpForm> {
                 Switch(
                   value: _locationEnabled,
                   onChanged: (value) => _toggleLocation(),
+                  activeColor: primary,
                 ),
               ],
             ),
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
 
-          // Terms & Conditions Checkbox
           Row(
             children: [
               SizedBox(
@@ -216,6 +253,12 @@ class _SignUpFormState extends State<SignUpForm> {
                 child: Checkbox(
                   value: _acceptTerms,
                   onChanged: (value) => setState(() => _acceptTerms = value ?? false),
+                  fillColor: MaterialStateProperty.resolveWith((states) {
+                    if (states.contains(MaterialState.selected)) {
+                      return primary;
+                    }
+                    return border;
+                  }),
                 ),
               ),
               const SizedBox(width: TSizes.spaceBtwItems),
@@ -225,27 +268,27 @@ class _SignUpFormState extends State<SignUpForm> {
                     children: [
                       TextSpan(
                         text: '${TTexts.iAgreeTo} ',
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: TextStyle(fontSize: 13, color: textSecondary),
                       ),
                       TextSpan(
                         text: TTexts.privacyPolicy,
-                        style: Theme.of(context).textTheme.bodyMedium!.apply(
-                              color: ConsColors.blackText,
-                              decoration: TextDecoration.underline,
-                              decorationColor: ConsColors.blackText,
-                            ),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: primary,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                       TextSpan(
                         text: ' ${TTexts.and} ',
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: TextStyle(fontSize: 13, color: textSecondary),
                       ),
                       TextSpan(
                         text: TTexts.termsOfUse,
-                        style: Theme.of(context).textTheme.bodyMedium!.apply(
-                              color: ConsColors.blackText,
-                              decoration: TextDecoration.underline,
-                              decorationColor: ConsColors.blackText,
-                            ),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: primary,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ],
                   ),
@@ -256,25 +299,28 @@ class _SignUpFormState extends State<SignUpForm> {
 
           const SizedBox(height: TSizes.spaceBtwSections),
 
-          /// Sign Up Button
           Obx(() => SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _authController.isLoading ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primary,
+                foregroundColor: AppColors.black,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
               child: _authController.isLoading
                   ? const SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(ConsColors.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.black),
                       ),
                     )
                   : const Text(
                       TTexts.createAccount,
-                      style: TextStyle(
-                        color: ConsColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
             ),
           )),
