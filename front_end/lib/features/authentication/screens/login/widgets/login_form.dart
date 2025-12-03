@@ -1,5 +1,5 @@
 import 'package:front_end/features/authentication/screens/signup/signup.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:front_end/utils/constants/sizes.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
@@ -42,37 +42,58 @@ class _TLoginFormState extends State<TLoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+
     return Form(
       key: _formKey,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: TSizes.spaceBtwSections),
         child: Column(
           children: [
-            /// Email
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                // prefixIcon: Icon(Iconsax.direct_right),
-                prefixIcon: Icon(Icons.email_outlined),
+              style: TextStyle(color: textPrimary),
+              decoration: InputDecoration(
+                prefixIcon: Icon(Icons.email_outlined, color: textSecondary),
                 labelText: TTexts.email,
+                labelStyle: TextStyle(color: textSecondary),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: border),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: primary, width: 2),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                ),
               ),
               validator: TValidator.validateEmail,
             ),
 
             const SizedBox(height: TSizes.spaceBtwInputFields),
 
-            /// Password
             TextFormField(
               controller: _password,
               obscureText: _obscure,
+              style: TextStyle(color: textPrimary),
               decoration: InputDecoration(
-                // prefixIcon: const Icon(Iconsax.password_check),
-                prefixIcon: const Icon(Icons.lock_outline),
+                prefixIcon: Icon(Icons.lock_outline, color: textSecondary),
                 labelText: TTexts.password,
+                labelStyle: TextStyle(color: textSecondary),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: border),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: primary, width: 2),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                ),
                 suffixIcon: IconButton(
-                  // icon: Icon(_obscure ? Iconsax.eye_slash : Iconsax.eye),
-                  icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                  icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility, color: textSecondary),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
@@ -81,70 +102,75 @@ class _TLoginFormState extends State<TLoginForm> {
 
             const SizedBox(height: TSizes.spaceBtwInputFields / 2),
 
-            /// Remember Me & Forget Password
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                /// Remember Me
                 Row(
                   children: [
                     Checkbox(
                       value: _rememberMe,
-                      onChanged: (value) =>
-                          setState(() => _rememberMe = value ?? false),
+                      onChanged: (value) => setState(() => _rememberMe = value ?? false),
+                      fillColor: MaterialStateProperty.resolveWith((states) {
+                        if (states.contains(MaterialState.selected)) {
+                          return primary;
+                        }
+                        return border;
+                      }),
                     ),
-                    const Text(TTexts.rememberMe),
+                    Text(TTexts.rememberMe, style: TextStyle(color: textSecondary)),
                   ],
                 ),
-
-                /// Forget Password
                 TextButton(
                   onPressed: widget.onForgotPassword,
-                  child: const Text(TTexts.forgetPassword),
+                  child: Text(TTexts.forgetPassword, style: TextStyle(color: primary)),
                 ),
               ],
             ),
 
             const SizedBox(height: TSizes.spaceBtwSections),
 
-            /// Botão de Login
             Obx(() => SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _authController.isLoading ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: AppColors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 child: _authController.isLoading
                     ? const SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(ConsColors.primary),
+                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.black),
                         ),
                       )
                     : const Text(
                         TTexts.signIn,
-                        style: TextStyle(color: ConsColors.primary),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
               ),
             )),
 
-            const SizedBox(height: TSizes.spaceBtwSections),
+            const SizedBox(height: TSizes.spaceBtwItems),
 
-            /// Create a new account
-            
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: OutlinedButton(
                 onPressed: () => Get.to(() => const SignupScreen()),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ConsColors.primary,
-                  foregroundColor: ConsColors.blackText,
-                  side: const BorderSide(
-                    color: ConsColors.blackText,
-                    width: 2,
-                  ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: textPrimary,
+                  side: BorderSide(color: border, width: 1),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text(TTexts.createAccount),
+                child: const Text(
+                  TTexts.createAccount,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ],

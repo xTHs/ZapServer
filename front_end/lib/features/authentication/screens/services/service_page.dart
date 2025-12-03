@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import 'widgets/service_card.dart';
 import '../../../../common/widgets/buttons/add_button.dart';
 import '../make_services/make_service_page.dart';
@@ -28,18 +28,27 @@ class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClient
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: ConsColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: AppBar(
-            backgroundColor: ConsColors.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             elevation: 0,
             automaticallyImplyLeading: false,
-            bottom: const TabBar(
-              tabs: [
+            bottom: TabBar(
+              indicatorColor: primary,
+              labelColor: textPrimary,
+              unselectedLabelColor: textSecondary,
+              labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+              tabs: const [
                 Tab(text: 'Ativos'),
                 Tab(text: 'Concluídos'),
               ],
@@ -58,10 +67,10 @@ class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClient
             return TabBarView(
               children: [
                 activeServices.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'Nenhum serviço ativo',
-                          style: TextStyle(color: ConsColors.gray),
+                          style: TextStyle(color: textSecondary),
                         ),
                       )
                     : ListView.builder(
@@ -84,10 +93,10 @@ class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClient
                         },
                       ),
                 completedServices.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'Nenhum serviço concluído',
-                          style: TextStyle(color: ConsColors.gray),
+                          style: TextStyle(color: textSecondary),
                         ),
                       )
                     : ListView.builder(

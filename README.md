@@ -57,8 +57,17 @@ Documentação Swagger: `http://localhost:8847/docs`
 ### 2. Frontend (Flutter)
 
 ```bash
-# Instalar dependências
 cd front_end
+
+# Configurar URL da API
+cp .env.example .env
+# Editar .env com a URL da sua API
+# Exemplos:
+# - Emulador Android: API_BASE_URL=http://10.0.2.2:8847
+# - Simulador iOS: API_BASE_URL=http://localhost:8847
+# - Dispositivo físico: API_BASE_URL=http://SEU_IP:8847
+
+# Instalar dependências
 flutter pub get
 
 # Executar app
@@ -68,6 +77,8 @@ flutter run
 flutter build apk  # Android
 flutter build ios  # iOS
 ```
+
+**Importante**: Veja [front_end/CONFIG.md](front_end/CONFIG.md) para detalhes sobre configuração de ambiente.
 
 ## 📊 Funcionalidades
 

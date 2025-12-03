@@ -1,29 +1,42 @@
-import 'package:front_end/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 
 class TCheckboxTheme {
   TCheckboxTheme._();
 
-  // Customizable Light Checkbox Theme
   static CheckboxThemeData lightCheckboxTheme = CheckboxThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     checkColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.selected)) {
-        return ConsColors.whiteText;
+        return AppColors.white;
       } else {
-        return ConsColors.blackText;
+        return AppColors.lightTextPrimary;
       }
     }),
     fillColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.selected)) {
-        return ConsColors.blue;
+        return AppColors.lightPrimary;
       } else {
-        return ConsColors.transparent;
+        return AppColors.transparent;
       }
     }),
   );
 
-
+  static CheckboxThemeData darkCheckboxTheme = CheckboxThemeData(
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+    checkColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.black;
+      } else {
+        return AppColors.darkTextPrimary;
+      }
+    }),
+    fillColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.darkPrimary;
+      } else {
+        return AppColors.transparent;
+      }
+    }),
+  );
 }
-
-

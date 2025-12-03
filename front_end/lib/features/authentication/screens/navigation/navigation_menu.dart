@@ -5,7 +5,7 @@ import 'package:front_end/features/authentication/screens/profilemenu/profile_pa
 import 'package:front_end/features/authentication/screens/open_orders/open_orders_page.dart';
 import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:front_end/features/home/controllers/home_controller.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import 'package:front_end/utils/theme/app_colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -18,28 +18,30 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(NavigationController());
-    // Inicializar HomeController
     Get.find<HomeController>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Scaffold(
       bottomNavigationBar: Obx(
-        () => Theme(
-          data: Theme.of(context).copyWith(
-            navigationBarTheme: NavigationBarThemeData(
-              labelTextStyle: WidgetStateProperty.resolveWith((states) {
-                return TextStyle(color: ConsColors.blackText, fontSize: 12);
-              }),
-            ),
+        () => Container(
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkBackground : AppColors.white,
+            border: Border(top: BorderSide(
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              width: 1,
+            )),
           ),
           child: NavigationBar(
-            height: 80,
+            height: 70,
             elevation: 0,
             selectedIndex: controller.selectedIndex.value,
             onDestinationSelected: (index) => controller.selectedIndex.value = index,
-            backgroundColor: ConsColors.primary,
-            indicatorColor: ConsColors.blackText.withValues(alpha: 0.2),
+            backgroundColor: Colors.transparent,
+            indicatorColor: isDark 
+              ? AppColors.darkPrimary.withOpacity(0.15)
+              : AppColors.lightPrimary.withOpacity(0.15),
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: controller.destinations,
+            destinations: controller.getDestinations(isDark),
           ),
         ),
       ),
@@ -72,44 +74,54 @@ class NavigationController extends GetxController {
     }
   }
 
-  List<NavigationDestination> get destinations {
+  List<NavigationDestination> getDestinations(bool isDark) {
     final userType = authController.user.value?.tipo;
+    final inactiveColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextTertiary;
+    final activeColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
     
     if (userType == 'prestador') {
       return [
         NavigationDestination(
-          icon: Icon(Iconsax.home, color: ConsColors.blackText),
+          icon: Icon(Iconsax.home, color: inactiveColor),
+          selectedIcon: Icon(Iconsax.home, color: activeColor),
           label: TTexts.home,
         ),
         NavigationDestination(
-          icon: Icon(Icons.search, color: ConsColors.blackText),
+          icon: Icon(Icons.search, color: inactiveColor),
+          selectedIcon: Icon(Icons.search, color: activeColor),
           label: TTexts.searchTab,
         ),
         NavigationDestination(
-          icon: Icon(Icons.assignment, color: ConsColors.blackText),
+          icon: Icon(Icons.assignment, color: inactiveColor),
+          selectedIcon: Icon(Icons.assignment, color: activeColor),
           label: 'Pedidos',
         ),
         NavigationDestination(
-          icon: Icon(Iconsax.user, color: ConsColors.blackText),
+          icon: Icon(Iconsax.user, color: inactiveColor),
+          selectedIcon: Icon(Iconsax.user, color: activeColor),
           label: TTexts.profile,
         ),
       ];
     } else {
       return [
         NavigationDestination(
-          icon: Icon(Iconsax.home, color: ConsColors.blackText),
+          icon: Icon(Iconsax.home, color: inactiveColor),
+          selectedIcon: Icon(Iconsax.home, color: activeColor),
           label: TTexts.home,
         ),
         NavigationDestination(
-          icon: Icon(Icons.search, color: ConsColors.blackText),
+          icon: Icon(Icons.search, color: inactiveColor),
+          selectedIcon: Icon(Icons.search, color: activeColor),
           label: TTexts.searchTab,
         ),
         NavigationDestination(
-          icon: Icon(Icons.work_outline, color: ConsColors.blackText),
+          icon: Icon(Icons.work_outline, color: inactiveColor),
+          selectedIcon: Icon(Icons.work_outline, color: activeColor),
           label: TTexts.servicesTab,
         ),
         NavigationDestination(
-          icon: Icon(Iconsax.user, color: ConsColors.blackText),
+          icon: Icon(Iconsax.user, color: inactiveColor),
+          selectedIcon: Icon(Iconsax.user, color: activeColor),
           label: TTexts.profile,
         ),
       ];

@@ -16,8 +16,9 @@ class SocialIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: ConsColors.gray),
-        borderRadius: BorderRadius.circular(100),
+        color: ConsColors.surface,
+        border: Border.all(color: ConsColors.border),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: IconButton(
         onPressed: onPressed,
