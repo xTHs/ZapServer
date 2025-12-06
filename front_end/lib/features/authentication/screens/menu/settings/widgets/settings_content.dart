@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import '../../../../../../common/widgets/base/flat_tile.dart';
+import '../../../../controllers/auth_controller.dart';
 import 'notification_tile.dart';
 
 class SettingsContent extends StatelessWidget {
@@ -38,10 +40,62 @@ class SettingsContent extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              // TODO: Implementar exclusão da conta
+              _showPasswordConfirmationDialog(context);
             },
             child: const Text(
               TTexts.delete,
+              style: TextStyle(color: ConsColors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPasswordConfirmationDialog(BuildContext context) {
+    final TextEditingController passwordController = TextEditingController();
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmar Exclusão'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Esta ação não pode ser desfeita. Digite sua senha para confirmar:'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Senha',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () async {
+              if (passwordController.text.isNotEmpty) {
+                Navigator.pop(context);
+                final authController = Get.find<AuthController>();
+                await authController.deleteAccount();
+              } else {
+                Get.snackbar(
+                  'Erro',
+                  'Digite sua senha para confirmar',
+                  backgroundColor: ConsColors.red,
+                  colorText: ConsColors.white,
+                );
+              }
+            },
+            child: const Text(
+              'Excluir Conta',
               style: TextStyle(color: ConsColors.red),
             ),
           ),

@@ -33,3 +33,17 @@ export const loginSchema = z.object({
 export const refreshSchema = z.object({
   refreshToken: z.string().min(1, 'Refresh token is required').max(1000, 'Invalid token format'),
 });
+
+export const updatePhoneSchema = z.object({
+  telefone: z
+    .string()
+    .min(10, 'Phone number too short')
+    .max(20, 'Phone number too long')
+    .regex(/^[\d\s\(\)\-\+]+$/, 'Invalid phone format'),
+});
+
+export const updateUserTypeSchema = z.object({
+  tipo: z.enum(['cliente', 'prestador'], {
+    errorMap: () => ({ message: 'Type must be cliente or prestador' }),
+  }),
+});

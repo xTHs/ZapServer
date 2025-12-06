@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import { AppDataSource } from '@/config/database';
 import { redisClient } from '@/config/redis';
 import { Usuario } from '@/models/entities/Usuario';
+import { Servico } from '@/models/entities/Servico';
 import { encryptField, decryptField } from '@/utils/crypto';
 import { logger } from '@/utils/logger';
 
@@ -20,6 +21,7 @@ class AuthError extends Error {
 
 export class AuthService {
   private userRepository = AppDataSource.getRepository(Usuario);
+  private servicoRepository = AppDataSource.getRepository(Servico);
 
   async register(data: {
     nome: string;
@@ -245,6 +247,36 @@ export class AuthService {
     }
   }
 
+  async updatePhone(userId: number, telefone: string) {
+    try {
+      const user = await this.userRepository.findOne({
+        where: { id: userId, ativo: true },
+      });
+
+      if (!user) {
+        throw new AuthError('User not found', 'USER_NOT_FOUND', 404);
+      }
+
+      const telefoneEncrypted = encryptField(telefone);
+      if (!telefoneEncrypted) {
+        throw new AuthError('Failed to encrypt phone number', 'ENCRYPTION_ERROR', 500);
+      }
+
+      user.telefoneEncrypted = telefoneEncrypted;
+      user.updatedAt = new Date();
+      
+      await this.userRepository.save(user);
+      
+      logger.info('User phone updated successfully', { userId });
+      return this.sanitizeUser(user);
+    } catch (error: any) {
+      logger.error('Failed to update phone', { error: error.message, userId });
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Failed to update phone number', 'UPDATE_PHONE_ERROR', 500);
+    }
+  }
+
   private sanitizeUser(user: Usuario) {
     const { senhaHash, telefoneEncrypted, emailNormSha, ...sanitized } = user;
     
@@ -262,5 +294,39 @@ export class AuthService {
       ...sanitized,
       telefone,
     };
+  }
+
+  async deleteAccount(userId: number) {
+    try {
+      const user = await this.userRepository.findOne({
+        where: { id: userId, ativo: true },
+      });
+
+      if (!user) {
+        throw new AuthError('User not found', 'USER_NOT_FOUND', 404);
+      }
+
+      // Cancel user services first
+      await this.servicoRepository.update(
+        { clienteId: userId },
+        { status: 'cancelled', updatedAt: new Date() }
+      );
+      
+      // Soft delete - mark user as inactive
+      user.ativo = false;
+      user.updatedAt = new Date();
+      
+      await this.userRepository.save(user);
+      
+      // Remove refresh token
+      await redisClient.del(`refresh:${userId}`);
+      
+      logger.info('User account and services deleted successfully', { userId });
+    } catch (error: any) {
+      logger.error('Failed to delete account', { error: error.message, userId });
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Failed to delete account', 'DELETE_ACCOUNT_ERROR', 500);
+    }
   }
 }

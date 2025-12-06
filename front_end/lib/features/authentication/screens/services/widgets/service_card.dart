@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import '../../service_detail/service_detail_page.dart';
@@ -58,9 +59,10 @@ class ServiceCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      PopupMenuButton<String>(
-                        onSelected: (value) => _handleMenuAction(context, value),
-                        itemBuilder: (context) => [
+                      if (_isServiceOwner())
+                        PopupMenuButton<String>(
+                          onSelected: (value) => _handleMenuAction(context, value),
+                          itemBuilder: (context) => [
                           const PopupMenuItem(
                             value: 'edit',
                             child: Row(
@@ -81,8 +83,8 @@ class ServiceCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
                 ],
@@ -194,6 +196,22 @@ class ServiceCard extends StatelessWidget {
         final controller = Get.find<ServiceController>();
         await controller.deleteService(service['id']);
       }
+    }
+  }
+
+  bool _isServiceOwner() {
+    try {
+      final authController = Get.find<AuthController>();
+      final currentUser = authController.user.value;
+      
+      if (currentUser == null || currentUser.tipo != 'cliente') {
+        return false;
+      }
+      
+      final clientId = service['clienteId'];
+      return clientId == currentUser.id;
+    } catch (e) {
+      return false;
     }
   }
 }

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ServiceController } from '@/controllers/ServiceController';
 import { validate } from '@/middlewares/validation';
 import { authenticate, authorize, checkOwnership } from '@/middlewares/auth';
+import { checkClientOwnership } from '@/middlewares/ownership';
 import { csrfProtection } from '@/middlewares/security';
 import { searchServicesSchema, createServiceSchema } from '@/validators/services';
 
@@ -20,8 +21,8 @@ router.post(
   serviceController.create
 );
 
-router.put('/:id', authenticate, checkOwnership('service'), serviceController.update);
+router.put('/:id', authenticate, checkClientOwnership, serviceController.update);
 
-router.delete('/:id', authenticate, checkOwnership('service'), serviceController.delete);
+router.delete('/:id', authenticate, checkClientOwnership, serviceController.delete);
 
 export default router;

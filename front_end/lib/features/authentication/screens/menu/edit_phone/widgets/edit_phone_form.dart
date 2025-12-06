@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:front_end/features/authentication/controllers/auth_controller.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import '../../../../../../common/widgets/form_fields/custom_text_field.dart';
@@ -14,6 +16,20 @@ class EditPhoneForm extends StatefulWidget {
 class _EditPhoneFormState extends State<EditPhoneForm> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
+  final AuthController _authController = Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrentPhone();
+  }
+
+  void _loadCurrentPhone() {
+    final currentUser = _authController.user.value;
+    if (currentUser?.telefone != null) {
+      _phoneController.text = currentUser!.telefone!;
+    }
+  }
 
   @override
   void dispose() {
@@ -42,20 +58,16 @@ class _EditPhoneFormState extends State<EditPhoneForm> {
           ),
           const SizedBox(height: 32),
           
-          CustomButton(
+          Obx(() => CustomButton(
             text: TTexts.saveChanges,
-            onPressed: () {
+            isLoading: _authController.isLoading,
+            onPressed: () async {
               if (_formKey.currentState!.validate()) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(TTexts.phoneUpdatedSuccessfully),
-                    backgroundColor: ConsColors.primary,
-                  ),
-                );
+                await _authController.updatePhone(_phoneController.text.trim());
                 Navigator.pop(context);
               }
             },
-          ),
+          )),
         ],
       ),
     );

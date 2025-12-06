@@ -13,6 +13,8 @@ abstract class IAuthRepository {
   UserModel? getCurrentUser();
   bool isLoggedIn();
   Future<UserModel> updateUserType(String tipo);
+  Future<UserModel> updatePhone(String telefone);
+  Future<void> deleteAccount();
 }
 
 class AuthRepository implements IAuthRepository {
@@ -109,5 +111,27 @@ class AuthRepository implements IAuthRepository {
     final user = UserModel.fromJson(response['user']);
     await _storage.write('user', user.toJson());
     return user;
+  }
+
+  @override
+  Future<UserModel> updatePhone(String telefone) async {
+    final response = await _apiClient.put<Map<String, dynamic>>(
+      '/auth/update-phone',
+      body: {'telefone': telefone},
+      requiresAuth: true,
+    );
+
+    final user = UserModel.fromJson(response['user']);
+    await _storage.write('user', user.toJson());
+    return user;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _apiClient.delete('/auth/delete-account', requiresAuth: true);
+    } finally {
+      await _clearAuthData();
+    }
   }
 }

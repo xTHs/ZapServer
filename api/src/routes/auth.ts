@@ -4,7 +4,7 @@ import { validate } from '@/middlewares/validation';
 import { authenticate } from '@/middlewares/auth';
 import { authRateLimit } from '@/middlewares/rateLimit';
 import { csrfProtection, generateCsrfToken } from '@/middlewares/security';
-import { registerSchema, loginSchema, refreshSchema } from '@/validators/auth';
+import { registerSchema, loginSchema, refreshSchema, updatePhoneSchema, updateUserTypeSchema } from '@/validators/auth';
 
 const router = Router();
 const authController = new AuthController();
@@ -29,6 +29,8 @@ router.get('/csrf-token', (req: any, res) => {
   res.json({ csrfToken: req.session.csrfToken });
 });
 router.get('/me', authenticate, authController.me);
-router.put('/update-type', authenticate, authController.updateUserType);
+router.put('/update-type', authenticate, validate(updateUserTypeSchema), authController.updateUserType);
+router.put('/update-phone', authenticate, validate(updatePhoneSchema), authController.updatePhone);
+router.delete('/delete-account', authenticate, authController.deleteAccount);
 
 export default router;

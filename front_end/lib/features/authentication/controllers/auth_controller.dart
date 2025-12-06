@@ -140,4 +140,34 @@ class AuthController extends BaseController {
       return null;
     });
   }
+
+  // Atualizar telefone
+  Future<void> updatePhone(String telefone) async {
+    await withLoading(() async {
+      final updatedUser = await _authRepository.updatePhone(telefone);
+      user.value = updatedUser;
+      update();
+      
+      showSuccessMessage('Telefone atualizado com sucesso!');
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
+  }
+
+  // Excluir conta
+  Future<void> deleteAccount() async {
+    await withLoading(() async {
+      await _authRepository.deleteAccount();
+      
+      user.value = null;
+      isLoggedIn.value = false;
+      
+      showSuccessMessage('Conta excluída com sucesso!');
+      Get.offAllNamed(LoginScreen.route);
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
+  }
 }

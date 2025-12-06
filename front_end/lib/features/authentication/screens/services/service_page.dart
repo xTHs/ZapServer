@@ -72,6 +72,7 @@ class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClient
                           return ServiceCard(
                             service: {
                               'id': service.id,
+                              'clienteId': service.clienteId,
                               'title': service.titulo,
                               'description': service.descricao ?? '',
                               'category': service.categoriaId.toString(),
@@ -98,6 +99,7 @@ class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClient
                           return ServiceCard(
                             service: {
                               'id': service.id,
+                              'clienteId': service.clienteId,
                               'title': service.titulo,
                               'description': service.descricao ?? '',
                               'category': service.categoriaId.toString(),

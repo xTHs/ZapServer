@@ -26,8 +26,8 @@ class ServiceDetailPage extends StatelessWidget {
         ),
         iconTheme: const IconThemeData(color: ConsColors.blackText),
         actions: [
-          // Só mostra menu para clientes (donos do serviço)
-          if (Get.find<AuthController>().user.value?.tipo == 'cliente')
+          // Só mostra menu para o dono do serviço
+          if (_isServiceOwner())
             PopupMenuButton<String>(
               onSelected: (value) => _handleMenuAction(context, value),
               itemBuilder: (context) => [
@@ -273,6 +273,17 @@ class ServiceDetailPage extends StatelessWidget {
         if (context.mounted) Get.back(result: true);
       }
     }
+  }
+
+  bool _isServiceOwner() {
+    final currentUser = Get.find<AuthController>().user.value;
+    if (currentUser == null || currentUser.tipo != 'cliente') {
+      return false;
+    }
+    
+    // Try different possible field names for client ID
+    final clientId = service['clienteId'] ?? service['cliente_id'] ?? service['clientId'];
+    return clientId == currentUser.id;
   }
 
   String _formatDate(dynamic date) {

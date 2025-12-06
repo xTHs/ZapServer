@@ -162,4 +162,50 @@ export class AuthController {
       });
     }
   };
+
+  updatePhone = async (req: AuthRequest, res: Response) => {
+    try {
+      const { telefone } = req.body;
+      
+      if (!telefone || telefone.trim().length < 10) {
+        throw new AuthControllerError('Valid phone number is required', 'INVALID_PHONE', 400);
+      }
+
+      const updatedUser = await this.authService.updatePhone(req.user!.id, telefone.trim());
+      
+      logger.info('User phone updated', { userId: req.user!.id });
+      res.json({ user: updatedUser });
+    } catch (error: any) {
+      logger.error('Failed to update phone', { error: error.message, userId: req.user?.id });
+
+      res.status(400).json({
+        error: {
+          code: 'UPDATE_PHONE_ERROR',
+          message: error.message || 'Failed to update phone number',
+        },
+      });
+    }
+  };
+
+  deleteAccount = async (req: AuthRequest, res: Response) => {
+    try {
+      if (!req.user) {
+        throw new AuthControllerError('User not found', 'USER_NOT_FOUND', 401);
+      }
+
+      await this.authService.deleteAccount(req.user.id);
+      
+      logger.info('User account deleted', { userId: req.user.id });
+      res.status(204).send();
+    } catch (error: any) {
+      logger.error('Failed to delete account', { error: error.message, userId: req.user?.id });
+
+      res.status(400).json({
+        error: {
+          code: 'DELETE_ACCOUNT_ERROR',
+          message: error.message || 'Failed to delete account',
+        },
+      });
+    }
+  };
 }
