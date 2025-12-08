@@ -4,17 +4,7 @@ import { AppDataSource } from '@/config/database';
 import { ServiceCounters } from '@/models/entities/ServiceCounters';
 import { Servico } from '@/models/entities/Servico';
 import { logger } from '@/utils/logger';
-
-class ServiceError extends Error {
-  constructor(
-    message: string,
-    public code: string,
-    public statusCode: number = 400
-  ) {
-    super(message);
-    this.name = 'ServiceError';
-  }
-}
+import { ValidationError, NotFoundError, AuthorizationError, InternalError } from '@/shared/errors';
 
 export class ServiceService {
   private serviceRepository = new ServiceRepository();
@@ -22,19 +12,16 @@ export class ServiceService {
 
   async search(params: SearchParams) {
     try {
-      // Validate search parameters
       if (params.page && (params.page < 1 || params.page > 1000)) {
-        throw new ServiceError('Invalid page number', 'INVALID_PAGE');
+        throw new ValidationError('Invalid page number');
       }
 
       if (params.raio_km && (params.raio_km < 0 || params.raio_km > 100)) {
-        throw new ServiceError('Invalid radius', 'INVALID_RADIUS');
+        throw new ValidationError('Invalid radius');
       }
 
-      // Create cache key with limited length
       const cacheKey = this.createCacheKey('search', params);
 
-      // Try cache first (with error handling)
       try {
         const cached = await redisClient.get(cacheKey);
         if (cached) {
@@ -46,7 +33,6 @@ export class ServiceService {
 
       const result = await this.serviceRepository.search(params);
 
-      // Cache result (with error handling)
       try {
         await redisClient.setEx(cacheKey, 60, JSON.stringify(result));
         await redisClient.sAdd('services:cache:keys', cacheKey);
@@ -57,28 +43,30 @@ export class ServiceService {
       return result;
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, params });
-      throw error instanceof ServiceError
-        ? error
-        : new ServiceError('Search failed', 'SEARCH_ERROR');
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new InternalError('Search failed');
     }
   }
 
   async getById(id: number) {
     try {
       if (!id || isNaN(id) || id <= 0) {
-        throw new ServiceError('Valid service ID is required', 'INVALID_ID');
+        throw new ValidationError('Valid service ID is required');
       }
 
       const service = await this.serviceRepository.findById(id);
       if (!service) {
-        throw new ServiceError('Service not found', 'NOT_FOUND', 404);
+        throw new NotFoundError('Service');
       }
       return service;
     } catch (error: any) {
       logger.error('Failed to get service by ID', { error: error.message, id });
-      throw error instanceof ServiceError
-        ? error
-        : new ServiceError('Failed to retrieve service', 'GET_ERROR');
+      if (error instanceof ValidationError || error instanceof NotFoundError) {
+        throw error;
+      }
+      throw new InternalError('Failed to retrieve service');
     }
   }
 
@@ -102,7 +90,6 @@ export class ServiceService {
       horarioPrevisto: data.horario_previsto ? new Date(data.horario_previsto) : undefined,
     });
 
-    // Create counters
     await this.countersRepository.save({
       serviceId: service.id,
       msgCount: 0,
@@ -112,7 +99,6 @@ export class ServiceService {
       ratingAvg: 0,
     });
 
-    // Invalidate cache
     await this.invalidateSearchCache();
 
     return service;
@@ -128,7 +114,6 @@ export class ServiceService {
 
     const services = await this.serviceRepository.getCarousel();
 
-    // Cache for 5 minutes
     await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(services));
 
     return services;
@@ -137,21 +122,20 @@ export class ServiceService {
   async update(id: number, data: Partial<Servico>, userId: number) {
     try {
       if (!id || !userId || !data) {
-        throw new ServiceError('Service ID, user ID and data are required', 'INVALID_INPUT');
+        throw new ValidationError('Service ID, user ID and data are required');
       }
 
       const service = await this.serviceRepository.findById(id);
       if (!service) {
-        throw new ServiceError('Service not found', 'NOT_FOUND', 404);
+        throw new NotFoundError('Service');
       }
 
       if (service.clienteId !== userId) {
-        throw new ServiceError('Access denied', 'ACCESS_DENIED', 403);
+        throw new AuthorizationError('Access denied');
       }
 
       const updated = await this.serviceRepository.update(id, data);
 
-      // Invalidate cache (with error handling)
       try {
         await this.invalidateSearchCache();
       } catch (cacheError: any) {
@@ -162,30 +146,30 @@ export class ServiceService {
       return updated;
     } catch (error: any) {
       logger.error('Failed to update service', { error: error.message, id, userId });
-      throw error instanceof ServiceError
-        ? error
-        : new ServiceError('Update failed', 'UPDATE_ERROR');
+      if (error instanceof ValidationError || error instanceof NotFoundError || error instanceof AuthorizationError) {
+        throw error;
+      }
+      throw new InternalError('Update failed');
     }
   }
 
   async delete(id: number, userId: number) {
     try {
       if (!id || !userId) {
-        throw new ServiceError('Service ID and user ID are required', 'INVALID_INPUT');
+        throw new ValidationError('Service ID and user ID are required');
       }
 
       const service = await this.serviceRepository.findById(id);
       if (!service) {
-        throw new ServiceError('Service not found', 'NOT_FOUND', 404);
+        throw new NotFoundError('Service');
       }
 
       if (service.clienteId !== userId) {
-        throw new ServiceError('Access denied', 'ACCESS_DENIED', 403);
+        throw new AuthorizationError('Access denied');
       }
 
       await this.serviceRepository.update(id, { status: 'cancelled' } as Partial<Servico>);
 
-      // Invalidate cache (with error handling)
       try {
         await this.invalidateSearchCache();
       } catch (cacheError: any) {
@@ -195,9 +179,106 @@ export class ServiceService {
       logger.info('Service deleted successfully', { id, userId });
     } catch (error: any) {
       logger.error('Failed to delete service', { error: error.message, id, userId });
-      throw error instanceof ServiceError
-        ? error
-        : new ServiceError('Delete failed', 'DELETE_ERROR');
+      if (error instanceof ValidationError || error instanceof NotFoundError || error instanceof AuthorizationError) {
+        throw error;
+      }
+      throw new InternalError('Delete failed');
+    }
+  }
+
+  async completeService(id: number, userId: number, userType: 'cliente' | 'prestador') {
+    try {
+      const service = await this.serviceRepository.findById(id);
+      if (!service) {
+        throw new NotFoundError('Service');
+      }
+
+      if (userType === 'cliente' && service.clienteId !== userId) {
+        throw new AuthorizationError('Only the client can complete this service');
+      }
+      if (userType === 'prestador' && service.prestadorId !== userId) {
+        throw new AuthorizationError('Only the provider can complete this service');
+      }
+
+      if (service.status !== 'in_progress') {
+        throw new ValidationError('Service must be in progress to complete');
+      }
+
+      if (userType === 'cliente' && service.clienteConcluiu) {
+        throw new ValidationError('Client has already completed this service');
+      }
+      if (userType === 'prestador' && service.prestadorConcluiu) {
+        throw new ValidationError('Provider has already completed this service');
+      }
+
+      const updateData: Partial<Servico> = {};
+      if (userType === 'cliente') {
+        updateData.clienteConcluiu = true;
+        updateData.clienteConcluiuEm = new Date();
+      } else {
+        updateData.prestadorConcluiu = true;
+        updateData.prestadorConcluiuEm = new Date();
+      }
+
+      if ((userType === 'cliente' && service.prestadorConcluiu) || 
+          (userType === 'prestador' && service.clienteConcluiu)) {
+        updateData.status = 'completed';
+      }
+
+      const updated = await this.serviceRepository.update(id, updateData);
+      await this.invalidateSearchCache();
+
+      logger.info('Service completion recorded', { id, userId, userType });
+      return updated;
+    } catch (error: any) {
+      logger.error('Failed to complete service', { error: error.message, id, userId });
+      if (error instanceof ValidationError || error instanceof NotFoundError || error instanceof AuthorizationError) {
+        throw error;
+      }
+      throw new InternalError('Failed to complete service');
+    }
+  }
+
+  async cancelService(id: number, userId: number, userType: 'cliente' | 'prestador', reason?: string) {
+    try {
+      const service = await this.serviceRepository.findById(id);
+      if (!service) {
+        throw new NotFoundError('Service');
+      }
+
+      if (userType === 'cliente' && service.clienteId !== userId) {
+        throw new AuthorizationError('Only the client can cancel this service');
+      }
+      if (userType === 'prestador' && service.prestadorId !== userId) {
+        throw new AuthorizationError('Only the provider can cancel this service');
+      }
+
+      if (service.status === 'completed') {
+        throw new ValidationError('Cannot cancel a completed service');
+      }
+
+      if (service.status === 'cancelled') {
+        throw new ValidationError('Service is already cancelled');
+      }
+
+      const updateData: Partial<Servico> = {
+        status: 'cancelled',
+        canceladoPor: userType,
+        canceladoEm: new Date(),
+        motivoCancelamento: reason,
+      };
+
+      const updated = await this.serviceRepository.update(id, updateData);
+      await this.invalidateSearchCache();
+
+      logger.info('Service cancelled', { id, userId, userType, reason });
+      return updated;
+    } catch (error: any) {
+      logger.error('Failed to cancel service', { error: error.message, id, userId });
+      if (error instanceof ValidationError || error instanceof NotFoundError || error instanceof AuthorizationError) {
+        throw error;
+      }
+      throw new InternalError('Failed to cancel service');
     }
   }
 
@@ -213,9 +294,83 @@ export class ServiceService {
     return `services:${keyParts.join(':')}`;
   }
 
+  async getProviderOrders(providerId: number) {
+    try {
+      if (!providerId || isNaN(providerId) || providerId <= 0) {
+        throw new ValidationError('Valid provider ID is required');
+      }
+
+      const orders = await this.serviceRepository.findByProviderId(providerId);
+      return orders;
+    } catch (error: any) {
+      logger.error('Failed to get provider orders', { error: error.message, providerId });
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new InternalError('Failed to retrieve provider orders');
+    }
+  }
+
+  async getAvailableOrdersForProvider(
+    providerId: number,
+    providerCategories: number[],
+    providerLat?: number,
+    providerLon?: number,
+    raioKm?: number,
+    page: number = 1,
+    pageSize: number = 20
+  ) {
+    try {
+      if (!providerId) {
+        throw new ValidationError('Provider ID is required');
+      }
+
+      return await this.serviceRepository.findAvailableOrdersForProvider(
+        providerId,
+        providerCategories || [],
+        providerLat,
+        providerLon,
+        raioKm || 10,
+        page,
+        pageSize
+      );
+    } catch (error: any) {
+      logger.error('Failed to get available orders', { error: error.message, providerId });
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new InternalError('Failed to retrieve available orders');
+    }
+  }
+
+  async getRecommendedOrdersForProvider(
+    providerId: number,
+    providerCategories: number[],
+    providerLat?: number,
+    providerLon?: number
+  ) {
+    try {
+      if (!providerId) {
+        throw new ValidationError('Provider ID is required');
+      }
+
+      return await this.serviceRepository.findRecommendedOrdersForProvider(
+        providerId,
+        providerCategories || [],
+        providerLat,
+        providerLon
+      );
+    } catch (error: any) {
+      logger.error('Failed to get recommended orders', { error: error.message, providerId });
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new InternalError('Failed to retrieve recommended orders');
+    }
+  }
+
   private async invalidateSearchCache() {
     try {
-      // Use Redis Set to track cache keys instead of SCAN
       const cacheKeys = await redisClient.sMembers('services:cache:keys');
       
       if (cacheKeys.length > 0) {

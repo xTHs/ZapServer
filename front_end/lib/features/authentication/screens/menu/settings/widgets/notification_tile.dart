@@ -17,10 +17,7 @@ class _NotificationTileState extends State<NotificationTile> {
     return Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: ConsColors.white,
-        borderRadius: BorderRadius.circular(0),
-      ),
+      decoration: BoxDecoration(color: ConsColors.white, borderRadius: BorderRadius.circular(0)),
       child: Row(
         children: [
           const Icon(Icons.notifications_outlined, size: 24, color: ConsColors.iconGrey),
@@ -28,11 +25,7 @@ class _NotificationTileState extends State<NotificationTile> {
           const Expanded(
             child: Text(
               TTexts.notifications,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: ConsColors.blackText,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ConsColors.blackText),
             ),
           ),
           Switch(

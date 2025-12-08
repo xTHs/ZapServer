@@ -8,7 +8,7 @@ import 'package:front_end/features/authentication/screens/provider_signup/provid
 import 'package:front_end/features/authentication/screens/become_provider/become_provider_page.dart';
 import 'package:front_end/features/authentication/screens/navigation/navigation_menu.dart';
 import 'package:front_end/features/authentication/screens/make_services/make_service_page.dart';
-import 'package:front_end/utils/theme/theme.dart';
+import 'package:front_end/core/design_system/design_system.dart';
 import 'package:front_end/utils/theme/theme_controller.dart';
 import 'package:front_end/core/di/dependency_injection.dart';
 
@@ -19,28 +19,30 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     DependencyInjection.init();
     final themeController = Get.put(ThemeController());
-    
-    return Obx(() => GetMaterialApp( 
-      debugShowCheckedModeBanner: false,
-      theme: TAppTheme.lightTheme,
-      darkTheme: TAppTheme.darkTheme,
-      themeMode: themeController.themeMode.value,
-      initialRoute: _getInitialRoute(),
-      getPages: [
-        GetPage(name: LoginScreen.route, page: () => const LoginScreen()),
-        GetPage(name: SignupScreen.route, page: () => const SignupScreen()),
-        GetPage(name: ProviderSignupScreen.route, page: () => const ProviderSignupScreen()),
-        GetPage(name: BecomeProviderPage.route, page: () => const BecomeProviderPage()),
-        GetPage(name: NavigationMenu.route, page: () => const NavigationMenu()),
-        GetPage(name: '/edit-service', page: () => const MakeServicePage()),
-      ],
-    ));
+
+    return Obx(
+      () => GetMaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ZapTheme.light(),
+        darkTheme: ZapTheme.dark(),
+        themeMode: themeController.themeMode.value,
+        initialRoute: _getInitialRoute(),
+        getPages: [
+          GetPage(name: LoginScreen.route, page: () => const LoginScreen()),
+          GetPage(name: SignupScreen.route, page: () => const SignupScreen()),
+          GetPage(name: ProviderSignupScreen.route, page: () => const ProviderSignupScreen()),
+          GetPage(name: BecomeProviderPage.route, page: () => const BecomeProviderPage()),
+          GetPage(name: NavigationMenu.route, page: () => const NavigationMenu()),
+          GetPage(name: '/edit-service', page: () => const MakeServicePage()),
+        ],
+      ),
+    );
   }
 
   String _getInitialRoute() {
     final storage = GetStorage();
     final accessToken = storage.read('access_token');
-    
+
     return accessToken != null ? NavigationMenu.route : LoginScreen.route;
   }
 }

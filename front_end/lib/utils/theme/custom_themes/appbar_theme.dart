@@ -12,11 +12,7 @@ class TAppBarTheme {
     surfaceTintColor: AppColors.transparent,
     iconTheme: IconThemeData(color: AppColors.lightTextPrimary, size: 24),
     actionsIconTheme: IconThemeData(color: AppColors.lightTextPrimary, size: 24),
-    titleTextStyle: TextStyle(
-      fontSize: 18.0,
-      fontWeight: FontWeight.w600,
-      color: AppColors.lightTextPrimary,
-    ),
+    titleTextStyle: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: AppColors.lightTextPrimary),
   );
 
   static const darkAppBarTheme = AppBarTheme(
@@ -27,12 +23,6 @@ class TAppBarTheme {
     surfaceTintColor: AppColors.transparent,
     iconTheme: IconThemeData(color: AppColors.darkTextPrimary, size: 24),
     actionsIconTheme: IconThemeData(color: AppColors.darkTextPrimary, size: 24),
-    titleTextStyle: TextStyle(
-      fontSize: 18.0,
-      fontWeight: FontWeight.w600,
-      color: AppColors.darkTextPrimary,
-    ),
+    titleTextStyle: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: AppColors.darkTextPrimary),
   );
 }
-
-

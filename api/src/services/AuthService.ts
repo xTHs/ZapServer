@@ -6,17 +6,7 @@ import { redisClient } from '@/config/redis';
 import { Usuario } from '@/models/entities/Usuario';
 import { encryptField, decryptField } from '@/utils/crypto';
 import { logger } from '@/utils/logger';
-
-class AuthError extends Error {
-  constructor(
-    message: string,
-    public code: string,
-    public statusCode: number = 400
-  ) {
-    super(message);
-    this.name = 'AuthError';
-  }
-}
+import { ValidationError, AuthenticationError, ConflictError, InternalError } from '@/shared/errors';
 
 export class AuthService {
   private userRepository = AppDataSource.getRepository(Usuario);
@@ -32,18 +22,17 @@ export class AuthService {
     raio_km?: number;
   }) {
     try {
-      // Validate input data
       if (!data.nome || !data.email || !data.telefone || !data.senha || !data.tipo) {
-        throw new AuthError('All required fields must be provided', 'MISSING_FIELDS');
+        throw new ValidationError('All required fields must be provided');
       }
 
       if (data.senha.length < 6) {
-        throw new AuthError('Password must be at least 6 characters', 'WEAK_PASSWORD');
+        throw new ValidationError('Password must be at least 6 characters');
       }
 
       const emailNorm = data.email.toLowerCase().trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) {
-        throw new AuthError('Invalid email format', 'INVALID_EMAIL');
+        throw new ValidationError('Invalid email format');
       }
 
       const emailNormSha = createHash('sha256').update(emailNorm).digest('hex');
@@ -53,14 +42,14 @@ export class AuthService {
       });
 
       if (existingUser) {
-        throw new AuthError('Email already registered', 'EMAIL_EXISTS', 409);
+        throw new ConflictError('Email already registered');
       }
 
       const senhaHash = await hash(data.senha);
       const telefoneEncrypted = encryptField(data.telefone);
 
       if (!telefoneEncrypted) {
-        throw new AuthError('Failed to encrypt phone number', 'ENCRYPTION_ERROR', 500);
+        throw new InternalError('Failed to encrypt phone number');
       }
 
       const user = this.userRepository.create({
@@ -86,16 +75,17 @@ export class AuthService {
       return { user: this.sanitizeUser(user), ...tokens };
     } catch (error: any) {
       logger.error('Registration failed', { error: error.message, email: data?.email });
-      throw error instanceof AuthError
-        ? error
-        : new AuthError('Registration failed', 'REGISTRATION_ERROR', 500);
+      if (error instanceof ValidationError || error instanceof ConflictError || error instanceof InternalError) {
+        throw error;
+      }
+      throw new InternalError('Registration failed');
     }
   }
 
   async login(email: string, senha: string) {
     try {
       if (!email || !senha) {
-        throw new AuthError('Email and password are required', 'MISSING_CREDENTIALS');
+        throw new ValidationError('Email and password are required');
       }
 
       const emailNorm = email.toLowerCase().trim();
@@ -106,35 +96,51 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new AuthError('Invalid credentials', 'INVALID_CREDENTIALS', 401);
+        throw new AuthenticationError('Invalid credentials');
       }
 
       const isValidPassword = await verify(user.senhaHash, senha);
+      
       if (!isValidPassword) {
-        throw new AuthError('Invalid credentials', 'INVALID_CREDENTIALS', 401);
+        throw new AuthenticationError('Invalid credentials');
       }
 
       const tokens = await this.generateTokens(user);
       logger.info('User logged in successfully', { userId: user.id, email: emailNorm });
-      return { user: this.sanitizeUser(user), ...tokens };
+      
+      return { 
+        user: {
+          id: user.id,
+          nome: user.nome,
+          email: user.email,
+          tipo: user.tipo,
+          latitude: user.latitude,
+          longitude: user.longitude,
+          raioKm: user.raioKm,
+          ativo: user.ativo,
+        }, 
+        ...tokens 
+      };
     } catch (error: any) {
       logger.warn('Login failed', { error: error.message, email });
-      throw error instanceof AuthError ? error : new AuthError('Login failed', 'LOGIN_ERROR', 500);
+      if (error instanceof AuthenticationError || error instanceof ValidationError) {
+        throw error;
+      }
+      throw new InternalError('Login failed');
     }
   }
 
   async refresh(refreshToken: string) {
     try {
       if (!refreshToken) {
-        throw new AuthError('Refresh token is required', 'MISSING_TOKEN');
+        throw new ValidationError('Refresh token is required');
       }
 
       const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as any;
 
-      // Check if refresh token exists in Redis
       const storedToken = await redisClient.get(`refresh:${decoded.id}`);
       if (storedToken !== refreshToken) {
-        throw new AuthError('Invalid refresh token', 'INVALID_TOKEN', 401);
+        throw new AuthenticationError('Invalid refresh token');
       }
 
       const user = await this.userRepository.findOne({
@@ -142,10 +148,9 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new AuthError('User not found', 'USER_NOT_FOUND', 401);
+        throw new AuthenticationError('User not found');
       }
 
-      // Revoke old refresh token
       await redisClient.del(`refresh:${decoded.id}`);
 
       const tokens = await this.generateTokens(user);
@@ -153,37 +158,36 @@ export class AuthService {
       return { user: this.sanitizeUser(user), ...tokens };
     } catch (error: any) {
       logger.warn('Token refresh failed', { error: error.message });
-      throw error instanceof AuthError
-        ? error
-        : new AuthError('Invalid refresh token', 'REFRESH_ERROR', 401);
+      if (error instanceof AuthenticationError || error instanceof ValidationError) {
+        throw error;
+      }
+      throw new AuthenticationError('Invalid refresh token');
     }
   }
 
   async logout(userId: number, accessToken: string) {
     try {
       if (!userId || !accessToken) {
-        throw new AuthError('User ID and access token are required', 'MISSING_PARAMS');
+        throw new ValidationError('User ID and access token are required');
       }
 
-      // Blacklist access token
-      await redisClient.setEx(`blacklist:${accessToken}`, 15 * 60, '1'); // 15 min TTL
-
-      // Remove refresh token
+      await redisClient.setEx(`blacklist:${accessToken}`, 15 * 60, '1');
       await redisClient.del(`refresh:${userId}`);
 
       logger.info('User logged out successfully', { userId });
     } catch (error: any) {
       logger.error('Logout failed', { error: error.message, userId });
-      throw error instanceof AuthError
-        ? error
-        : new AuthError('Logout failed', 'LOGOUT_ERROR', 500);
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new InternalError('Logout failed');
     }
   }
 
   private async generateTokens(user: Usuario) {
     try {
       if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
-        throw new AuthError('JWT secrets not configured', 'JWT_CONFIG_ERROR', 500);
+        throw new InternalError('JWT secrets not configured');
       }
 
       const payload = {
@@ -201,7 +205,6 @@ export class AuthService {
         expiresIn: '7d',
       });
 
-      // Store refresh token in Redis with error handling
       try {
         await redisClient.setEx(`refresh:${user.id}`, 7 * 24 * 60 * 60, refreshToken);
       } catch (redisError: any) {
@@ -214,28 +217,66 @@ export class AuthService {
       return { accessToken, refreshToken };
     } catch (error: any) {
       logger.error('Token generation failed', { error: error.message, userId: user.id });
-      throw error instanceof AuthError
-        ? error
-        : new AuthError('Token generation failed', 'TOKEN_ERROR', 500);
+      if (error instanceof InternalError) {
+        throw error;
+      }
+      throw new InternalError('Token generation failed');
     }
+  }
+
+  async switchProfile(userId: number, tipo: 'cliente' | 'prestador') {
+    logger.info('Starting profile switch', { userId, tipo });
+    
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new AuthenticationError('User not found');
+    }
+
+    logger.info('User found', { userId: user.id });
+
+    const payload = {
+      id: user.id,
+      email: user.email,
+      tipo,
+      nome: user.nome,
+    };
+
+    logger.info('Generating tokens', { payload });
+
+    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, { expiresIn: '15m' });
+    const refreshToken = jwt.sign({ id: user.id }, process.env.JWT_REFRESH_SECRET!, { expiresIn: '7d' });
+
+    logger.info('Tokens generated');
+
+    try {
+      await redisClient.setEx(`refresh:${user.id}`, 7 * 24 * 60 * 60, refreshToken);
+      logger.info('Redis updated');
+    } catch (redisError: any) {
+      logger.warn('Failed to store refresh token in Redis', { error: redisError.message });
+    }
+    
+    logger.info('Profile switched successfully', { userId, tipo });
+    
+    return {
+      user: {
+        id: user.id,
+        nome: user.nome,
+        email: user.email,
+        tipo,
+        latitude: user.latitude,
+        longitude: user.longitude,
+        raioKm: user.raioKm,
+        ativo: user.ativo,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      accessToken,
+      refreshToken,
+    };
   }
 
   private sanitizeUser(user: Usuario) {
     const { senhaHash, telefoneEncrypted, emailNormSha, ...sanitized } = user;
-    
-    // Descriptografar telefone antes de retornar
-    let telefone: string | null = null;
-    if (telefoneEncrypted) {
-      try {
-        telefone = decryptField(telefoneEncrypted);
-      } catch (error: any) {
-        logger.warn('Failed to decrypt phone number', { userId: user.id, error: error.message });
-      }
-    }
-    
-    return {
-      ...sanitized,
-      telefone,
-    };
+    return sanitized;
   }
 }

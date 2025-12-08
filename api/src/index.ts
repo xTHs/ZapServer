@@ -1,12 +1,9 @@
 import 'reflect-metadata';
 import 'dotenv/config';
-import { validateEnvVars } from '@/utils/validation';
-import { validateEnvironment } from '@/config/env-validator';
+import { validateAndGetEnv } from '@/shared/config/env';
 
-// Validate environment variables on startup
 try {
-  validateEnvVars();
-  validateEnvironment(); // Additional security validation
+  validateAndGetEnv();
 } catch (error) {
   console.error('Environment validation failed:', error);
   process.exit(1);
@@ -22,7 +19,6 @@ import pinoHttp from 'pino-http';
 
 import { AppDataSource } from '@/config/database';
 import { connectRedis } from '@/config/redis';
-import { autoSeedDatabase } from '@/config/migrations/auto-seed';
 import { logger } from '@/utils/logger';
 import { requestId } from '@/middlewares/requestId';
 import { errorHandler } from '@/middlewares/error';
@@ -53,8 +49,8 @@ const corsOrigins = process.env.CORS_ORIGINS
 
 const io = new Server(server, {
   cors: {
-    origin: corsOrigins,
-    credentials: true,
+    origin: process.env.NODE_ENV === 'production' ? corsOrigins : '*',
+    credentials: process.env.NODE_ENV === 'production',
   },
 });
 
@@ -74,8 +70,8 @@ app.use(
 
 app.use(
   cors({
-    origin: corsOrigins,
-    credentials: true,
+    origin: process.env.NODE_ENV === 'production' ? corsOrigins : '*',
+    credentials: process.env.NODE_ENV === 'production',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
   })
@@ -106,10 +102,9 @@ app.use(auditLog);
 app.use(sanitizeInput);
 app.use(generateCsrfToken);
 
-// Health check (no rate limit)
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
+import { healthCheck } from '@/middlewares/healthCheck';
+
+app.get('/health', healthCheck);
 
 // Apply rate limit only to API routes
 app.use('/api/v1', generalRateLimit);
@@ -136,7 +131,7 @@ app.use('*', (req, res) => {
   });
 });
 
-const PORT = Number(process.env.PORT) || 8847;
+const PORT = process.env.PORT || 8847;
 
 async function bootstrap() {
   try {
@@ -145,8 +140,9 @@ async function bootstrap() {
     await AppDataSource.initialize();
     console.log('Database connected successfully');
 
-    // Auto-seed database if empty
-    await autoSeedDatabase();
+    // Seed database with sample data
+    const { seedDatabase } = await import('@/utils/seeder');
+    await seedDatabase();
 
     // Initialize Redis (optional for development)
     try {
@@ -157,10 +153,11 @@ async function bootstrap() {
     }
 
     // Start server
-    server.listen(PORT, '0.0.0.0', () => {
+    server.listen(Number(PORT), '0.0.0.0', () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`API Documentation: http://localhost:${PORT}/docs`);
       console.log(`Health check: http://localhost:${PORT}/health`);
+      console.log(`Network access: http://192.168.100.82:${PORT}`);
     });
   } catch (error) {
     console.error('Failed to start server:', error);

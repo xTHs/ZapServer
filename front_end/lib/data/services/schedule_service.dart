@@ -10,11 +10,7 @@ class ScheduleService {
   }) async {
     final response = await _apiClient.post(
       '/schedule/availability',
-      body: {
-        'servico_id': servicoId,
-        'data': data,
-        'janela': janela,
-      },
+      body: {'servico_id': servicoId, 'data': data, 'janela': janela},
       requiresAuth: true,
     );
 
@@ -28,11 +24,7 @@ class ScheduleService {
   }) async {
     return await _apiClient.post(
       '/schedule/book',
-      body: {
-        'servico_id': servicoId,
-        'prestador_id': prestadorId,
-        'horario_previsto': horarioPrevisto,
-      },
+      body: {'servico_id': servicoId, 'prestador_id': prestadorId, 'horario_previsto': horarioPrevisto},
     );
   }
 }

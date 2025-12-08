@@ -53,14 +53,11 @@ class ChatController extends BaseController {
     if (!hasMore.value) return;
 
     await withLoading(() async {
-      final response = await _chatService.getMessages(
-        serviceId,
-        cursor: nextCursor.value ?? '',
-      );
+      final response = await _chatService.getMessages(serviceId, cursor: nextCursor.value ?? '');
 
       final List<dynamic> messagesJson = response['data'] ?? [];
       final newMessages = messagesJson.map((m) => Message.fromJson(m)).toList();
-      
+
       if (loadMore) {
         messages.addAll(newMessages);
       } else {

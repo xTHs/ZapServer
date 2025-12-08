@@ -154,4 +154,116 @@ export class ServiceRepository {
       throw error;
     }
   }
+
+  async findByProviderId(providerId: number) {
+    try {
+      if (!providerId || providerId <= 0) {
+        throw new Error('Valid provider ID is required');
+      }
+
+      return await this.repository.find({
+        where: { prestadorId: providerId },
+        order: { updatedAt: 'DESC' },
+      });
+    } catch (error: any) {
+      logger.error('Failed to find services by provider ID', { error: error.message, providerId });
+      throw error;
+    }
+  }
+
+  async findAvailableOrdersForProvider(
+    providerId: number,
+    providerCategories: number[],
+    providerLat?: number,
+    providerLon?: number,
+    raioKm: number = 10,
+    page: number = 1,
+    pageSize: number = 20
+  ) {
+    try {
+      const offset = (page - 1) * pageSize;
+
+      let query = this.repository
+        .createQueryBuilder('s')
+        .where('s.status = :status', { status: 'open' })
+        .andWhere('s.prestadorId IS NULL');
+
+      if (providerCategories && providerCategories.length > 0) {
+        query = query.andWhere('s.categoriaId IN (:...categories)', { categories: providerCategories });
+      }
+
+      query = query.orderBy('s.postedAt', 'DESC');
+
+      // Geo filter if provider has location
+      if (providerLat && providerLon) {
+        const latDiff = raioKm / 111;
+        const lonDiff = raioKm / (111 * Math.cos(providerLat * Math.PI / 180));
+        
+        query = query
+          .andWhere('s.latitude BETWEEN :minLat AND :maxLat', {
+            minLat: providerLat - latDiff,
+            maxLat: providerLat + latDiff,
+          })
+          .andWhere('s.longitude BETWEEN :minLon AND :maxLon', {
+            minLon: providerLon - lonDiff,
+            maxLon: providerLon + lonDiff,
+          });
+      }
+
+      const [services, total] = await query
+        .skip(offset)
+        .take(Math.min(pageSize, 100))
+        .getManyAndCount();
+
+      return { data: services, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+    } catch (error: any) {
+      logger.error('Failed to find available orders', { error: error.message, providerId });
+      throw error;
+    }
+  }
+
+  async findRecommendedOrdersForProvider(
+    providerId: number,
+    providerCategories: number[],
+    providerLat?: number,
+    providerLon?: number,
+    limit: number = 10
+  ) {
+    try {
+      const safeLimit = Math.min(Math.max(limit, 1), 20);
+
+      let query = this.repository
+        .createQueryBuilder('s')
+        .where('s.status = :status', { status: 'open' })
+        .andWhere('s.prestadorId IS NULL');
+
+      if (providerCategories && providerCategories.length > 0) {
+        query = query.andWhere('s.categoriaId IN (:...categories)', { categories: providerCategories });
+      }
+
+      query = query.orderBy('s.postedAt', 'DESC');
+
+      if (providerLat && providerLon) {
+        const raioKm = 15;
+        const latDiff = raioKm / 111;
+        const lonDiff = raioKm / (111 * Math.cos(providerLat * Math.PI / 180));
+        
+        query = query
+          .andWhere('s.latitude BETWEEN :minLat AND :maxLat', {
+            minLat: providerLat - latDiff,
+            maxLat: providerLat + latDiff,
+          })
+          .andWhere('s.longitude BETWEEN :minLon AND :maxLon', {
+            minLon: providerLon - lonDiff,
+            maxLon: providerLon + lonDiff,
+          });
+      }
+
+      return await query.limit(safeLimit).getMany();
+    } catch (error: any) {
+      logger.error('Failed to find recommended orders', { error: error.message, providerId });
+      throw error;
+    }
+  }
 }
+

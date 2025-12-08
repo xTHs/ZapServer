@@ -37,9 +37,7 @@ class AppCategories {
   };
 
   static List<DropdownMenuItem<String>> get dropdownItems {
-    return all.map((category) => 
-      DropdownMenuItem(value: category, child: Text(category))
-    ).toList();
+    return all.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList();
   }
 
   static int getCategoryId(String categoryName) {

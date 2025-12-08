@@ -3,11 +3,7 @@ import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/sizes.dart';
 
 class SocialIconButton extends StatelessWidget {
-  const SocialIconButton({
-    super.key,
-    required this.imagePath,
-    required this.onPressed,
-  });
+  const SocialIconButton({super.key, required this.imagePath, required this.onPressed});
 
   final String imagePath;
   final VoidCallback onPressed;
@@ -22,11 +18,7 @@ class SocialIconButton extends StatelessWidget {
       ),
       child: IconButton(
         onPressed: onPressed,
-        icon: Image(
-          width: TSizes.iconMd,
-          height: TSizes.iconMd,
-          image: AssetImage(imagePath),
-        ),
+        icon: Image(width: TSizes.iconMd, height: TSizes.iconMd, image: AssetImage(imagePath)),
       ),
     );
   }

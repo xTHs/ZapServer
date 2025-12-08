@@ -7,9 +7,6 @@ class ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const BaseTile(
-      icon: Icons.build,
-      title: TTexts.description,
-    );
+    return const BaseTile(icon: Icons.build, title: TTexts.description);
   }
 }

@@ -14,11 +14,11 @@ class DependencyInjection {
   static void init() {
     // Services
     Get.lazyPut(() => PublicService(), fenix: true);
-    
+
     // Repositories
     Get.lazyPut<IAuthRepository>(() => AuthRepository(), fenix: true);
     Get.lazyPut<IServiceRepository>(() => ServiceRepository(), fenix: true);
-    
+
     // Controllers
     Get.lazyPut(() => AuthController(Get.find<IAuthRepository>()), fenix: true);
     Get.lazyPut(() => ServiceController(Get.find<IServiceRepository>()), fenix: true);

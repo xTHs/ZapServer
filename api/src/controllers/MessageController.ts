@@ -1,47 +1,64 @@
-import { Response } from 'express';
+import { Response, NextFunction } from 'express';
 import { AppDataSource } from '@/config/database';
 import { Mensagem } from '@/models/entities/Mensagem';
+import { Servico } from '@/models/entities/Servico';
+import { ServicoPrestador } from '@/models/entities/ServicoPrestador';
 import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
-
-class MessageControllerError extends Error {
-  constructor(
-    message: string,
-    public _code: string,
-    public _statusCode: number = 400
-  ) {
-    super(message);
-    this.name = 'MessageControllerError';
-  }
-}
+import { successResponse } from '@/utils/response';
+import { ValidationError } from '@/shared/errors';
 
 export class MessageController {
   private mensagemRepository = AppDataSource.getRepository(Mensagem);
+  private servicoRepository = AppDataSource.getRepository(Servico);
+  private servicoPrestadorRepository = AppDataSource.getRepository(ServicoPrestador);
 
-  getMessages = async (req: AuthRequest, res: Response) => {
+  getMessages = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const serviceId = parseInt(req.params.serviceId);
       const { cursor, limit = 20 } = req.query;
       const userId = req.user!.id;
 
-      // Validate service ID
       if (!serviceId || isNaN(serviceId) || serviceId <= 0) {
-        throw new MessageControllerError('Valid service ID is required', 'INVALID_SERVICE_ID');
+        throw new ValidationError('Valid service ID is required');
       }
 
-      // Validate and sanitize limit
-      const parsedLimit = Math.min(Math.max(parseInt(limit as string) || 20, 1), 100);
+      const service = await this.servicoRepository.findOne({
+        where: { id: serviceId },
+      });
 
-      // Validate cursor if provided
+      if (!service) {
+        throw new ValidationError('Service not found');
+      }
+
+      const isClient = service.clienteId === userId;
+      let isProvider = false;
+
+      if (!isClient) {
+        const providerLink = await this.servicoPrestadorRepository.findOne({
+          where: { servicoId: serviceId, prestadorId: userId },
+        });
+        isProvider = !!providerLink;
+      }
+
+      if (!isClient && !isProvider) {
+        throw new ValidationError('Access denied to this service');
+      }
+
+      if (service.status === 'completed' || service.status === 'cancelled') {
+        throw new ValidationError('This service is closed. No messages allowed.');
+      }
+
+      const parsedLimit = Math.min(Math.max(this.parseLimit(limit as string), 1), 100);
+
       let cursorDate: Date | undefined;
       if (cursor) {
         cursorDate = new Date(cursor as string);
         if (isNaN(cursorDate.getTime())) {
-          throw new MessageControllerError('Invalid cursor format', 'INVALID_CURSOR');
+          throw new ValidationError('Invalid cursor format');
         }
       }
 
-      // Build optimized query with proper indexing
       let query = this.mensagemRepository
         .createQueryBuilder('m')
         .select([
@@ -52,7 +69,7 @@ export class MessageController {
           'm.remetenteId',
           'm.destinatarioId',
         ])
-        .where('m.serviceId = :serviceId', { serviceId })
+        .where('m.servicoId = :serviceId', { serviceId })
         .orderBy('m.createdAt', 'DESC')
         .limit(parsedLimit);
 
@@ -62,7 +79,6 @@ export class MessageController {
 
       const messages = await query.getMany();
 
-      // Sanitize message content for response
       const sanitizedMessages = messages.map((message) => ({
         ...message,
         texto: this.sanitizeMessageContent(message.texto),
@@ -72,36 +88,27 @@ export class MessageController {
         serviceId,
         userId,
         messageCount: messages.length,
-        hasCursor: !!cursor,
       });
 
-      res.json({
-        data: sanitizedMessages,
-        nextCursor: messages.length > 0 ? messages[messages.length - 1].createdAt : null,
-        hasMore: messages.length === parsedLimit,
-      });
-    } catch (error: any) {
-      logger.error('Failed to get messages', {
-        error: error.message,
-        serviceId: req.params.serviceId,
-        userId: req.user?.id,
-      });
-
-      const statusCode = error instanceof MessageControllerError ? error._statusCode : 500;
-      res.status(statusCode).json({
-        error: {
-          code: error instanceof MessageControllerError ? error._code : 'MESSAGE_ERROR',
-          message:
-            error instanceof MessageControllerError ? error.message : 'Failed to retrieve messages',
-        },
-      });
+      res.json(
+        successResponse({
+          data: sanitizedMessages,
+          nextCursor: messages.length > 0 ? messages[messages.length - 1].createdAt : null,
+          hasMore: messages.length === parsedLimit,
+        })
+      );
+    } catch (error) {
+      next(error);
     }
   };
 
+  private parseLimit(limitStr: string): number {
+    const parsed = parseInt(limitStr, 10);
+    return isNaN(parsed) ? 20 : parsed;
+  }
+
   private sanitizeMessageContent(content: string): string {
     if (!content || typeof content !== 'string') return '';
-
-    // Basic sanitization to prevent XSS in message display
     return content
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
       .replace(/<[^>]*>/g, '')

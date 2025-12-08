@@ -3,18 +3,10 @@ class TimeSlot {
   final String fim;
   final bool isAvailable;
 
-  TimeSlot({
-    required this.inicio,
-    required this.fim,
-    this.isAvailable = true,
-  });
+  TimeSlot({required this.inicio, required this.fim, this.isAvailable = true});
 
   factory TimeSlot.fromJson(Map<String, dynamic> json) {
-    return TimeSlot(
-      inicio: json['inicio'],
-      fim: json['fim'],
-      isAvailable: json['isAvailable'] ?? true,
-    );
+    return TimeSlot(inicio: json['inicio'], fim: json['fim'], isAvailable: json['isAvailable'] ?? true);
   }
 
   String get displayTime => '$inicio - $fim';

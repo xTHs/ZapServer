@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:front_end/utils/theme/app_colors.dart';
-import '../../service_detail/service_detail_page.dart';
+import '../../../../../core/design_system/design_system.dart';
+import '../../../../../features/services/models/service_model.dart';
 import '../../../../../features/services/controllers/service_controller.dart';
+import '../../service_detail/service_detail_page.dart';
 
 class ServiceCard extends StatelessWidget {
-  final Map<String, dynamic> service;
+  final ServiceModel service;
 
   const ServiceCard({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final textTertiary = isDark ? AppColors.darkTextTertiary : AppColors.lightTextTertiary;
-    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final surface = isDark ? ZapColors.darkSurface : ZapColors.lightSurface;
+    final border = isDark ? ZapColors.darkBorder : ZapColors.lightBorder;
+    final textPrimary = isDark ? ZapColors.darkTextPrimary : ZapColors.lightTextPrimary;
+    final textSecondary = isDark ? ZapColors.darkTextSecondary : ZapColors.lightTextSecondary;
+    final textTertiary = isDark ? ZapColors.darkTextTertiary : ZapColors.lightTextTertiary;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -30,9 +30,7 @@ class ServiceCard extends StatelessWidget {
         onTap: () async {
           final result = await Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => ServiceDetailPage(service: service),
-            ),
+            MaterialPageRoute(builder: (context) => ServiceDetailPage(service: service)),
           );
           if (result == true) {
             Get.find<ServiceController>().loadServices();
@@ -48,40 +46,36 @@ class ServiceCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      service['title'],
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                      ),
+                      service.titulo,
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: textPrimary),
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(service['status'], isDark).withOpacity(0.15),
+                      color: _getStatusColor(service.status, isDark).withOpacity(0.15),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: _getStatusColor(service['status'], isDark), width: 1),
+                      border: Border.all(color: _getStatusColor(service.status, isDark), width: 1),
                     ),
                     child: Text(
-                      service['status'],
+                      service.getStatusLabel(),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: _getStatusColor(service['status'], isDark),
+                        color: _getStatusColor(service.status, isDark),
                       ),
                     ),
                   ),
                   PopupMenuButton<String>(
                     icon: Icon(Icons.more_vert, color: textSecondary, size: 20),
-                    color: isDark ? AppColors.darkSurfaceElevated : AppColors.lightSurface,
+                    color: isDark ? ZapColors.darkSurfaceElevated : ZapColors.lightSurface,
                     onSelected: (value) => _handleMenuAction(context, value),
                     itemBuilder: (context) => [
                       PopupMenuItem(
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined, color: primary, size: 18),
+                            Icon(Icons.edit_outlined, color: Theme.of(context).primaryColor, size: 18),
                             const SizedBox(width: 8),
                             Text('Editar', style: TextStyle(color: textPrimary)),
                           ],
@@ -91,7 +85,7 @@ class ServiceCard extends StatelessWidget {
                         value: 'delete',
                         child: Row(
                           children: [
-                            const Icon(Icons.delete_outline, color: AppColors.error, size: 18),
+                            Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error, size: 18),
                             const SizedBox(width: 8),
                             Text('Deletar', style: TextStyle(color: textPrimary)),
                           ],
@@ -103,17 +97,13 @@ class ServiceCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                service['description'],
+                service.descricao ?? 'Sem descrição',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: textSecondary,
-                  height: 1.4,
-                ),
+                style: TextStyle(fontSize: 13, color: textSecondary, height: 1.4),
               ),
               const SizedBox(height: 12),
-              if (service['address'] != null && service['address'].toString().isNotEmpty)
+              if (service.enderecoTexto != null && service.enderecoTexto!.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
@@ -122,7 +112,7 @@ class ServiceCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          service['address'],
+                          service.enderecoTexto!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 12, color: textTertiary),
@@ -131,24 +121,16 @@ class ServiceCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              if (service['price'] != null)
+              if (service.precoEstimado != null)
                 Row(
                   children: [
                     Text(
                       'R\$ ',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: primary,
-                      ),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ZapColors.yellow),
                     ),
                     Text(
-                      service['price'].toStringAsFixed(2),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                      ),
+                      service.precoEstimado!.toStringAsFixed(2),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: textPrimary),
                     ),
                   ],
                 ),
@@ -161,27 +143,32 @@ class ServiceCard extends StatelessWidget {
 
   Color _getStatusColor(String status, bool isDark) {
     switch (status.toLowerCase()) {
+      case 'open':
       case 'aberto':
       case 'pendente':
-        return isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+        return Colors.blue;
+      case 'assigned':
+      case 'in_progress':
       case 'em andamento':
       case 'aceito':
-        return AppColors.warning;
+        return Colors.orange;
+      case 'completed':
       case 'concluido':
       case 'concluído':
-        return AppColors.success;
+        return Colors.green;
+      case 'cancelled':
       case 'cancelado':
-        return AppColors.error;
+        return Colors.red;
       default:
-        return isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+        return isDark ? ZapColors.darkTextSecondary : ZapColors.lightTextSecondary;
     }
   }
 
   void _handleMenuAction(BuildContext context, String action) async {
     if (action == 'edit') {
       final controller = Get.find<ServiceController>();
-      final fullService = await controller.getServiceById(service['id']);
-      
+      final fullService = await controller.getServiceById(service.id);
+
       if (fullService != null) {
         final serviceData = {
           'id': fullService.id,
@@ -202,13 +189,10 @@ class ServiceCard extends StatelessWidget {
           title: const Text('Confirmar exclusão'),
           content: const Text('Deseja realmente deletar este serviço?'),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Deletar', style: TextStyle(color: AppColors.error)),
+              child: Text('Deletar', style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           ],
         ),
@@ -216,7 +200,7 @@ class ServiceCard extends StatelessWidget {
 
       if (confirm == true && context.mounted) {
         final controller = Get.find<ServiceController>();
-        await controller.deleteService(service['id']);
+        await controller.deleteService(service.id);
       }
     }
   }

@@ -44,6 +44,27 @@ export class Servico {
   @Column({ type: 'varchar', length: 20, default: 'open' })
   status!: 'draft' | 'open' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
 
+  @Column({ name: 'cliente_concluiu', type: 'boolean', default: false })
+  clienteConcluiu!: boolean;
+
+  @Column({ name: 'prestador_concluiu', type: 'boolean', default: false })
+  prestadorConcluiu!: boolean;
+
+  @Column({ name: 'cancelado_por', type: 'varchar', length: 20, nullable: true })
+  canceladoPor?: 'cliente' | 'prestador';
+
+  @Column({ name: 'motivo_cancelamento', type: 'text', nullable: true })
+  motivoCancelamento?: string;
+
+  @Column({ name: 'cliente_concluiu_em', type: 'datetime', nullable: true })
+  clienteConcluiuEm?: Date;
+
+  @Column({ name: 'prestador_concluiu_em', type: 'datetime', nullable: true })
+  prestadorConcluiuEm?: Date;
+
+  @Column({ name: 'cancelado_em', type: 'datetime', nullable: true })
+  canceladoEm?: Date;
+
   @Column({ name: 'posted_at', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
   postedAt!: Date;
 

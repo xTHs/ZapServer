@@ -26,10 +26,7 @@ class CustomDropdown<T> extends StatelessWidget {
       style: const TextStyle(color: ConsColors.lightGray),
       items: items,
       onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: labelText,
-        prefixIcon: prefixIcon,
-      ),
+      decoration: InputDecoration(labelText: labelText, prefixIcon: prefixIcon),
       icon: icon,
     );
   }

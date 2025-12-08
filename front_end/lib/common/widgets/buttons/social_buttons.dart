@@ -11,15 +11,9 @@ class TSocialButtons extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SocialIconButton(
-          imagePath: TImages.google,
-          onPressed: () {},
-        ),
+        SocialIconButton(imagePath: TImages.google, onPressed: () {}),
         const SizedBox(width: TSizes.spaceBtwItems),
-        SocialIconButton(
-          imagePath: TImages.facebook,
-          onPressed: () {},
-        ),
+        SocialIconButton(imagePath: TImages.facebook, onPressed: () {}),
       ],
     );
   }

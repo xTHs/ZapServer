@@ -24,11 +24,7 @@ class UserRepository {
   // Atualizar perfil do usuário
   Future<UserModel> updateUserProfile(Map<String, dynamic> userData) async {
     try {
-      final response = await _httpClient.put(
-        '/users/profile',
-        body: userData,
-        requiresAuth: true,
-      );
+      final response = await _httpClient.put('/users/profile', body: userData, requiresAuth: true);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

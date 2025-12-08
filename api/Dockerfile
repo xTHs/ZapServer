@@ -16,7 +16,7 @@ RUN npm ci --only=production && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY scripts ./scripts
 COPY docker-entrypoint.sh ./
-RUN chmod +x docker-entrypoint.sh
+RUN chmod +x docker-entrypoint.sh && dos2unix docker-entrypoint.sh || sed -i 's/\r$//' docker-entrypoint.sh
 
 RUN addgroup -g 1001 -S nodejs && adduser -S zapserver -u 1001
 RUN chown -R zapserver:nodejs /app
@@ -24,4 +24,4 @@ USER zapserver
 
 EXPOSE 8847
 
-ENTRYPOINT ["./docker-entrypoint.sh"]
+ENTRYPOINT ["sh", "./docker-entrypoint.sh"]

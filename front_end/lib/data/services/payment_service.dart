@@ -11,19 +11,11 @@ class PaymentService {
   }) async {
     return await _apiClient.post(
       '/payments',
-      body: {
-        'service_id': serviceId,
-        'amount': amount,
-        'payment_method': paymentMethod,
-        'provider': provider,
-      },
+      body: {'service_id': serviceId, 'amount': amount, 'payment_method': paymentMethod, 'provider': provider},
     );
   }
 
   Future<Map<String, dynamic>> getPaymentStatus(String paymentId) async {
-    return await _apiClient.get(
-      '/payments/$paymentId/status',
-      requiresAuth: true,
-    );
+    return await _apiClient.get('/payments/$paymentId/status', requiresAuth: true);
   }
 }

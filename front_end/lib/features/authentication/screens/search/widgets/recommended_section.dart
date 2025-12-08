@@ -12,9 +12,9 @@ class RecommendedSection extends StatelessWidget {
 
   static final List<String> _recommendedCategories = [
     TTexts.electrical,
-    TTexts.cleaning, 
+    TTexts.cleaning,
     TTexts.painting,
-    TTexts.plumbing
+    TTexts.plumbing,
   ];
 
   @override
@@ -38,7 +38,7 @@ class RecommendedSection extends StatelessWidget {
                   onTap: () {
                     final authController = Get.find<AuthController>();
                     final userType = authController.user.value?.tipo;
-                    
+
                     if (userType == 'prestador') {
                       Get.to(() => OpenOrdersPage(selectedCategory: _recommendedCategories[index]));
                     } else {

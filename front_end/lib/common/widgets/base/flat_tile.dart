@@ -35,11 +35,7 @@ class FlatTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: textColor,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: textColor),
                 ),
               ),
             ],
