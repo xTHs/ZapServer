@@ -16,6 +16,13 @@ const fakePasswordHash = '$argon2id$v=19$m=65536,t=3,p=4$fake$fakehashfakehashfa
 db.serialize(() => {
   console.log('Seeding database with sample data...');
 
+  // Limpar dados existentes
+  db.run('DELETE FROM servico');
+  db.run('DELETE FROM usuario');
+  db.run('DELETE FROM sqlite_sequence WHERE name IN ("usuario", "servico")');
+
+  console.log('✅ Existing data cleared');
+
   // Inserir usuários de exemplo
   const usuarios = [
     [1, 'João Silva', 'joao@example.com', hashEmail('joao@example.com'), null, fakePasswordHash, 'cliente', -23.5505, -46.6333, 10, 1],

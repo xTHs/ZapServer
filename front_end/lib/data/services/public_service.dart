@@ -6,10 +6,7 @@ class PublicService {
   // Obter dados da landing page
   Future<Map<String, dynamic>> getLandingData() async {
     try {
-      final response = await _apiClient.get<Map<String, dynamic>>(
-        '/public/landing',
-        requiresAuth: false,
-      );
+      final response = await _apiClient.get<Map<String, dynamic>>('/public/landing', requiresAuth: false);
       return response;
     } catch (e) {
       return {
@@ -23,11 +20,8 @@ class PublicService {
   // Obter serviços em destaque para o carousel
   Future<List<Map<String, dynamic>>> getCarouselServices() async {
     try {
-      final response = await _apiClient.get<Map<String, dynamic>>(
-        '/public/services/carousel',
-        requiresAuth: false,
-      );
-      
+      final response = await _apiClient.get<Map<String, dynamic>>('/public/services/carousel', requiresAuth: false);
+
       final List<dynamic> services = response['services'] ?? [];
       return services.cast<Map<String, dynamic>>();
     } catch (e) {
@@ -38,11 +32,8 @@ class PublicService {
   // Obter categorias disponíveis
   Future<List<Map<String, dynamic>>> getCategories() async {
     try {
-      final response = await _apiClient.get<Map<String, dynamic>>(
-        '/public/categories',
-        requiresAuth: false,
-      );
-      
+      final response = await _apiClient.get<Map<String, dynamic>>('/public/categories', requiresAuth: false);
+
       final List<dynamic> categories = response['data'] ?? [];
       return categories.cast<Map<String, dynamic>>();
     } catch (e) {

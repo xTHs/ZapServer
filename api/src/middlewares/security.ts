@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-// import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
+import { sanitizeLogData } from '@/shared/utils/sanitize';
 import crypto from 'crypto';
 
 export const csrfProtection = (
@@ -62,14 +62,16 @@ export const idempotency = (req: Request, res: Response, next: NextFunction) => 
 };
 
 export const auditLog = (req: Request, res: Response, next: NextFunction) => {
+  const startTime = Date.now();
   const originalSend = res.send;
 
   res.send = function (data) {
+    const duration = Date.now() - startTime;
     logger.info({
       method: req.method,
       url: req.url,
       statusCode: res.statusCode,
-      userAgent: req.headers['user-agent'],
+      duration,
       ip: req.ip,
       requestId: req.headers['x-request-id'],
     });
@@ -83,7 +85,11 @@ export const auditLog = (req: Request, res: Response, next: NextFunction) => {
 export const sanitizeInput = (req: Request, res: Response, next: NextFunction) => {
   const sanitize = (obj: any): any => {
     if (typeof obj === 'string') {
-      return obj.trim().replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+      return obj.trim()
+        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+        .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
+        .replace(/javascript:/gi, '')
+        .replace(/on\w+\s*=/gi, '');
     }
     if (Array.isArray(obj)) {
       return obj.map(sanitize);

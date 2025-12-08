@@ -5,11 +5,11 @@ export const registerSchema = z.object({
     .string()
     .min(2, 'Name must be at least 2 characters')
     .max(255, 'Name too long')
-    .regex(/^[a-zA-ZÀ-ÿ\s]+$/, 'Name contains invalid characters'),
+    .regex(/^[a-zA-Z0-9À-ÿ\s\-\.]+$/, 'Name contains invalid characters'),
   email: z.string().email('Invalid email format').max(255, 'Email too long'),
   telefone: z
     .string()
-    .min(10, 'Phone number too short')
+    .min(8, 'Phone number too short')
     .max(20, 'Phone number too long')
     .regex(/^[\d\s\(\)\-\+]+$/, 'Invalid phone format'),
   senha: z.string().min(6, 'Password must be at least 6 characters').max(128, 'Password too long'),

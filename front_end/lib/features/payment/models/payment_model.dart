@@ -41,14 +41,7 @@ class PaymentMethod {
   final String? pixKey;
   final String? pixType;
 
-  PaymentMethod({
-    required this.id,
-    required this.type,
-    this.lastDigits,
-    this.brand,
-    this.pixKey,
-    this.pixType,
-  });
+  PaymentMethod({required this.id, required this.type, this.lastDigits, this.brand, this.pixKey, this.pixType});
 
   factory PaymentMethod.fromJson(Map<String, dynamic> json) {
     return PaymentMethod(

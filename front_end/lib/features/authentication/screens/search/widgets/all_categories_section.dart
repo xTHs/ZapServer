@@ -31,7 +31,7 @@ class AllCategoriesSection extends StatelessWidget {
               onTap: () {
                 final authController = Get.find<AuthController>();
                 final userType = authController.user.value?.tipo;
-                
+
                 if (userType == 'prestador') {
                   Get.to(() => OpenOrdersPage(selectedCategory: _allCategories[i]));
                 } else {

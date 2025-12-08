@@ -68,16 +68,10 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
               onTap: widget.onTap,
-              style: TextStyle(
-                color: textPrimary,
-                fontSize: 15,
-              ),
+              style: TextStyle(color: textPrimary, fontSize: 15),
               decoration: InputDecoration(
                 hintText: widget.hintText,
-                hintStyle: TextStyle(
-                  fontSize: 15,
-                  color: textTertiary,
-                ),
+                hintStyle: TextStyle(fontSize: 15, color: textTertiary),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,

@@ -5,11 +5,13 @@ import 'package:get_storage/get_storage.dart';
 
 abstract class IAuthRepository {
   Future<AuthResponseModel> login(LoginRequest request);
+  Future<AuthResponseModel> loginDev(String email);
   Future<AuthResponseModel> register(RegisterRequest request);
   Future<void> logout();
   Future<UserModel> getMe();
   UserModel? getCurrentUser();
   bool isLoggedIn();
+  Future<void> updateUserType(String tipo);
 }
 
 class AuthRepository implements IAuthRepository {
@@ -18,10 +20,16 @@ class AuthRepository implements IAuthRepository {
 
   @override
   Future<AuthResponseModel> login(LoginRequest request) async {
-    final response = await _apiClient.post<Map<String, dynamic>>(
-      '/auth/login',
-      body: request.toJson(),
-    );
+    final response = await _apiClient.post<Map<String, dynamic>>('/auth/login', body: request.toJson());
+
+    final authResponse = AuthResponseModel.fromJson(response);
+    await _saveAuthData(authResponse);
+    return authResponse;
+  }
+
+  @override
+  Future<AuthResponseModel> loginDev(String email) async {
+    final response = await _apiClient.post<Map<String, dynamic>>('/auth/login-dev', body: {'email': email});
 
     final authResponse = AuthResponseModel.fromJson(response);
     await _saveAuthData(authResponse);
@@ -30,10 +38,7 @@ class AuthRepository implements IAuthRepository {
 
   @override
   Future<AuthResponseModel> register(RegisterRequest request) async {
-    final response = await _apiClient.post<Map<String, dynamic>>(
-      '/auth/register',
-      body: request.toJson(),
-    );
+    final response = await _apiClient.post<Map<String, dynamic>>('/auth/register', body: request.toJson());
 
     final authResponse = AuthResponseModel.fromJson(response);
     await _saveAuthData(authResponse);
@@ -51,10 +56,7 @@ class AuthRepository implements IAuthRepository {
 
   @override
   Future<UserModel> getMe() async {
-    final response = await _apiClient.get<Map<String, dynamic>>(
-      '/auth/me',
-      requiresAuth: true,
-    );
+    final response = await _apiClient.get<Map<String, dynamic>>('/auth/me', requiresAuth: true);
 
     final user = UserModel.fromJson(response['user']);
     await _storage.write('user', user.toJson());
@@ -83,8 +85,7 @@ class AuthRepository implements IAuthRepository {
     await _storage.write('refresh_token', authResponse.refreshToken);
     await _storage.write('user', authResponse.user.toJson());
     print('Auth data saved successfully');
-    
-    // Verificar se foi salvo
+
     final savedToken = _storage.read('access_token');
     print('Verification - Token in storage: $savedToken');
   }
@@ -93,5 +94,23 @@ class AuthRepository implements IAuthRepository {
     await _storage.remove('access_token');
     await _storage.remove('refresh_token');
     await _storage.remove('user');
+  }
+
+  @override
+  Future<void> updateUserType(String tipo) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/auth/switch-profile',
+        body: {'tipo': tipo},
+        requiresAuth: true,
+      );
+
+      print('Switch profile response: $response');
+      final authResponse = AuthResponseModel.fromJson(response);
+      await _saveAuthData(authResponse);
+    } catch (e) {
+      print('Error switching profile: $e');
+      rethrow;
+    }
   }
 }

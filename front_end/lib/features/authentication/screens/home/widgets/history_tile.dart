@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../common/widgets/base_tile.dart';
 
 class HistoryTile extends StatelessWidget {
-  const HistoryTile({
-    super.key,
-    this.title = 'Serviço',
-    this.description,
-    this.onTap,
-  });
+  const HistoryTile({super.key, this.title = 'Serviço', this.description, this.onTap});
 
   final String title;
   final String? description;
@@ -15,10 +10,6 @@ class HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BaseTile(
-      icon: Icons.work_outline,
-      title: title,
-      onTap: onTap,
-    );
+    return BaseTile(icon: Icons.work_outline, title: title, onTap: onTap);
   }
 }

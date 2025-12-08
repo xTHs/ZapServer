@@ -27,9 +27,7 @@ class Message {
       createdAt: DateTime.parse(json['createdAt']),
       remetenteId: json['remetenteId'],
       destinatarioId: json['destinatarioId'],
-      remetente: json['remetente'] != null 
-          ? MessageSender.fromJson(json['remetente']) 
-          : null,
+      remetente: json['remetente'] != null ? MessageSender.fromJson(json['remetente']) : null,
       isRead: json['isRead'] ?? false,
     );
   }
@@ -42,17 +40,9 @@ class MessageSender {
   final String nome;
   final String? avatar;
 
-  MessageSender({
-    required this.id,
-    required this.nome,
-    this.avatar,
-  });
+  MessageSender({required this.id, required this.nome, this.avatar});
 
   factory MessageSender.fromJson(Map<String, dynamic> json) {
-    return MessageSender(
-      id: json['id'],
-      nome: json['nome'],
-      avatar: json['avatar'],
-    );
+    return MessageSender(id: json['id'], nome: json['nome'], avatar: json['avatar']);
   }
 }

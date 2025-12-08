@@ -17,14 +17,10 @@ class _ProfilePhotoWidgetState extends State<ProfilePhotoWidget> {
         const CircleAvatar(
           radius: 48,
           backgroundColor: ConsColors.profileAvatarBg,
-          child: Icon(
-            Icons.person,
-            size: 48,
-            color: ConsColors.blackText,
-          ),
+          child: Icon(Icons.person, size: 48, color: ConsColors.blackText),
         ),
         const SizedBox(height: 12),
-        
+
         OutlinedButton(
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

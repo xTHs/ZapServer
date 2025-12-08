@@ -17,62 +17,56 @@ class CategoriesSection extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
 
-    return Obx(() => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          TTexts.categories,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: textPrimary,
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            TTexts.categories,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: textPrimary),
           ),
-        ),
-        const SizedBox(height: 14),
-        homeController.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : SizedBox(
-                height: 140,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: homeController.categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 16),
-                  itemBuilder: (context, index) {
-                    final category = homeController.categories[index];
-                    return SizedBox(
-                      width: 100,
-                      child: CategoryCard(
-                        label: category.nome,
-                        onTap: () {
-                          final authController = Get.find<AuthController>();
-                          final userType = authController.user.value?.tipo;
-                          
-                          if (userType == 'prestador') {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => OpenOrdersPage(
-                                  selectedCategory: category.nome,
+          const SizedBox(height: 14),
+          homeController.isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SizedBox(
+                  height: 140,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: homeController.categories.length,
+                    separatorBuilder: (context, index) => const SizedBox(width: 16),
+                    itemBuilder: (context, index) {
+                      final category = homeController.categories[index];
+                      return SizedBox(
+                        width: 100,
+                        child: CategoryCard(
+                          label: category.nome,
+                          onTap: () {
+                            final authController = Get.find<AuthController>();
+                            final userType = authController.user.value?.tipo;
+
+                            if (userType == 'prestador') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => OpenOrdersPage(selectedCategory: category.nome),
                                 ),
-                              ),
-                            );
-                          } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => MakeServicePage(
-                                  preselectedCategory: category.nome,
+                              );
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MakeServicePage(preselectedCategory: category.nome),
                                 ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    );
-                  },
+                              );
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-      ],
-    ));
+        ],
+      ),
+    );
   }
 }

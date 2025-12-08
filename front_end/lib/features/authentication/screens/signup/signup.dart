@@ -33,18 +33,14 @@ class SignupScreen extends StatelessWidget {
             children: [
               Text(
                 TTexts.signUpTitle,
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: textPrimary,
-                ),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: textPrimary),
               ),
               const SizedBox(height: TSizes.spaceBtwSections),
               SignUpForm(),
               const SizedBox(height: TSizes.spaceBtwSections),
               TFormDivider(dividerText: TTexts.orSignInWith),
               const SizedBox(height: TSizes.spaceBtwSections),
-              const TSocialButtons()
+              const TSocialButtons(),
             ],
           ),
         ),
@@ -52,4 +48,3 @@ class SignupScreen extends StatelessWidget {
     );
   }
 }
-

@@ -1,6 +1,4 @@
 #!/bin/sh
-set -e
-
 echo "Recreating SQLite database..."
 node scripts/recreate_sqlite.js
 

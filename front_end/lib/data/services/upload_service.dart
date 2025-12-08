@@ -9,10 +9,7 @@ class UploadService {
   final _storage = GetStorage();
   final _apiClient = ApiClient();
 
-  Future<List<Map<String, dynamic>>> uploadFiles({
-    required List<File> files,
-    required int serviceId,
-  }) async {
+  Future<List<Map<String, dynamic>>> uploadFiles({required List<File> files, required int serviceId}) async {
     final token = _storage.read('access_token');
     final csrfToken = _storage.read('csrf_token');
     var uri = Uri.parse('${ApiConstants.baseUrl}/uploads');
@@ -40,17 +37,11 @@ class UploadService {
   }
 
   Future<List<Map<String, dynamic>>> getServiceFiles(int serviceId) async {
-    final response = await _apiClient.get<Map<String, dynamic>>(
-      '/uploads/service/$serviceId',
-      requiresAuth: false,
-    );
+    final response = await _apiClient.get<Map<String, dynamic>>('/uploads/service/$serviceId', requiresAuth: false);
     return List<Map<String, dynamic>>.from(response['files'] ?? []);
   }
 
   Future<void> deleteFile(String fileId) async {
-    await _apiClient.delete(
-      '/uploads/$fileId',
-      requiresAuth: true,
-    );
+    await _apiClient.delete('/uploads/$fileId', requiresAuth: true);
   }
 }

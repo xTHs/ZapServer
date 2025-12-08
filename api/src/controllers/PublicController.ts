@@ -1,14 +1,14 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { AppDataSource } from '@/config/database';
 import { Categoria } from '@/models/entities/Categoria';
 import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
+import { successResponse } from '@/utils/response';
+import { ValidationError } from '@/shared/errors';
 
-// Safe JSON parsing to prevent deserialization attacks
 const safeJsonParse = (jsonString: string): any => {
   try {
     return JSON.parse(jsonString, (key, value) => {
-      // Prevent prototype pollution
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
         return undefined;
       }
@@ -21,11 +21,12 @@ const safeJsonParse = (jsonString: string): any => {
 
 export class PublicController {
   private categoriaRepository = AppDataSource.getRepository(Categoria);
-  getLanding = async (req: Request, res: Response) => {
-    const cacheKey = 'landing:v1';
 
+  getLanding = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const cacheKey = 'landing:v1';
       const cached = await redisClient.get(cacheKey);
+      
       if (cached) {
         const parsedData = safeJsonParse(cached);
         if (parsedData) {
@@ -36,41 +37,24 @@ export class PublicController {
       const landingData = {
         title: 'ZapServer - Conectando Você aos Melhores Serviços',
         subtitle: 'Encontre profissionais qualificados para suas necessidades',
-        benefits: [
-          'Profissionais verificados',
-          'Pagamento seguro',
-          'Suporte 24/7',
-          'Avaliações reais',
-        ],
-        differentials: [
-          'Geolocalização inteligente',
-          'Chat em tempo real',
-          'Sistema de avaliações',
-          'Múltiplas formas de pagamento',
-        ],
+        benefits: ['Profissionais verificados', 'Pagamento seguro', 'Suporte 24/7', 'Avaliações reais'],
+        differentials: ['Geolocalização inteligente', 'Chat em tempo real', 'Sistema de avaliações', 'Múltiplas formas de pagamento'],
         heroImages: ['/images/hero1.jpg', '/images/hero2.jpg', '/images/hero3.jpg'],
       };
 
-      // Cache with error handling to prevent resource leaks
       try {
         await redisClient.setEx(cacheKey, 5 * 60, JSON.stringify(landingData));
       } catch (cacheError: any) {
         logger.warn('Failed to cache landing data', { error: cacheError.message });
       }
 
-      res.json(landingData);
-    } catch (error: any) {
-      logger.error('Landing page error', { error: error.message });
-      res.status(500).json({
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: 'Erro interno do servidor',
-        },
-      });
+      res.json(successResponse(landingData));
+    } catch (error) {
+      next(error);
     }
   };
 
-  getMenu = async (req: Request, res: Response) => {
+  getMenu = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const menuData = {
         items: [
@@ -80,19 +64,13 @@ export class PublicController {
           { label: 'Contato', path: '/contact', icon: 'contact' },
         ],
       };
-      res.json(menuData);
-    } catch (error: any) {
-      logger.error('Menu data error', { error: error.message });
-      res.status(500).json({
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: 'Erro interno do servidor',
-        },
-      });
+      res.json(successResponse(menuData));
+    } catch (error) {
+      next(error);
     }
   };
 
-  getLinks = async (req: Request, res: Response) => {
+  getLinks = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const linksData = {
         social: [
@@ -106,38 +84,25 @@ export class PublicController {
           { name: 'FAQ', url: '/faq' },
         ],
       };
-      res.json(linksData);
-    } catch (error: any) {
-      logger.error('Links data error', { error: error.message });
-      res.status(500).json({
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: 'Erro interno do servidor',
-        },
-      });
+      res.json(successResponse(linksData));
+    } catch (error) {
+      next(error);
     }
   };
 
-  getBreadcrumbs = async (req: Request, res: Response) => {
+  getBreadcrumbs = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const path = (req.query.path as string) || '/';
 
-      // Validate and sanitize path to prevent path traversal
       if (typeof path !== 'string' || path.length > 200 || path.includes('..')) {
-        return res.status(400).json({
-          error: {
-            code: 'INVALID_PATH',
-            message: 'Invalid path parameter',
-          },
-        });
+        throw new ValidationError('Invalid path parameter');
       }
 
-      const segments = path.split('/').filter(Boolean).slice(0, 10); // Limit segments
+      const segments = path.split('/').filter(Boolean).slice(0, 10);
       const breadcrumbs = [{ label: 'Início', path: '/' }];
 
       let currentPath = '';
       segments.forEach((segment) => {
-        // Sanitize segment
         const cleanSegment = segment.replace(/[^a-zA-Z0-9-_]/g, '').substring(0, 50);
         if (cleanSegment) {
           currentPath += `/${cleanSegment}`;
@@ -148,24 +113,17 @@ export class PublicController {
         }
       });
 
-      res.json({ breadcrumbs });
-    } catch (error: any) {
-      logger.error('Breadcrumbs error', { error: error.message });
-      res.status(500).json({
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: 'Erro interno do servidor',
-        },
-      });
+      res.json(successResponse({ breadcrumbs }));
+    } catch (error) {
+      next(error);
     }
   };
 
-  getCategories = async (req: Request, res: Response) => {
-    const cacheKey = 'categories:all';
-
+  getCategories = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      // Tentar buscar do cache
+      const cacheKey = 'categories:all';
       const cached = await redisClient.get(cacheKey);
+      
       if (cached) {
         const parsedData = safeJsonParse(cached);
         if (parsedData) {
@@ -173,21 +131,13 @@ export class PublicController {
         }
       }
 
-      // Buscar do banco de dados
       const categories = await this.categoriaRepository.find({
         where: { ativo: true },
         order: { nome: 'ASC' },
       });
 
-      const response = {
-        data: categories,
-        meta: {
-          total: categories.length,
-          timestamp: new Date().toISOString(),
-        },
-      };
+      const response = successResponse(categories);
 
-      // Cachear por 10 minutos
       try {
         await redisClient.setEx(cacheKey, 10 * 60, JSON.stringify(response));
       } catch (cacheError: any) {
@@ -195,14 +145,8 @@ export class PublicController {
       }
 
       res.json(response);
-    } catch (error: any) {
-      logger.error('Failed to get categories', { error: error.message });
-      res.status(500).json({
-        error: {
-          code: 'CATEGORIES_ERROR',
-          message: 'Failed to load categories',
-        },
-      });
+    } catch (error) {
+      next(error);
     }
   };
 }

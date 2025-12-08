@@ -17,33 +17,26 @@ class ScheduleController extends BaseController {
     String endTime = '18:00',
   }) async {
     selectedDate.value = date;
-    
+
     await withLoading(() async {
       final slots = await _scheduleService.checkAvailability(
         servicoId: servicoId,
         data: date.toIso8601String().split('T')[0],
-        janela: {
-          'inicio': startTime,
-          'fim': endTime,
-        },
+        janela: {'inicio': startTime, 'fim': endTime},
       );
 
       availableSlots.value = slots.map((s) => TimeSlot.fromJson(s)).toList();
     });
   }
 
-  Future<ScheduleBooking?> bookService({
-    required int servicoId,
-    required int prestadorId,
-  }) async {
+  Future<ScheduleBooking?> bookService({required int servicoId, required int prestadorId}) async {
     if (selectedDate.value == null || selectedSlot.value == null) {
-      Get.snackbar('Erro', 'Selecione uma data e horário',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Erro', 'Selecione uma data e horário', snackPosition: SnackPosition.BOTTOM);
       return null;
     }
 
     ScheduleBooking? booking;
-    
+
     await withLoading(() async {
       final dateStr = selectedDate.value!.toIso8601String().split('T')[0];
       final timeStr = selectedSlot.value!.inicio;
@@ -56,9 +49,8 @@ class ScheduleController extends BaseController {
       );
 
       booking = ScheduleBooking.fromJson(response['service']);
-      
-      Get.snackbar('Sucesso', 'Serviço agendado com sucesso',
-          snackPosition: SnackPosition.BOTTOM);
+
+      Get.snackbar('Sucesso', 'Serviço agendado com sucesso', snackPosition: SnackPosition.BOTTOM);
     });
 
     return booking;

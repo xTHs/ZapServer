@@ -1,4 +1,5 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { RateLimitRequestHandler } from 'express-rate-limit';
+import { Request, Response } from 'express';
 import RedisStore from 'rate-limit-redis';
 import { redisClient } from '@/config/redis';
 import { logger } from '@/utils/logger';
@@ -10,7 +11,7 @@ import { logger } from '@/utils/logger';
  * @param message - Custom error message
  * @returns Configured rate limiter middleware
  */
-export const createRateLimit = (windowMs: number, max: number, message?: string) => {
+export const createRateLimit = (windowMs: number, max: number, message?: string): RateLimitRequestHandler => {
   const config: any = {
     windowMs,
     max,
@@ -23,21 +24,19 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
     standardHeaders: true, // Include rate limit info in headers
     legacyHeaders: false, // Disable X-RateLimit-* headers
 
-    // Custom key generator for better tracking
-    keyGenerator: (req) => {
-      return req.ip || 'unknown';
+    keyGenerator: (req: any) => {
+      return (req as any).ip || 'unknown';
     },
 
     // Skip successful requests in some cases
     skipSuccessfulRequests: false,
     skipFailedRequests: false,
 
-    // Custom handler for rate limit exceeded
-    handler: (req, res) => {
+    handler: (req: any, res: any) => {
       logger.warn('Rate limit exceeded', {
-        ip: req.ip,
+        ip: (req as any).ip,
         userAgent: req.headers['user-agent'],
-        path: req.path,
+        path: (req as any).path,
         method: req.method,
       });
 

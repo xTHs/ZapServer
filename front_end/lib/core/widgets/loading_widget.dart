@@ -4,11 +4,7 @@ import '../../utils/constants/colors.dart';
 import 'base_widget.dart';
 
 class LoadingWidget extends BaseWidget {
-  const LoadingWidget({
-    super.key,
-    this.message = 'Carregando...',
-    this.color = ConsColors.primary,
-  });
+  const LoadingWidget({super.key, this.message = 'Carregando...', this.color = ConsColors.primary});
 
   final String message;
   final Color color;
@@ -21,10 +17,7 @@ class LoadingWidget extends BaseWidget {
         children: [
           CircularProgressIndicator(color: color),
           const SizedBox(height: 16),
-          Text(
-            message,
-            style: TextStyle(color: color),
-          ),
+          Text(message, style: TextStyle(color: color)),
         ],
       ),
     );
@@ -32,12 +25,7 @@ class LoadingWidget extends BaseWidget {
 }
 
 class LoadingOverlay extends BaseWidget {
-  const LoadingOverlay({
-    super.key,
-    required this.isLoading,
-    required this.child,
-    this.loadingWidget,
-  });
+  const LoadingOverlay({super.key, required this.isLoading, required this.child, this.loadingWidget});
 
   final RxBool isLoading;
   final Widget child;
@@ -45,15 +33,13 @@ class LoadingOverlay extends BaseWidget {
 
   @override
   Widget buildContent(BuildContext context) {
-    return Obx(() => Stack(
-      children: [
-        child,
-        if (isLoading.value)
-          Container(
-            color: Colors.black54,
-            child: loadingWidget ?? const LoadingWidget(),
-          ),
-      ],
-    ));
+    return Obx(
+      () => Stack(
+        children: [
+          child,
+          if (isLoading.value) Container(color: Colors.black54, child: loadingWidget ?? const LoadingWidget()),
+        ],
+      ),
+    );
   }
 }

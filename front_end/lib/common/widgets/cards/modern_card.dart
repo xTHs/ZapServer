@@ -8,14 +8,7 @@ class ModernCard extends StatelessWidget {
   final Color? backgroundColor;
   final double? borderRadius;
 
-  const ModernCard({
-    super.key,
-    required this.child,
-    this.padding,
-    this.onTap,
-    this.backgroundColor,
-    this.borderRadius,
-  });
+  const ModernCard({super.key, required this.child, this.padding, this.onTap, this.backgroundColor, this.borderRadius});
 
   @override
   Widget build(BuildContext context) {
@@ -30,11 +23,7 @@ class ModernCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(borderRadius ?? 16),
-        child: content,
-      );
+      return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(borderRadius ?? 16), child: content);
     }
 
     return content;

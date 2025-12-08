@@ -13,14 +13,11 @@ class ApiClient {
   final GetStorage _storage = GetStorage();
   final http.Client _client = http.Client();
 
-  Map<String, String> get _baseHeaders => {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  };
+  Map<String, String> get _baseHeaders => {'Content-Type': 'application/json', 'Accept': 'application/json'};
 
   Map<String, String> _getHeaders({bool requiresAuth = false}) {
     final headers = Map<String, String>.from(_baseHeaders);
-    
+
     if (requiresAuth) {
       final token = _storage.read(ApiConstants.accessTokenKey);
       print('Token from storage: $token');
@@ -31,13 +28,12 @@ class ApiClient {
         print('WARNING: No token found in storage!');
       }
     }
-    
-    // Add CSRF token if available
+
     final csrfToken = _storage.read('csrf_token');
     if (csrfToken != null) {
       headers['x-csrf-token'] = csrfToken;
     }
-    
+
     return headers;
   }
 
@@ -59,7 +55,6 @@ class ApiClient {
 
       return _handleResponse<T>(response);
     } on UnauthorizedException catch (e) {
-      // Auto-refresh token se 401 e tem refresh token
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
         if (refreshed) {
@@ -79,18 +74,17 @@ class ApiClient {
     int retryCount = 0,
   }) async {
     try {
-      // Get CSRF token for mutations
       if (body != null && !endpoint.contains('/auth/login') && !endpoint.contains('/auth/register')) {
         await _ensureCsrfToken();
       }
-      
+
       final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
       final bodyJson = body != null ? jsonEncode(body) : null;
-      
+
       print('POST $uri');
       print('Headers: ${_getHeaders(requiresAuth: requiresAuth)}');
       print('Body: $bodyJson');
-      
+
       final response = await _client
           .post(
             uri,
@@ -101,7 +95,6 @@ class ApiClient {
 
       return _handleResponse<T>(response);
     } on UnauthorizedException catch (e) {
-      // Auto-refresh token se 401 e tem refresh token
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
         if (refreshed) {
@@ -110,7 +103,6 @@ class ApiClient {
       }
       throw e;
     } on ForbiddenException catch (e) {
-      // Renovar CSRF token se erro 403 relacionado a CSRF
       if (e.message.toLowerCase().contains('csrf') && retryCount < 1) {
         await _storage.remove('csrf_token');
         await _storage.remove('csrf_token_timestamp');
@@ -123,15 +115,10 @@ class ApiClient {
     }
   }
 
-  Future<T> put<T>(
-    String endpoint, {
-    Map<String, dynamic>? body,
-    bool requiresAuth = false,
-    int retryCount = 0,
-  }) async {
+  Future<T> put<T>(String endpoint, {Map<String, dynamic>? body, bool requiresAuth = false, int retryCount = 0}) async {
     try {
       await _ensureCsrfToken();
-      
+
       final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
       final response = await _client
           .put(
@@ -163,14 +150,45 @@ class ApiClient {
     }
   }
 
-  Future<void> delete(
-    String endpoint, {
-    bool requiresAuth = false,
-    int retryCount = 0,
-  }) async {
+  Future<T> patch<T>(String endpoint, {Map<String, dynamic>? body, bool requiresAuth = false, int retryCount = 0}) async {
     try {
       await _ensureCsrfToken();
-      
+
+      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final response = await _client
+          .patch(
+            uri,
+            headers: _getHeaders(requiresAuth: requiresAuth),
+            body: body != null ? jsonEncode(body) : null,
+          )
+          .timeout(ApiConstants.connectTimeout);
+
+      return _handleResponse<T>(response);
+    } on UnauthorizedException catch (e) {
+      if (requiresAuth && retryCount < 1) {
+        final refreshed = await _tryRefreshToken();
+        if (refreshed) {
+          return patch<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
+        }
+      }
+      throw e;
+    } on ForbiddenException catch (e) {
+      if (e.message.toLowerCase().contains('csrf') && retryCount < 1) {
+        await _storage.remove('csrf_token');
+        await _storage.remove('csrf_token_timestamp');
+        await _ensureCsrfToken();
+        return patch<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
+      }
+      throw e;
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<void> delete(String endpoint, {bool requiresAuth = false, int retryCount = 0}) async {
+    try {
+      await _ensureCsrfToken();
+
       final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
       final response = await _client
           .delete(uri, headers: _getHeaders(requiresAuth: requiresAuth))
@@ -227,43 +245,39 @@ class ApiClient {
     try {
       final data = jsonDecode(response.body);
       final errorMsg = data['error']?['message'] ?? data['message'] ?? 'Erro desconhecido';
-      print('API Error Response: $data'); // Debug
+      print('API Error Response: $data');
       return errorMsg;
     } catch (e) {
-      print('Failed to parse error: ${response.body}'); // Debug
+      print('Failed to parse error: ${response.body}');
       return 'Erro na resposta do servidor';
     }
   }
 
   AppException _handleError(dynamic error) {
     if (error is AppException) return error;
-    
+
     if (error is SocketException) {
       return NetworkException('Sem conexão com a internet');
     }
-    
+
     if (error is HttpException) {
       return NetworkException('Erro de rede');
     }
-    
+
     return NetworkException('Erro inesperado: $error');
   }
-  
+
   Future<void> _ensureCsrfToken() async {
     final existingToken = _storage.read('csrf_token');
     final lastFetch = _storage.read('csrf_token_timestamp');
     final now = DateTime.now().millisecondsSinceEpoch;
-    
-    // Renovar se não existir ou se passou mais de 1 hora (3600000 ms)
+
     if (existingToken == null || lastFetch == null || (now - lastFetch) > 3600000) {
       try {
         final response = await _client
-            .get(
-              Uri.parse('${ApiConstants.baseUrl}/auth/csrf-token'),
-              headers: _baseHeaders,
-            )
+            .get(Uri.parse('${ApiConstants.baseUrl}/auth/csrf-token'), headers: _baseHeaders)
             .timeout(ApiConstants.connectTimeout);
-        
+
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
           final csrfToken = data['csrfToken'];
@@ -283,11 +297,13 @@ class ApiClient {
       final refreshToken = _storage.read(ApiConstants.refreshTokenKey);
       if (refreshToken == null) return false;
 
-      final response = await _client.post(
-        Uri.parse('${ApiConstants.baseUrl}/auth/refresh'),
-        headers: _baseHeaders,
-        body: jsonEncode({'refreshToken': refreshToken}),
-      ).timeout(ApiConstants.connectTimeout);
+      final response = await _client
+          .post(
+            Uri.parse('${ApiConstants.baseUrl}/auth/refresh'),
+            headers: _baseHeaders,
+            body: jsonEncode({'refreshToken': refreshToken}),
+          )
+          .timeout(ApiConstants.connectTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -295,8 +311,7 @@ class ApiClient {
         await _storage.write(ApiConstants.refreshTokenKey, data['refreshToken']);
         return true;
       }
-      
-      // Se refresh falhou, limpar dados de autenticação
+
       await _clearAuthData();
       return false;
     } catch (e) {

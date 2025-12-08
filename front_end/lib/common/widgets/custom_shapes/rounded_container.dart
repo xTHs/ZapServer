@@ -1,11 +1,16 @@
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 
-
 class TCircularContainer extends StatelessWidget {
   const TCircularContainer({
-    super.key, this.width = 400, this.height = 400, this.radius = 400,
-    this.padding = 0, this.child, this.backgroundColor = ConsColors.whiteText});
+    super.key,
+    this.width = 400,
+    this.height = 400,
+    this.radius = 400,
+    this.padding = 0,
+    this.child,
+    this.backgroundColor = ConsColors.whiteText,
+  });
 
   final double? width;
   final double? height;
@@ -20,10 +25,7 @@ class TCircularContainer extends StatelessWidget {
       width: width,
       height: height,
       padding: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        color: backgroundColor,
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), color: backgroundColor),
     );
   }
 }

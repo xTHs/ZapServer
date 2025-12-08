@@ -3,12 +3,7 @@ import 'package:front_end/utils/constants/colors.dart';
 import 'package:iconsax/iconsax.dart';
 
 class PasswordField extends StatefulWidget {
-  const PasswordField({
-    super.key,
-    required this.labelText,
-    this.controller,
-    this.validator,
-  });
+  const PasswordField({super.key, required this.labelText, this.controller, this.validator});
 
   final String labelText;
   final TextEditingController? controller;
