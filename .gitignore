@@ -52,12 +52,28 @@ uploads/
 .pub-cache/
 .pub/
 pubspec.lock
+.metadata
+
+# Flutter Generated Files
+**/generated_plugin_registrant.dart
+**/generated_plugin_registrant.cc
+**/generated_plugin_registrant.h
+**/generated_plugins.cmake
+**/GeneratedPluginRegistrant.swift
+**/GeneratedPluginRegistrant.m
+**/GeneratedPluginRegistrant.java
 
 # Android
 *.apk
 *.ap_
 *.aab
 local.properties
+.gradle/
+.kotlin/
+**/android/.gradle/
+**/android/.kotlin/
+**/android/app/build/
+**/android/build/
 
 # iOS
 *.ipa
