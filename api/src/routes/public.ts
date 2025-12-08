@@ -12,14 +12,15 @@ const serviceController = new ServiceController();
 router.get('/landing', publicController.getLanding);
 
 // Public service routes (no authentication required)
-router.get('/services/carousel', serviceController.getCarousel);
-router.get('/services/search', validate(searchServicesSchema), serviceController.search);
-router.get('/services/:id', serviceController.getById);
+// Note: These routes don't filter by user, use authenticated routes for filtered results
 
 // Navigation and metadata
 router.get('/menu', publicController.getMenu);
 router.get('/links', publicController.getLinks);
 router.get('/breadcrumbs', publicController.getBreadcrumbs);
 router.get('/categories', publicController.getCategories);
+
+// Public services search
+router.get('/services/search', validate(searchServicesSchema), serviceController.search);
 
 export default router;

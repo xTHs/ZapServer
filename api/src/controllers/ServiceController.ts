@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { ServiceService } from '@/services/ServiceService';
 import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
@@ -7,7 +7,7 @@ import { successResponse, errorResponse, paginatedResponse } from '@/utils/respo
 export class ServiceController {
   private serviceService = new ServiceService();
 
-  search = async (req: Request, res: Response) => {
+  search = async (req: AuthRequest, res: Response) => {
     try {
       // Use query params for GET request instead of body
       const searchParams = {
@@ -22,19 +22,13 @@ export class ServiceController {
         raio_km: req.query.raio_km ? parseFloat(req.query.raio_km as string) : undefined,
       };
 
-      const result = await this.serviceService.search(searchParams);
+      const userId = req.user?.id;
+      const userType = req.user?.tipo;
+      const result = await this.serviceService.search(searchParams, userId, userType);
       
-      // Padronizar resposta
-      if (result.data) {
-        res.json(paginatedResponse(
-          result.data,
-          result.page,
-          result.pageSize,
-          result.total
-        ));
-      } else {
-        res.json(successResponse(result));
-      }
+      // Sempre retornar array de dados
+      const services = result.data || result;
+      res.json(successResponse(services));
     } catch (error: any) {
       logger.error('Service search failed', { error: error.message, query: req.query });
 
@@ -48,7 +42,7 @@ export class ServiceController {
     }
   };
 
-  getById = async (req: Request, res: Response) => {
+  getById = async (req: AuthRequest, res: Response) => {
     try {
       const id = parseInt(req.params.id);
 
@@ -108,7 +102,7 @@ export class ServiceController {
     }
   };
 
-  getCarousel = async (req: Request, res: Response) => {
+  getCarousel = async (req: AuthRequest, res: Response) => {
     try {
       const services = await this.serviceService.getCarousel();
       res.json(successResponse(services));
@@ -164,6 +158,50 @@ export class ServiceController {
         error: {
           code: error.code || 'UPDATE_ERROR',
           message: error.message || 'Failed to update service',
+        },
+      });
+    }
+  };
+
+  updateStatus = async (req: AuthRequest, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      const userId = req.user?.id;
+
+      if (!id || isNaN(id) || id <= 0) {
+        return res.status(400).json({
+          error: {
+            code: 'INVALID_ID',
+            message: 'Valid service ID is required',
+          },
+        });
+      }
+
+      if (!status) {
+        return res.status(400).json({
+          error: {
+            code: 'MISSING_STATUS',
+            message: 'Status is required',
+          },
+        });
+      }
+
+      const service = await this.serviceService.updateStatus(id, status, userId);
+
+      logger.info('Service status updated successfully', { serviceId: id, status });
+      res.json(successResponse(service));
+    } catch (error: any) {
+      logger.error('Service status update failed', {
+        error: error.message,
+        id: req.params.id,
+      });
+
+      const statusCode = error.statusCode || 400;
+      res.status(statusCode).json({
+        error: {
+          code: error.code || 'UPDATE_STATUS_ERROR',
+          message: error.message || 'Failed to update service status',
         },
       });
     }

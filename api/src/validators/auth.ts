@@ -42,6 +42,14 @@ export const updatePhoneSchema = z.object({
     .regex(/^[\d\s\(\)\-\+]+$/, 'Invalid phone format'),
 });
 
+export const updateProfileSchema = z.object({
+  nome: z
+    .string()
+    .min(2, 'Name must be at least 2 characters')
+    .max(255, 'Name too long')
+    .regex(/^[a-zA-ZÀ-ÿ\s]+$/, 'Name contains invalid characters'),
+});
+
 export const updateUserTypeSchema = z.object({
   tipo: z.enum(['cliente', 'prestador'], {
     errorMap: () => ({ message: 'Type must be cliente or prestador' }),

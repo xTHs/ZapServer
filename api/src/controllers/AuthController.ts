@@ -163,6 +163,30 @@ export class AuthController {
     }
   };
 
+  updateProfile = async (req: AuthRequest, res: Response) => {
+    try {
+      const { nome } = req.body;
+      
+      if (!nome || nome.trim().length < 2) {
+        throw new AuthControllerError('Valid name is required', 'INVALID_NAME', 400);
+      }
+
+      const updatedUser = await this.authService.updateProfile(req.user!.id, nome.trim());
+      
+      logger.info('User profile updated', { userId: req.user!.id });
+      res.json({ user: updatedUser });
+    } catch (error: any) {
+      logger.error('Failed to update profile', { error: error.message, userId: req.user?.id });
+
+      res.status(400).json({
+        error: {
+          code: 'UPDATE_PROFILE_ERROR',
+          message: error.message || 'Failed to update profile',
+        },
+      });
+    }
+  };
+
   updatePhone = async (req: AuthRequest, res: Response) => {
     try {
       const { telefone } = req.body;

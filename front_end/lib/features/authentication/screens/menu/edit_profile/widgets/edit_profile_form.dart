@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import '../../../../../../common/widgets/form_fields/custom_text_field.dart';
-import '../../../../../../common/widgets/form_fields/password_field.dart';
-import '../../../../../../common/widgets/form_fields/custom_dropdown.dart';
 import '../../../../../../common/widgets/buttons/custom_button.dart';
 import 'profile_photo_widget.dart';
+import '../../../../controllers/auth_controller.dart';
 
 class EditProfileForm extends StatefulWidget {
   const EditProfileForm({super.key});
@@ -17,130 +17,153 @@ class EditProfileForm extends StatefulWidget {
 class _EditProfileFormState extends State<EditProfileForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _cpfController = TextEditingController();
-  final _dobController = TextEditingController();
-  final _currentPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  String? _selectedGender;
+  final _emailController = TextEditingController();
+  final authController = Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    final user = authController.user.value;
+    if (user != null) {
+      _nameController.text = user.nome;
+      _emailController.text = user.email;
+    }
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _cpfController.dispose();
-    _dobController.dispose();
-    _currentPasswordController.dispose();
-    _newPasswordController.dispose();
+    _emailController.dispose();
     super.dispose();
-  }
-
-  Future<void> _selectDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-    );
-    if (date != null) {
-      _dobController.text = '${date.day}/${date.month}/${date.year}';
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
-      child: ListView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        children: [
-          const ProfilePhotoWidget(),
-          const SizedBox(height: 24),
+        child: Column(
+          children: [
+            const ProfilePhotoWidget(),
+            const SizedBox(height: 32),
 
-          CustomTextField(
-            controller: _nameController,
-            labelText: TTexts.name,
-            prefixIcon: const Icon(Icons.person_outline),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return TTexts.nameIsRequired;
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-
-          CustomDropdown<String>(
-            labelText: TTexts.gender,
-            value: _selectedGender,
-            prefixIcon: const Icon(Icons.transgender_outlined),
-            items: [
-              DropdownMenuItem(value: TTexts.genderMale, child: Text(TTexts.genderMale)),
-              DropdownMenuItem(value: TTexts.genderFemale, child: Text(TTexts.genderFemale)),
-            ],
-            onChanged: (value) {
-              setState(() {
-                _selectedGender = value;
-              });
-            },
-          ),
-          const SizedBox(height: 16),
-
-          CustomTextField(
-            controller: _cpfController,
-            labelText: TTexts.cpf,
-            prefixIcon: const Icon(Icons.assignment_ind_outlined),
-            keyboardType: TextInputType.number,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return TTexts.cpfIsRequired;
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-
-          GestureDetector(
-            onTap: _selectDate,
-            child: AbsorbPointer(
-              child: CustomTextField(
-                controller: _dobController,
-                labelText: TTexts.dateOfBirth,
-                prefixIcon: const Icon(Icons.calendar_today_outlined),
-                suffixIcon: IconButton(
-                  onPressed: _selectDate,
-                  icon: const Icon(Icons.event),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          PasswordField(
-            controller: _currentPasswordController,
-            labelText: TTexts.password,
-          ),
-          const SizedBox(height: 16),
-
-          PasswordField(
-            controller: _newPasswordController,
-            labelText: TTexts.newPassword,
-          ),
-          const SizedBox(height: 32),
-
-          CustomButton(
-            text: TTexts.saveChanges,
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(TTexts.profileUpdatedSuccessfully),
-                    backgroundColor: ConsColors.primary,
+            Obx(() {
+              final user = authController.user.value;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomTextField(
+                    controller: _nameController,
+                    labelText: TTexts.name,
+                    prefixIcon: const Icon(Icons.person_outline),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return TTexts.nameIsRequired;
+                      }
+                      return null;
+                    },
                   ),
-                );
-                Navigator.pop(context);
-              }
-            },
-          ),
-        ],
+                  const SizedBox(height: 16),
+
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: ConsColors.lightGray.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: ConsColors.lightGray),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.email_outlined, color: ConsColors.gray),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Email',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: ConsColors.gray,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                user?.email ?? 'Não informado',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: ConsColors.blackText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.lock_outline, size: 20, color: ConsColors.gray),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: ConsColors.lightGray.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: ConsColors.lightGray),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.badge_outlined, color: ConsColors.gray),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Tipo de Conta',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: ConsColors.gray,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                user?.tipo == 'cliente' ? 'Cliente' : 'Prestador',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: ConsColors.blackText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.lock_outline, size: 20, color: ConsColors.gray),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            }),
+            const SizedBox(height: 32),
+
+            Obx(() => CustomButton(
+              text: TTexts.saveChanges,
+              isLoading: authController.isLoading,
+              onPressed: () async {
+                if (_formKey.currentState!.validate()) {
+                  await authController.updateProfile(_nameController.text.trim());
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                  }
+                }
+              },
+            )),
+          ],
+        ),
       ),
     );
   }

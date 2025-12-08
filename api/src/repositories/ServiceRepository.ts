@@ -6,6 +6,7 @@ import { logger } from '@/utils/logger';
 export interface SearchParams {
   q?: string;
   categoria_id?: number;
+  cliente_id?: number;
   lat?: number;
   lon?: number;
   raio_km?: number;
@@ -27,12 +28,14 @@ export class ServiceRepository {
 
   async search(params: SearchParams) {
     try {
-      const { q, categoria_id, lat, lon, raio_km, page, pageSize } = params;
+      const { q, categoria_id, cliente_id, lat, lon, raio_km, page, pageSize } = params;
       const offset = (page - 1) * pageSize;
 
       // Optimize query with proper indexing
       let query = this.repository
         .createQueryBuilder('s')
+        .leftJoinAndSelect('s.cliente', 'cliente')
+        .leftJoinAndSelect('s.prestador', 'prestador')
         .select([
           's.id',
           's.titulo',
@@ -42,17 +45,29 @@ export class ServiceRepository {
           's.postedAt',
           's.categoriaId',
           's.clienteId',
+          's.prestadorId',
           's.enderecoTexto',
           's.latitude',
           's.longitude',
+          'cliente.id',
+          'cliente.nome',
+          'prestador.id',
+          'prestador.nome',
         ])
-        .where('s.status IN (:...statuses)', { statuses: ['draft', 'open', 'assigned', 'aceito', 'in_progress'] });
+        .leftJoinAndSelect('s.cliente', 'clienteUser')
+        .where('s.status IN (:...statuses)', { statuses: ['draft', 'open', 'assigned', 'aceito', 'in_progress', 'completed', 'cancelled'] })
+        .andWhere('clienteUser.ativo = :ativo', { ativo: true });
       
-      logger.info('Search query params', { params, statuses: ['draft', 'open', 'assigned', 'aceito', 'in_progress'] });
+      logger.info('Search query params', { params, statuses: ['draft', 'open', 'assigned', 'aceito', 'in_progress', 'completed', 'cancelled'], activeUsersOnly: true });
 
       // Category filter (indexed)
       if (categoria_id) {
         query = query.andWhere('s.categoriaId = :categoria_id', { categoria_id });
+      }
+
+      // Client filter (for filtering by owner)
+      if (cliente_id) {
+        query = query.andWhere('s.clienteId = :cliente_id', { cliente_id });
       }
 
       // Text search (limit search term length)

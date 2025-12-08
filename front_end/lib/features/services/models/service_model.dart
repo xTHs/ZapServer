@@ -1,10 +1,25 @@
 import 'package:front_end/utils/helpers/app_logger_helper.dart';
 
+class Cliente {
+  final int id;
+  final String nome;
+  Cliente({required this.id, required this.nome});
+  factory Cliente.fromJson(Map<String, dynamic> json) => Cliente(id: json['id'], nome: json['nome']);
+}
+
+class Prestador {
+  final int id;
+  final String nome;
+  Prestador({required this.id, required this.nome});
+  factory Prestador.fromJson(Map<String, dynamic> json) => Prestador(id: json['id'], nome: json['nome']);
+}
+
 class ServiceModel {
   final int id;
   final int clienteId;
-  final String? clienteNome;        // 👈 novo campo
+  final Cliente? cliente;
   final int? prestadorId;
+  final Prestador? prestador;
   final int categoriaId;
   final String titulo;
   final String? descricao;
@@ -21,8 +36,9 @@ class ServiceModel {
   ServiceModel({
     required this.id,
     required this.clienteId,
-    this.clienteNome,              // 👈 novo campo
+    this.cliente,
     this.prestadorId,
+    this.prestador,
     required this.categoriaId,
     required this.titulo,
     this.descricao,
@@ -42,12 +58,9 @@ class ServiceModel {
       return ServiceModel(
         id: json['id'] as int,
         clienteId: (json['clienteId'] ?? json['cliente_id']) as int,
-        // tenta vários formatos de nome vindos da API
-        clienteNome: (json['clienteNome'] ??
-            json['cliente_nome'] ??
-            json['clienteName'] ??
-            json['cliente_name']) as String?,
+        cliente: json['cliente'] != null ? Cliente.fromJson(json['cliente']) : null,
         prestadorId: json['prestadorId'] ?? json['prestador_id'],
+        prestador: json['prestador'] != null ? Prestador.fromJson(json['prestador']) : null,
         categoriaId: (json['categoriaId'] ?? json['categoria_id']) as int,
         titulo: json['titulo'] as String,
         descricao: json['descricao'] as String?,
@@ -90,7 +103,6 @@ class ServiceModel {
     return {
       'id': id,
       'cliente_id': clienteId,
-      'cliente_nome': clienteNome,        // 👈 exporta também
       'prestador_id': prestadorId,
       'categoria_id': categoriaId,
       'titulo': titulo,

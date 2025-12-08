@@ -1,8 +1,8 @@
 import 'package:front_end/features/authentication/screens/home/home_page.dart';
 import 'package:front_end/features/authentication/screens/search/search_page.dart';
-import 'package:front_end/features/authentication/screens/services/service_page.dart';
 import 'package:front_end/features/authentication/screens/profilemenu/profile_page.dart';
-import 'package:front_end/features/authentication/screens/open_orders/open_orders_page.dart';
+import 'package:front_end/features/authentication/screens/provider_orders/provider_orders_page.dart';
+import 'package:front_end/features/authentication/screens/services/service_page.dart';
 import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:front_end/features/home/controllers/home_controller.dart';
 import 'package:front_end/utils/constants/colors.dart';
@@ -59,7 +59,7 @@ class NavigationController extends GetxController {
       return [
         const HomePage(),
         const SearchScreen(),
-        const OpenOrdersPage(),
+        const ProviderOrdersPage(),
         const ProfileScreen(),
       ];
     } else {
@@ -106,7 +106,7 @@ class NavigationController extends GetxController {
         ),
         NavigationDestination(
           icon: Icon(Icons.work_outline, color: ConsColors.blackText),
-          label: TTexts.servicesTab,
+          label: 'Meus Pedidos',
         ),
         NavigationDestination(
           icon: Icon(Iconsax.user, color: ConsColors.blackText),

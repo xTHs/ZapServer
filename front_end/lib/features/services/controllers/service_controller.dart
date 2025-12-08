@@ -193,4 +193,21 @@ class ServiceController extends BaseController {
       rethrow;
     }
   }
+
+  // Atualizar status do serviço (prestadores)
+  Future<void> updateServiceStatus(int id, String status) async {
+    try {
+      final response = await _serviceRepository.updateServiceStatus(id, status);
+      final index = services.indexWhere((s) => s.id == id);
+      if (index != -1) {
+        services[index] = response;
+        services.refresh();
+      }
+      showSuccessMessage('Status atualizado com sucesso!');
+      await loadServices();
+    } catch (e) {
+      handleError(e, 'Erro ao atualizar status');
+      rethrow;
+    }
+  }
 }

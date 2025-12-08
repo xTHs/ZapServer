@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:front_end/utils/constants/colors.dart';
 import '../../../services/controllers/service_controller.dart';
 import 'package:front_end/features/home/controllers/home_controller.dart';
+import '../../controllers/auth_controller.dart';
 import 'widgets/order_card.dart';
 
 class OpenOrdersPage extends StatefulWidget {
@@ -24,6 +25,7 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
 
   final ServiceController _serviceController = Get.find<ServiceController>();
   final HomeController _homeController = Get.find<HomeController>();
+  final AuthController _authController = Get.find<AuthController>();
 
   @override
   void initState() {
@@ -102,12 +104,30 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
 
           // LISTA DE PEDIDOS
           Expanded(
+            key: ValueKey(_authController.user.value?.tipo ?? 'none'),
             child: Obx(() {
               final allServices = _serviceController.services;
+              final currentUser = _authController.user.value;
+              final isClient = currentUser?.tipo == 'cliente';
+              
+              print('DEBUG OpenOrders: User type: ${currentUser?.tipo}');
+              print('DEBUG OpenOrders: User ID: ${currentUser?.id}');
+              print('DEBUG OpenOrders: Is client: $isClient');
+              print('DEBUG OpenOrders: Total services: ${allServices.length}');
 
               final services = allServices.where((service) {
-                // Só pedidos abertos
-                if (service.status != 'open') return false;
+                // Filtrar por status baseado no tipo de usuário
+                if (isClient) {
+                  // Cliente: mostrar apenas seus pedidos abertos
+                  if (service.status != 'open') return false;
+                  if (service.clienteId != currentUser?.id) {
+                    print('DEBUG: Filtering out service ${service.id} - clienteId: ${service.clienteId} vs userId: ${currentUser?.id}');
+                    return false;
+                  }
+                } else {
+                  // Prestador: mostrar pedidos abertos e em andamento
+                  if (service.status != 'open' && service.status != 'in_progress') return false;
+                }
 
                 // 0 = todas as categorias (sem filtro)
                 if (_selectedCategoryId == 0) return true;
@@ -115,6 +135,8 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
                 // Compara INT com INT
                 return service.categoriaId == _selectedCategoryId;
               }).toList();
+              
+              print('DEBUG OpenOrders: Filtered services: ${services.length}');
 
               if (services.isEmpty) {
                 return const Center(
@@ -135,7 +157,6 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
                   final String categoryName =
                       category?.nome ?? 'Categoria ${service.categoriaId}';
 
-                  // 🔥 Usa o NOME do cliente (clienteNome) em vez do ID
                   return OrderCard(
                     order: {
                       'id': service.id,
@@ -144,7 +165,7 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
                       'category': categoryName,
                       'categoryName': categoryName,
                       'address': service.enderecoTexto ?? '',
-                      'clientName': service.clienteNome, // <- aqui
+                      'clientName': service.cliente?.nome ?? 'Cliente',
                       'createdAt': service.postedAt,
                       'service': service,
                     },

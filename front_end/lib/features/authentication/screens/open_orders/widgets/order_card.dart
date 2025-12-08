@@ -10,6 +10,130 @@ class OrderCard extends StatelessWidget {
 
   const OrderCard({super.key, required this.order});
 
+  Widget _buildActionButton() {
+    final service = order['service'];
+    final status = service?.status ?? order['status'] ?? 'open';
+    
+    // Se o pedido está aberto, mostrar botão de aceitar
+    if (status == 'open') {
+      return SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: () async {
+            try {
+              final serviceController = Get.find<ServiceController>();
+              await serviceController.updateServiceStatus(order['id'], 'in_progress');
+              Get.snackbar(
+                'Sucesso',
+                'Pedido aceito! Agora está em andamento.',
+                backgroundColor: ConsColors.primary,
+                colorText: ConsColors.blackText,
+              );
+            } catch (e) {
+              Get.snackbar(
+                'Erro',
+                'Erro ao aceitar pedido',
+                backgroundColor: ConsColors.red,
+                colorText: ConsColors.white,
+              );
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: ConsColors.primary,
+            foregroundColor: ConsColors.blackText,
+          ),
+          child: const Text('Aceitar Pedido'),
+        ),
+      );
+    }
+    
+    // Se o pedido está em andamento, mostrar botão de concluir
+    if (status == 'in_progress') {
+      return SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: () async {
+            try {
+              final serviceController = Get.find<ServiceController>();
+              await serviceController.updateServiceStatus(order['id'], 'completed');
+              Get.snackbar(
+                'Sucesso',
+                'Pedido concluído!',
+                backgroundColor: ConsColors.green,
+                colorText: ConsColors.white,
+              );
+            } catch (e) {
+              Get.snackbar(
+                'Erro',
+                'Erro ao concluir pedido',
+                backgroundColor: ConsColors.red,
+                colorText: ConsColors.white,
+              );
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: ConsColors.green,
+            foregroundColor: ConsColors.white,
+          ),
+          child: const Text('Concluir Pedido'),
+        ),
+      );
+    }
+    
+    // Se já está concluído ou cancelado, mostrar badge de status
+    if (status == 'completed') {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: ConsColors.green.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle, color: ConsColors.green, size: 20),
+            SizedBox(width: 8),
+            Text(
+              'Pedido Concluído',
+              style: TextStyle(
+                color: ConsColors.green,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    
+    if (status == 'cancelled') {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: ConsColors.red.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.cancel, color: ConsColors.red, size: 20),
+            SizedBox(width: 8),
+            Text(
+              'Pedido Cancelado',
+              style: TextStyle(
+                color: ConsColors.red,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    
+    return const SizedBox.shrink();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -83,35 +207,7 @@ class OrderCard extends StatelessWidget {
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  try {
-                    final serviceController = Get.find<ServiceController>();
-                    await serviceController.updateService(order['id'], {'status': 'accepted'});
-                    Get.snackbar(
-                      'Sucesso',
-                      'Pedido aceito com sucesso!',
-                      backgroundColor: ConsColors.primary,
-                      colorText: ConsColors.blackText,
-                    );
-                  } catch (e) {
-                    Get.snackbar(
-                      'Erro',
-                      'Erro ao aceitar pedido: $e',
-                      backgroundColor: ConsColors.red,
-                      colorText: ConsColors.white,
-                    );
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ConsColors.primary,
-                  foregroundColor: ConsColors.blackText,
-                ),
-                child: const Text(TTexts.acceptOrderButton),
-              ),
-            ),
+            _buildActionButton(),
           ],
           ),
         ),

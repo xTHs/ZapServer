@@ -26,8 +26,8 @@ class ServiceDetailPage extends StatelessWidget {
         ),
         iconTheme: const IconThemeData(color: ConsColors.blackText),
         actions: [
-          // Só mostra menu para o dono do serviço
-          if (_isServiceOwner())
+          // Só mostra menu para o dono do serviço e se não estiver concluído
+          if (_isServiceOwner() && _canEdit())
             PopupMenuButton<String>(
               onSelected: (value) => _handleMenuAction(context, value),
               itemBuilder: (context) => [
@@ -284,6 +284,11 @@ class ServiceDetailPage extends StatelessWidget {
     // Try different possible field names for client ID
     final clientId = service['clienteId'] ?? service['cliente_id'] ?? service['clientId'];
     return clientId == currentUser.id;
+  }
+
+  bool _canEdit() {
+    final status = service['status']?.toString().toLowerCase() ?? '';
+    return status != 'completed' && status != 'cancelled' && status != 'concluído' && status != 'cancelado';
   }
 
   String _formatDate(dynamic date) {

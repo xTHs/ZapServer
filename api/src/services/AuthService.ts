@@ -247,6 +247,35 @@ export class AuthService {
     }
   }
 
+  async updateProfile(userId: number, nome: string) {
+    try {
+      const user = await this.userRepository.findOne({
+        where: { id: userId, ativo: true },
+      });
+
+      if (!user) {
+        throw new AuthError('User not found', 'USER_NOT_FOUND', 404);
+      }
+
+      if (!nome || nome.trim().length < 2) {
+        throw new AuthError('Name must be at least 2 characters', 'INVALID_NAME');
+      }
+
+      user.nome = nome.trim();
+      user.updatedAt = new Date();
+      
+      await this.userRepository.save(user);
+      
+      logger.info('User profile updated successfully', { userId });
+      return this.sanitizeUser(user);
+    } catch (error: any) {
+      logger.error('Failed to update profile', { error: error.message, userId });
+      throw error instanceof AuthError
+        ? error
+        : new AuthError('Failed to update profile', 'UPDATE_PROFILE_ERROR', 500);
+    }
+  }
+
   async updatePhone(userId: number, telefone: string) {
     try {
       const user = await this.userRepository.findOne({

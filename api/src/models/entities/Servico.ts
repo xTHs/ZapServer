@@ -4,7 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
+import { Usuario } from './Usuario';
 
 @Entity({ name: 'servico' })
 export class Servico {
@@ -14,8 +17,16 @@ export class Servico {
   @Column({ name: 'cliente_id', type: 'int' })
   clienteId!: number;
 
+  @ManyToOne(() => Usuario)
+  @JoinColumn({ name: 'cliente_id' })
+  cliente?: Usuario;
+
   @Column({ name: 'prestador_id', type: 'int', nullable: true })
   prestadorId?: number;
+
+  @ManyToOne(() => Usuario)
+  @JoinColumn({ name: 'prestador_id' })
+  prestador?: Usuario;
 
   @Column({ name: 'categoria_id', type: 'int' })
   categoriaId!: number;

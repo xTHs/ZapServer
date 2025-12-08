@@ -1,4 +1,5 @@
 import 'package:front_end/utils/helpers/app_logger_helper.dart';
+import 'package:get_storage/get_storage.dart';
 
 import '../../core/network/api_client.dart';
 import '../../features/services/models/service_model.dart';
@@ -17,6 +18,7 @@ abstract class IServiceRepository {
   Future<ServiceModel> getServiceById(int id);
   Future<ServiceModel> updateService(int id, Map<String, dynamic> serviceData);
   Future<void> deleteService(int id);
+  Future<ServiceModel> updateServiceStatus(int id, String status);
 }
 
 class ServiceRepository implements IServiceRepository {
@@ -25,16 +27,14 @@ class ServiceRepository implements IServiceRepository {
   @override
   Future<List<ServiceModel>> getServices() async {
     try {
-      // Tentar primeiro com autenticação
       final response = await _apiClient.get<Map<String, dynamic>>(
-        '/services/search',
-        requiresAuth: true,
+        '/public/services/search',
+        requiresAuth: false,
         queryParams: {'page': '1', 'pageSize': '100'},
       );
 
       AppLogger.i('Response getServices: $response');
       
-      // Extrair dados da resposta
       List<dynamic> servicesJson = [];
       if (response['data'] is List) {
         servicesJson = response['data'];
@@ -45,32 +45,8 @@ class ServiceRepository implements IServiceRepository {
       AppLogger.i('Services JSON: $servicesJson');
       return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
     } catch (e) {
-      AppLogger.e('Erro em getServices autenticado: $e');
-      
-      // Se falhar, tentar endpoint público
-      try {
-        final response = await _apiClient.get<Map<String, dynamic>>(
-          '/public/services/search',
-          requiresAuth: false,
-          queryParams: {'page': '1', 'pageSize': '100'},
-        );
-
-        AppLogger.i('Response getServices público: $response');
-        
-        // Extrair dados da resposta
-        List<dynamic> servicesJson = [];
-        if (response['data'] is List) {
-          servicesJson = response['data'];
-        } else if (response['data'] != null) {
-          servicesJson = response['data'];
-        }
-        
-        AppLogger.i('Services JSON público: $servicesJson');
-        return servicesJson.map((json) => ServiceModel.fromJson(json)).toList();
-      } catch (publicError) {
-        AppLogger.i('Erro em getServices público: $publicError');
-        rethrow;
-      }
+      AppLogger.e('Erro em getServices: $e');
+      rethrow;
     }
   }
 
@@ -141,5 +117,23 @@ class ServiceRepository implements IServiceRepository {
   @override
   Future<void> deleteService(int id) async {
     await _apiClient.delete('/services/$id', requiresAuth: true);
+  }
+
+  Future<ServiceModel> updateServiceStatus(int id, String status) async {
+    AppLogger.i('updateServiceStatus called: id=$id, status=$status');
+    try {
+      final response = await _apiClient.put<Map<String, dynamic>>(
+        '/services/$id/status',
+        body: {'status': status},
+        requiresAuth: true,
+      );
+
+      AppLogger.i('updateServiceStatus response: $response');
+      final serviceJson = response['data'] ?? response;
+      return ServiceModel.fromJson(serviceJson);
+    } catch (e) {
+      AppLogger.e('updateServiceStatus error: $e');
+      rethrow;
+    }
   }
 }

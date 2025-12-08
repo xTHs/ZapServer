@@ -21,7 +21,12 @@ router.post(
   serviceController.create
 );
 
+router.put('/:id/status', authenticate, serviceController.updateStatus);
+
 router.put('/:id', authenticate, checkClientOwnership, serviceController.update);
+
+// Prestadores podem atualizar status do serviço
+router.put('/:id/status', authenticate, serviceController.updateStatus);
 
 router.delete('/:id', authenticate, checkClientOwnership, serviceController.delete);
 

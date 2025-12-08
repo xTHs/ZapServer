@@ -5,6 +5,7 @@ import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 import '../screens/navigation/navigation_menu.dart';
 import '../screens/login/login.dart';
+import '../../../features/services/controllers/service_controller.dart';
 
 class AuthController extends BaseController {
   static AuthController get instance => Get.find();
@@ -26,7 +27,14 @@ class AuthController extends BaseController {
     isLoggedIn.value = _authRepository.isLoggedIn();
     if (isLoggedIn.value) {
       user.value = _authRepository.getCurrentUser();
+      print('DEBUG AuthController: User loaded from storage: ${user.value?.toJson()}');
     }
+  }
+  
+  void reloadUser() {
+    user.value = _authRepository.getCurrentUser();
+    update();
+    print('DEBUG AuthController: User reloaded: ${user.value?.toJson()}');
   }
 
   // Login
@@ -111,12 +119,15 @@ class AuthController extends BaseController {
   Future<void> becomeProvider() async {
     await withLoading(() async {
       if (user.value != null && user.value!.tipo == 'cliente') {
-        final updatedUser = await _authRepository.updateUserType('prestador');
-        user.value = updatedUser;
-        update();
+        await _authRepository.updateUserType('prestador');
         
-        showSuccessMessage('Agora você é um prestador de serviços!');
-        Get.offAllNamed(NavigationMenu.route);
+        // Limpar dados locais para forçar novo login
+        await _authRepository.logout();
+        user.value = null;
+        isLoggedIn.value = false;
+        
+        showSuccessMessage('Agora você é um prestador! Faça login novamente.');
+        Get.offAllNamed(LoginScreen.route);
       }
     }).catchError((e) {
       handleError(e);
@@ -128,13 +139,30 @@ class AuthController extends BaseController {
   Future<void> becomeClient() async {
     await withLoading(() async {
       if (user.value != null && user.value!.tipo == 'prestador') {
-        final updatedUser = await _authRepository.updateUserType('cliente');
-        user.value = updatedUser;
-        update();
+        await _authRepository.updateUserType('cliente');
         
-        showSuccessMessage('Agora você é um cliente!');
-        Get.offAllNamed(NavigationMenu.route);
+        // Limpar dados locais para forçar novo login
+        await _authRepository.logout();
+        user.value = null;
+        isLoggedIn.value = false;
+        
+        showSuccessMessage('Agora você é um cliente! Faça login novamente.');
+        Get.offAllNamed(LoginScreen.route);
       }
+    }).catchError((e) {
+      handleError(e);
+      return null;
+    });
+  }
+
+  // Atualizar perfil (nome)
+  Future<void> updateProfile(String nome) async {
+    await withLoading(() async {
+      final updatedUser = await _authRepository.updateProfile(nome);
+      user.value = updatedUser;
+      update();
+      
+      showSuccessMessage('Perfil atualizado com sucesso!');
     }).catchError((e) {
       handleError(e);
       return null;

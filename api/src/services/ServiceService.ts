@@ -20,7 +20,7 @@ export class ServiceService {
   private serviceRepository = new ServiceRepository();
   private countersRepository = AppDataSource.getRepository(ServiceCounters);
 
-  async search(params: SearchParams) {
+  async search(params: SearchParams, userId?: number, userType?: string) {
     try {
       // Validate search parameters
       if (params.page && (params.page < 1 || params.page > 1000)) {
@@ -31,27 +31,41 @@ export class ServiceService {
         throw new ServiceError('Invalid radius', 'INVALID_RADIUS');
       }
 
-      // Create cache key with limited length
-      const cacheKey = this.createCacheKey('search', params);
+      // Filter by user type
+      let result;
+      if (userType === 'cliente' && userId) {
+        // Clientes só veem seus próprios serviços - sem cache
+        logger.info('Filtering services for client', { userId, userType });
+        result = await this.serviceRepository.search({ ...params, cliente_id: userId });
+      } else if (userType === 'prestador') {
+        // Prestadores veem todos os serviços abertos - com cache
+        const cacheKey = this.createCacheKey('search', params);
 
-      // Try cache first (with error handling)
-      try {
-        const cached = await redisClient.get(cacheKey);
-        if (cached) {
-          return JSON.parse(cached);
+        // Try cache first (with error handling)
+        try {
+          const cached = await redisClient.get(cacheKey);
+          if (cached) {
+            logger.info('Returning cached services for provider', { userType });
+            return JSON.parse(cached);
+          }
+        } catch (cacheError: any) {
+          logger.warn('Cache read failed for search', { error: cacheError.message });
         }
-      } catch (cacheError: any) {
-        logger.warn('Cache read failed for search', { error: cacheError.message });
-      }
 
-      const result = await this.serviceRepository.search(params);
+        logger.info('Loading all services for provider', { userType });
+        result = await this.serviceRepository.search(params);
 
-      // Cache result (with error handling)
-      try {
-        await redisClient.setEx(cacheKey, 60, JSON.stringify(result));
-        await redisClient.sAdd('services:cache:keys', cacheKey);
-      } catch (cacheError: any) {
-        logger.warn('Cache write failed for search', { error: cacheError.message });
+        // Cache result (with error handling)
+        try {
+          await redisClient.setEx(cacheKey, 60, JSON.stringify(result));
+          await redisClient.sAdd('services:cache:keys', cacheKey);
+        } catch (cacheError: any) {
+          logger.warn('Cache write failed for search', { error: cacheError.message });
+        }
+      } else {
+        // Fallback: sem tipo de usuário definido - retorna todos os serviços (rota pública)
+        logger.info('Public search - returning all services', { userId, userType });
+        result = await this.serviceRepository.search(params);
       }
 
       return result;
@@ -149,6 +163,11 @@ export class ServiceService {
         throw new ServiceError('Access denied', 'ACCESS_DENIED', 403);
       }
 
+      // Impedir edição de pedidos concluídos ou cancelados
+      if (service.status === 'completed' || service.status === 'cancelled') {
+        throw new ServiceError('Cannot edit completed or cancelled services', 'INVALID_STATUS', 400);
+      }
+
       const updated = await this.serviceRepository.update(id, data);
 
       // Invalidate cache (with error handling)
@@ -168,6 +187,42 @@ export class ServiceService {
     }
   }
 
+  async updateStatus(id: number, status: string, userId?: number) {
+    try {
+      if (!id || !status) {
+        throw new ServiceError('Service ID and status are required', 'INVALID_INPUT');
+      }
+
+      const service = await this.serviceRepository.findById(id);
+      if (!service) {
+        throw new ServiceError('Service not found', 'NOT_FOUND', 404);
+      }
+
+      // Se o status está mudando para in_progress e ainda não tem prestador, atribuir
+      const updateData: Partial<Servico> = { status } as Partial<Servico>;
+      if (status === 'in_progress' && !service.prestadorId && userId) {
+        updateData.prestadorId = userId;
+      }
+
+      const updated = await this.serviceRepository.update(id, updateData);
+
+      // Invalidate cache (with error handling)
+      try {
+        await this.invalidateSearchCache();
+      } catch (cacheError: any) {
+        logger.warn('Cache invalidation failed after status update', { error: cacheError.message });
+      }
+
+      logger.info('Service status updated successfully', { id, status });
+      return updated;
+    } catch (error: any) {
+      logger.error('Failed to update service status', { error: error.message, id, status });
+      throw error instanceof ServiceError
+        ? error
+        : new ServiceError('Status update failed', 'UPDATE_STATUS_ERROR');
+    }
+  }
+
   async delete(id: number, userId: number) {
     try {
       if (!id || !userId) {
@@ -181,6 +236,11 @@ export class ServiceService {
 
       if (service.clienteId !== userId) {
         throw new ServiceError('Access denied', 'ACCESS_DENIED', 403);
+      }
+
+      // Impedir exclusão de pedidos concluídos
+      if (service.status === 'completed') {
+        throw new ServiceError('Cannot delete completed services', 'INVALID_STATUS', 400);
       }
 
       await this.serviceRepository.update(id, { status: 'cancelled' } as Partial<Servico>);

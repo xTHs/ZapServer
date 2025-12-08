@@ -164,6 +164,54 @@ class ApiClient {
     }
   }
 
+  Future<T> patch<T>(
+    String endpoint, {
+    Map<String, dynamic>? body,
+    bool requiresAuth = false,
+    int retryCount = 0,
+  }) async {
+    try {
+      await _ensureCsrfToken();
+      
+      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final bodyJson = body != null ? jsonEncode(body) : null;
+      
+      AppLogger.i('PATCH $uri');
+      AppLogger.i('Headers: ${_getHeaders(requiresAuth: requiresAuth)}');
+      AppLogger.i('Body: $bodyJson');
+      
+      final response = await _client
+          .patch(
+            uri,
+            headers: _getHeaders(requiresAuth: requiresAuth),
+            body: bodyJson,
+          )
+          .timeout(ApiConstants.connectTimeout);
+
+      AppLogger.i('PATCH Response: ${response.statusCode} - ${response.body}');
+      return _handleResponse<T>(response);
+    } on UnauthorizedException catch (e) {
+      if (requiresAuth && retryCount < 1) {
+        final refreshed = await _tryRefreshToken();
+        if (refreshed) {
+          return patch<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
+        }
+      }
+      rethrow;
+    } on ForbiddenException catch (e) {
+      if (e.message.toLowerCase().contains('csrf') && retryCount < 1) {
+        await _storage.remove('csrf_token');
+        await _storage.remove('csrf_token_timestamp');
+        await _ensureCsrfToken();
+        return patch<T>(endpoint, body: body, requiresAuth: requiresAuth, retryCount: retryCount + 1);
+      }
+      rethrow;
+    } catch (e) {
+      AppLogger.e('PATCH Error: $e');
+      throw _handleError(e);
+    }
+  }
+
   Future<void> delete(
     String endpoint, {
     bool requiresAuth = false,

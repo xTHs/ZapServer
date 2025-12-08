@@ -5,6 +5,7 @@ import 'widgets/service_card.dart';
 import '../../../../common/widgets/buttons/add_button.dart';
 import '../make_services/make_service_page.dart';
 import '../../../../features/services/controllers/service_controller.dart';
+import '../../controllers/auth_controller.dart';
 
 class ServicePage extends StatefulWidget {
   const ServicePage({super.key});
@@ -48,11 +49,17 @@ class _ServicePageState extends State<ServicePage> with AutomaticKeepAliveClient
         ),
         body: GetX<ServiceController>(
           builder: (controller) {
+            final currentUserId = Get.find<AuthController>().user.value?.id;
+            
             final activeServices = controller.services
-                .where((s) => s.status != 'completed' && s.status != 'cancelled' && s.status != 'concluido' && s.status != 'cancelado')
+                .where((s) => 
+                    s.clienteId == currentUserId &&
+                    (s.status == 'open' || s.status == 'in_progress'))
                 .toList();
             final completedServices = controller.services
-                .where((s) => s.status == 'completed' || s.status == 'cancelled' || s.status == 'concluido' || s.status == 'cancelado')
+                .where((s) => 
+                    s.clienteId == currentUserId &&
+                    (s.status == 'completed' || s.status == 'cancelled'))
                 .toList();
 
             return TabBarView(

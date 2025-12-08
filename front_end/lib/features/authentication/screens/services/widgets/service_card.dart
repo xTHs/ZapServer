@@ -59,7 +59,7 @@ class ServiceCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (_isServiceOwner())
+                      if (_isServiceOwner() && _canEdit())
                         PopupMenuButton<String>(
                           onSelected: (value) => _handleMenuAction(context, value),
                           itemBuilder: (context) => [
@@ -213,5 +213,10 @@ class ServiceCard extends StatelessWidget {
     } catch (e) {
       return false;
     }
+  }
+
+  bool _canEdit() {
+    final status = service['status']?.toString().toLowerCase() ?? '';
+    return status != 'completed' && status != 'cancelled' && status != 'concluído' && status != 'cancelado';
   }
 }

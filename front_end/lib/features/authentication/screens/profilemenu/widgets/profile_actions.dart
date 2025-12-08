@@ -8,7 +8,7 @@ import '../../../../../common/widgets/base/base_divider.dart';
 import '../../menu/edit_profile/edit_profile_page.dart';
 import '../../menu/edit_phone/edit_phone_page.dart';
 import '../../menu/settings/settings_page.dart';
-import '../../menu/history/history_page.dart';
+import '../../history/history_page.dart';
 import '../../menu/terms/terms_page.dart';
 import '../../menu/privacy/privacy_page.dart';
 import '../../menu/contact/contact_page.dart';
@@ -73,12 +73,7 @@ class ProfileActions extends StatelessWidget {
           ProfileTile(
             icon: Icons.history,
             title: TTexts.history,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const HistoryPage(),
-              ),
-            ),
+            onTap: () => Get.to(() => const HistoryPage()),
           ),
 
           /// Barra separadora cinza entre os blocos
