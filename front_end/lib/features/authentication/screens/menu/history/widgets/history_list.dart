@@ -12,34 +12,22 @@ class HistoryList extends StatelessWidget {
       children: [
         const Text(
           TTexts.completedServices,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: ConsColors.blackText,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: ConsColors.blackText),
         ),
         const SizedBox(height: 16),
-        
+
         ...List.generate(
           3,
           (index) => Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: ConsColors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
+            decoration: BoxDecoration(color: ConsColors.white, borderRadius: BorderRadius.circular(8)),
             child: Row(
               children: [
                 const Icon(Icons.check_circle, color: ConsColors.success),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    'Serviço ${index + 1} - Concluído',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  child: Text('Serviço ${index + 1} - Concluído', style: const TextStyle(fontWeight: FontWeight.w500)),
                 ),
               ],
             ),

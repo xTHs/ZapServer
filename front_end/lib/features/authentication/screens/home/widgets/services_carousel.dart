@@ -25,11 +25,7 @@ class ServicesCarousel extends StatelessWidget {
         children: [
           Text(
             'Serviços em Destaque',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: textPrimary,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: textPrimary),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -70,11 +66,7 @@ class ServicesCarousel extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   service.titulo,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: textPrimary,
-                                  ),
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: textPrimary),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -85,10 +77,7 @@ class ServicesCarousel extends StatelessWidget {
                           Expanded(
                             child: Text(
                               service.descricao ?? 'Sem descrição',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: textSecondary,
-                              ),
+                              style: TextStyle(fontSize: 13, color: textSecondary),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -97,11 +86,7 @@ class ServicesCarousel extends StatelessWidget {
                           if (service.precoEstimado != null)
                             Text(
                               'R\$ ${service.precoEstimado!.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: primary,
-                              ),
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: primary),
                             ),
                         ],
                       ),

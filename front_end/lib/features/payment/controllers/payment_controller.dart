@@ -32,25 +32,24 @@ class PaymentController extends BaseController {
   }) async {
     Payment? payment;
     isProcessing.value = true;
-    
+
     try {
       final response = await _paymentService.createPayment(
         serviceId: serviceId,
         amount: amount,
         paymentMethod: paymentMethod,
       );
-      
+
       payment = Payment.fromJson(response);
       currentPayment.value = payment;
-      
-      Get.snackbar('Sucesso', 'Pagamento criado com sucesso',
-          snackPosition: SnackPosition.BOTTOM);
+
+      Get.snackbar('Sucesso', 'Pagamento criado com sucesso', snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       handleError(e, 'Erro ao criar pagamento');
     } finally {
       isProcessing.value = false;
     }
-    
+
     return payment;
   }
 
@@ -79,23 +78,18 @@ class PaymentController extends BaseController {
         expiryYear: expiryYear,
         cvv: cvv,
       );
-      
+
       await loadPaymentMethods();
-      Get.snackbar('Sucesso', 'Cartão adicionado com sucesso',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Sucesso', 'Cartão adicionado com sucesso', snackPosition: SnackPosition.BOTTOM);
     });
   }
 
-  Future<void> addPixKey({
-    required String pixKey,
-    required String pixType,
-  }) async {
+  Future<void> addPixKey({required String pixKey, required String pixType}) async {
     await withLoading(() async {
       await _methodService.addPixKey(pixKey: pixKey, pixType: pixType);
-      
+
       await loadPaymentMethods();
-      Get.snackbar('Sucesso', 'Chave PIX adicionada com sucesso',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Sucesso', 'Chave PIX adicionada com sucesso', snackPosition: SnackPosition.BOTTOM);
     });
   }
 
@@ -103,8 +97,7 @@ class PaymentController extends BaseController {
     await withLoading(() async {
       await _methodService.deletePaymentMethod(id);
       await loadPaymentMethods();
-      Get.snackbar('Sucesso', 'Método removido com sucesso',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Sucesso', 'Método removido com sucesso', snackPosition: SnackPosition.BOTTOM);
     });
   }
 }

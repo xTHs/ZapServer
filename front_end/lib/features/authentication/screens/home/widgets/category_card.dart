@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:front_end/utils/theme/app_colors.dart';
 
 class CategoryCard extends StatelessWidget {
-  const CategoryCard({
-    super.key,
-    required this.label,
-    this.onTap,
-  });
+  const CategoryCard({super.key, required this.label, this.onTap});
 
   final String label;
   final VoidCallback? onTap;
@@ -35,10 +31,7 @@ class CategoryCard extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(
-                color: primary.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: primary.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
               child: Icon(Icons.category, color: primary, size: 28),
             ),
             const SizedBox(height: 8),
@@ -47,11 +40,7 @@ class CategoryCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-                color: textPrimary,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: textPrimary),
             ),
           ],
         ),

@@ -7,10 +7,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).viewPadding.top;
-    
-    return Container(
-      padding: EdgeInsets.fromLTRB(0, topPadding + 12, 0, 0),
-      child: const ProfileInfo(),
-    );
+
+    return Container(padding: EdgeInsets.fromLTRB(0, topPadding + 12, 0, 0), child: const ProfileInfo());
   }
 }

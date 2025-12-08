@@ -1,12 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../../../core/design_system/design_system.dart';
 import 'package:front_end/common/widgets/search_bar/custom_search_bar.dart';
+import 'package:front_end/utils/constants/text_strings.dart';
 import 'widgets/promo_banner.dart';
 import 'widgets/categories_section.dart';
 import 'widgets/services_carousel.dart';
 import 'widgets/history_section.dart';
-import 'package:front_end/utils/theme/app_colors.dart';
-import 'package:front_end/utils/constants/text_strings.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import '../../../home/controllers/home_controller.dart';
 import '../../controllers/auth_controller.dart';
 import '../become_provider/become_provider_page.dart';
@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
         child: RefreshIndicator(
           onRefresh: () => homeController.loadHomeData(),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+            padding: const EdgeInsets.fromLTRB(ZapSpacing.l, 12, ZapSpacing.l, ZapSpacing.l),
             children: [
               CustomSearchBar(
                 hintText: TTexts.search,
@@ -41,7 +41,7 @@ class HomePage extends StatelessWidget {
                   Get.to(() => const SearchScreen(), arguments: {'query': value});
                 },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: ZapSpacing.m),
 
               if (!isPrestador)
                 PromoBanner(
@@ -55,17 +55,17 @@ class HomePage extends StatelessWidget {
                   subtitle: 'Veja os serviços que você pode atender',
                   onTap: () => Get.to(() => const OpenOrdersPage()),
                 ),
+              const SizedBox(height: ZapSpacing.l),
+
+              const CategoriesSection(),
               const SizedBox(height: 28),
 
-            const CategoriesSection(),
-            const SizedBox(height: 28),
+              const ServicesCarousel(),
+              const SizedBox(height: 28),
 
-            const ServicesCarousel(),
-            const SizedBox(height: 28),
+              const HistorySection(),
 
-            const HistorySection(),
-
-            SizedBox(height: kBottomNavigationBarHeight + bottomInset + 12),
+              SizedBox(height: kBottomNavigationBarHeight + bottomInset + 12),
             ],
           ),
         ),
@@ -74,12 +74,12 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _buildDrawer(BuildContext context, bool isDark) {
-    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightSurface;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurfaceElevated;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final bgColor = isDark ? ZapColors.darkBackground : ZapColors.lightSurface;
+    final surfaceColor = isDark ? ZapColors.darkSurface : ZapColors.lightSurfaceElevated;
+    final borderColor = isDark ? ZapColors.darkBorder : ZapColors.lightBorder;
+    final textPrimary = isDark ? ZapColors.darkTextPrimary : ZapColors.lightTextPrimary;
+    final textSecondary = isDark ? ZapColors.darkTextSecondary : ZapColors.lightTextSecondary;
+    final primary = ZapColors.yellow;
 
     return Drawer(
       backgroundColor: bgColor,
@@ -110,11 +110,7 @@ class HomePage extends StatelessWidget {
                   final homeController = Get.find<HomeController>();
                   return Text(
                     homeController.welcomeMessage.value,
-                    style: TextStyle(
-                      color: textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(color: textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
                   );
                 }),
               ],

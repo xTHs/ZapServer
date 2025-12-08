@@ -14,7 +14,6 @@ class ServiceController extends BaseController {
   final UploadService _uploadService = UploadService();
   ServiceController(this._serviceRepository);
 
-  // Observables
   final RxList<ServiceModel> services = <ServiceModel>[].obs;
   final RxBool isCreating = false.obs;
   final RxList<File> selectedImages = <File>[].obs;
@@ -26,13 +25,12 @@ class ServiceController extends BaseController {
     loadServices();
   }
 
-  // Carregar serviços
   Future<void> loadServices() async {
     if (_isLoadingServices.value) {
       print('Já existe uma requisição de serviços em andamento');
       return;
     }
-    
+
     _isLoadingServices.value = true;
     try {
       await withLoading(() async {
@@ -47,7 +45,6 @@ class ServiceController extends BaseController {
     }
   }
 
-  // Criar serviço
   Future<void> createService({
     required String titulo,
     required String descricao,
@@ -58,7 +55,6 @@ class ServiceController extends BaseController {
     double? precoEstimado,
   }) async {
     try {
-      // Validar role antes de criar
       final authController = Get.find<AuthController>();
       if (authController.user.value?.tipo != 'cliente') {
         showErrorMessage('Apenas clientes podem criar solicitações de serviço');
@@ -80,24 +76,17 @@ class ServiceController extends BaseController {
       final newService = await _serviceRepository.createService(serviceData);
       services.add(newService);
 
-      // Upload de imagens se houver
       if (selectedImages.isNotEmpty) {
         try {
-          await _uploadService.uploadFiles(
-            files: selectedImages,
-            serviceId: newService.id,
-          );
+          await _uploadService.uploadFiles(files: selectedImages, serviceId: newService.id);
           selectedImages.clear();
         } catch (e) {
           print('Erro ao fazer upload das imagens: $e');
-          // Não bloqueia a criação do serviço se upload falhar
         }
       }
 
       showSuccessMessage('Serviço criado com sucesso!');
-      // Recarregar lista de serviços
       await loadServices();
-      // Navegar para NavigationMenu e selecionar aba de serviços
       Get.offAllNamed('/navigation');
       Future.delayed(const Duration(milliseconds: 100), () {
         try {
@@ -116,13 +105,7 @@ class ServiceController extends BaseController {
     }
   }
 
-  // Buscar serviços por categoria
-  Future<void> searchServices({
-    int? categoriaId,
-    double? lat,
-    double? lon,
-    double? raioKm,
-  }) async {
+  Future<void> searchServices({int? categoriaId, double? lat, double? lon, double? raioKm}) async {
     await withLoading(() async {
       final result = await _serviceRepository.searchServices(
         categoriaId: categoriaId,
@@ -137,7 +120,6 @@ class ServiceController extends BaseController {
     });
   }
 
-  // Obter serviço por ID
   Future<ServiceModel?> getServiceById(int id) async {
     try {
       return await _serviceRepository.getServiceById(id);
@@ -147,7 +129,6 @@ class ServiceController extends BaseController {
     }
   }
 
-  // Atualizar serviço
   Future<void> updateService(int id, Map<String, dynamic> serviceData) async {
     try {
       isCreating.value = true;
@@ -157,20 +138,16 @@ class ServiceController extends BaseController {
         services[index] = updatedService;
         services.refresh();
       }
-      
-      // Upload de imagens se houver
+
       if (selectedImages.isNotEmpty) {
         try {
-          await _uploadService.uploadFiles(
-            files: selectedImages,
-            serviceId: id,
-          );
+          await _uploadService.uploadFiles(files: selectedImages, serviceId: id);
           selectedImages.clear();
         } catch (e) {
           print('Erro ao fazer upload das imagens: $e');
         }
       }
-      
+
       showSuccessMessage('Serviço atualizado com sucesso!');
       await loadServices();
     } catch (e) {
@@ -181,7 +158,6 @@ class ServiceController extends BaseController {
     }
   }
 
-  // Deletar serviço
   Future<void> deleteService(int id) async {
     try {
       await _serviceRepository.deleteService(id);
@@ -189,6 +165,44 @@ class ServiceController extends BaseController {
       showSuccessMessage('Serviço deletado com sucesso!');
     } catch (e) {
       handleError(e, 'Erro ao deletar serviço');
+      rethrow;
+    }
+  }
+
+  Future<void> completeService(int id, String userType) async {
+    try {
+      await withLoading(() async {
+        final updatedService = await _serviceRepository.completeService(id, userType);
+        final index = services.indexWhere((s) => s.id == id);
+        if (index != -1) {
+          services[index] = updatedService;
+          services.refresh();
+        }
+      }).catchError((e) {
+        handleError(e, 'Erro ao concluir serviço');
+        return null;
+      });
+    } catch (e) {
+      handleError(e, 'Erro ao concluir serviço');
+      rethrow;
+    }
+  }
+
+  Future<void> cancelService(int id, String userType, String? reason) async {
+    try {
+      await withLoading(() async {
+        final updatedService = await _serviceRepository.cancelService(id, userType, reason);
+        final index = services.indexWhere((s) => s.id == id);
+        if (index != -1) {
+          services[index] = updatedService;
+          services.refresh();
+        }
+      }).catchError((e) {
+        handleError(e, 'Erro ao cancelar serviço');
+        return null;
+      });
+    } catch (e) {
+      handleError(e, 'Erro ao cancelar serviço');
       rethrow;
     }
   }

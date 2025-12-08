@@ -24,7 +24,7 @@ class _PhotoPickerWidgetState extends State<PhotoPickerWidget> {
         maxHeight: 1080,
         imageQuality: 85,
       );
-      
+
       if (image != null) {
         setState(() {
           if (_selectedImages.length < 5) {
@@ -73,14 +73,10 @@ class _PhotoPickerWidgetState extends State<PhotoPickerWidget> {
       children: [
         const Text(
           'Fotos (Opcional - até 5)',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: ConsColors.blackText,
-          ),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ConsColors.blackText),
         ),
         const SizedBox(height: 8),
-        
+
         if (_selectedImages.isNotEmpty)
           SizedBox(
             height: 100,
@@ -95,10 +91,7 @@ class _PhotoPickerWidgetState extends State<PhotoPickerWidget> {
                       margin: const EdgeInsets.only(right: 8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        image: DecorationImage(
-                          image: FileImage(_selectedImages[index]),
-                          fit: BoxFit.cover,
-                        ),
+                        image: DecorationImage(image: FileImage(_selectedImages[index]), fit: BoxFit.cover),
                       ),
                     ),
                     Positioned(
@@ -108,15 +101,8 @@ class _PhotoPickerWidgetState extends State<PhotoPickerWidget> {
                         onTap: () => _removeImage(index),
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: ConsColors.error,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: ConsColors.white,
-                          ),
+                          decoration: const BoxDecoration(color: ConsColors.error, shape: BoxShape.circle),
+                          child: const Icon(Icons.close, size: 16, color: ConsColors.white),
                         ),
                       ),
                     ),
@@ -125,7 +111,7 @@ class _PhotoPickerWidgetState extends State<PhotoPickerWidget> {
               },
             ),
           ),
-        
+
         if (_selectedImages.length < 5)
           GestureDetector(
             onTap: _pickImage,
@@ -136,29 +122,15 @@ class _PhotoPickerWidgetState extends State<PhotoPickerWidget> {
               decoration: BoxDecoration(
                 color: ConsColors.lightGray,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: ConsColors.gray,
-                  style: BorderStyle.solid,
-                  width: 1,
-                ),
+                border: Border.all(color: ConsColors.gray, style: BorderStyle.solid, width: 1),
               ),
               child: const Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.add_a_photo,
-                      size: 40,
-                      color: ConsColors.gray,
-                    ),
+                    Icon(Icons.add_a_photo, size: 40, color: ConsColors.gray),
                     SizedBox(height: 8),
-                    Text(
-                      'Toque para adicionar foto',
-                      style: TextStyle(
-                        color: ConsColors.gray,
-                        fontSize: 14,
-                      ),
-                    ),
+                    Text('Toque para adicionar foto', style: TextStyle(color: ConsColors.gray, fontSize: 14)),
                   ],
                 ),
               ),

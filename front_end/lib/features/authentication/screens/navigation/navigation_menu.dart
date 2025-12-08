@@ -3,6 +3,8 @@ import 'package:front_end/features/authentication/screens/search/search_page.dar
 import 'package:front_end/features/authentication/screens/services/service_page.dart';
 import 'package:front_end/features/authentication/screens/profilemenu/profile_page.dart';
 import 'package:front_end/features/authentication/screens/open_orders/open_orders_page.dart';
+import 'package:front_end/features/provider/screens/provider_orders_page.dart';
+import 'package:front_end/features/provider/screens/provider_search_page.dart';
 import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:front_end/features/home/controllers/home_controller.dart';
 import 'package:front_end/utils/theme/app_colors.dart';
@@ -20,16 +22,13 @@ class NavigationMenu extends StatelessWidget {
     final controller = Get.put(NavigationController());
     Get.find<HomeController>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Scaffold(
       bottomNavigationBar: Obx(
         () => Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkBackground : AppColors.white,
-            border: Border(top: BorderSide(
-              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              width: 1,
-            )),
+            border: Border(top: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder, width: 1)),
           ),
           child: NavigationBar(
             height: 70,
@@ -37,9 +36,7 @@ class NavigationMenu extends StatelessWidget {
             selectedIndex: controller.selectedIndex.value,
             onDestinationSelected: (index) => controller.selectedIndex.value = index,
             backgroundColor: Colors.transparent,
-            indicatorColor: isDark 
-              ? AppColors.darkPrimary.withOpacity(0.15)
-              : AppColors.lightPrimary.withOpacity(0.15),
+            indicatorColor: isDark ? AppColors.darkPrimary.withOpacity(0.15) : AppColors.lightPrimary.withOpacity(0.15),
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: controller.getDestinations(isDark),
           ),
@@ -56,21 +53,11 @@ class NavigationController extends GetxController {
 
   List<Widget> get screens {
     final userType = authController.user.value?.tipo;
-    
+
     if (userType == 'prestador') {
-      return [
-        const HomePage(),
-        const SearchScreen(),
-        const OpenOrdersPage(),
-        const ProfileScreen(),
-      ];
+      return [const HomePage(), const ProviderSearchPage(), const ProviderOrdersPage(), const ProfileScreen()];
     } else {
-      return [
-        const HomePage(),
-        const SearchScreen(),
-        const ServicePage(),
-        const ProfileScreen(),
-      ];
+      return [const HomePage(), const SearchScreen(), const ServicePage(), const ProfileScreen()];
     }
   }
 
@@ -78,7 +65,7 @@ class NavigationController extends GetxController {
     final userType = authController.user.value?.tipo;
     final inactiveColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextTertiary;
     final activeColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
-    
+
     if (userType == 'prestador') {
       return [
         NavigationDestination(

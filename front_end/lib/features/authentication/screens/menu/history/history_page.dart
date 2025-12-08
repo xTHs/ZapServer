@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:front_end/utils/constants/colors.dart';
+import '../../../../../core/design_system/design_system.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'widgets/history_list.dart';
 
@@ -9,21 +9,8 @@ class HistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ConsColors.background,
-      appBar: AppBar(
-        backgroundColor: ConsColors.primary,
-        title: const Text(
-          TTexts.history,
-          style: TextStyle(
-            color: ConsColors.blackText,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: ConsColors.blackText),
-      ),
-      body: const SafeArea(
-        child: HistoryList(),
-      ),
+      appBar: ZapAppBar(title: TTexts.history),
+      body: const SafeArea(child: HistoryList()),
     );
   }
 }

@@ -26,10 +26,7 @@ class RoundedContainer extends BaseWidget {
       height: height,
       width: width,
       padding: padding,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
-      ),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
       child: child,
     );
   }

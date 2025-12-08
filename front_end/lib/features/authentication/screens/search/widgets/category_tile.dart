@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../common/widgets/base_tile.dart';
 
 class CategoryTile extends StatelessWidget {
-  const CategoryTile({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.onTap,
-  });
+  const CategoryTile({super.key, required this.icon, required this.title, this.onTap});
 
   final IconData icon;
   final String title;
@@ -15,10 +10,6 @@ class CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BaseTile(
-      icon: icon,
-      title: title,
-      onTap: onTap,
-    );
+    return BaseTile(icon: icon, title: title, onTap: onTap);
   }
 }

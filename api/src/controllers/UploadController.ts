@@ -1,19 +1,19 @@
-import { Request, Response } from 'express';
+import { Response, NextFunction } from 'express';
 import multer from 'multer';
 import { UploadService } from '@/services/UploadService';
 import { AuthRequest } from '@/middlewares/auth';
+import { ValidationError } from '@/shared/errors';
+import { successResponse } from '@/utils/response';
 
-// Secure memory storage with comprehensive validation
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB
-    files: 5, // Max 5 files per request
-    fieldSize: 1024 * 1024, // 1MB field size
+    fileSize: 5 * 1024 * 1024,
+    files: 5,
+    fieldSize: 1024 * 1024,
   },
   fileFilter: (req, file, cb) => {
     try {
-      // Validate MIME type
       const allowedMimes = [
         'image/jpeg',
         'image/png',
@@ -25,18 +25,11 @@ const upload = multer({
         return cb(new Error('File type not allowed'));
       }
 
-      // Validate filename for path traversal
       const filename = file.originalname;
-      if (
-        !filename ||
-        filename.includes('..') ||
-        filename.includes('/') ||
-        filename.includes('\\')
-      ) {
+      if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
         return cb(new Error('Invalid filename'));
       }
 
-      // Validate file extension
       const allowedExts = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf'];
       const ext = filename.toLowerCase().substring(filename.lastIndexOf('.'));
       if (!allowedExts.includes(ext)) {
@@ -60,12 +53,10 @@ export class UploadController {
 
     const magicBytes = buffer.slice(0, 8);
 
-    // JPEG: FF D8 FF
     if (mimetype === 'image/jpeg') {
       return magicBytes[0] === 0xff && magicBytes[1] === 0xd8 && magicBytes[2] === 0xff;
     }
 
-    // PNG: 89 50 4E 47 0D 0A 1A 0A
     if (mimetype === 'image/png') {
       return (
         magicBytes[0] === 0x89 &&
@@ -75,7 +66,6 @@ export class UploadController {
       );
     }
 
-    // GIF: 47 49 46 38
     if (mimetype === 'image/gif') {
       return (
         magicBytes[0] === 0x47 &&
@@ -85,7 +75,6 @@ export class UploadController {
       );
     }
 
-    // WebP: 52 49 46 46 ... 57 45 42 50
     if (mimetype === 'image/webp') {
       return (
         magicBytes[0] === 0x52 &&
@@ -95,7 +84,6 @@ export class UploadController {
       );
     }
 
-    // PDF: 25 50 44 46
     if (mimetype === 'application/pdf') {
       return (
         magicBytes[0] === 0x25 &&
@@ -108,124 +96,67 @@ export class UploadController {
     return false;
   }
 
-  uploadFiles = async (req: AuthRequest, res: Response) => {
+  uploadFiles = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const files = req.files as any[];
       const serviceId = parseInt(req.body.service_id);
 
-      // Validate inputs
       if (!files || files.length === 0) {
-        return res.status(400).json({
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'No files provided',
-          },
-        });
+        throw new ValidationError('No files provided');
       }
 
       if (!serviceId || isNaN(serviceId)) {
-        return res.status(400).json({
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Valid service ID required',
-          },
-        });
+        throw new ValidationError('Valid service ID required');
       }
 
-      // Process files sequentially to avoid memory issues
       const results = [];
       for (const file of files) {
-        try {
-          // Validate file magic bytes
-          if (!this.validateFileMagicBytes(file.buffer, file.mimetype)) {
-            return res.status(400).json({
-              error: {
-                code: 'INVALID_FILE_TYPE',
-                message: `File ${file.originalname} has invalid content type`,
-              },
-            });
-          }
-
-          const result = await this.uploadService.uploadFile(
-            file.buffer,
-            file.originalname,
-            serviceId,
-            req.user!.id
-          );
-          results.push(result);
-        } catch (fileError: any) {
-          return res.status(400).json({
-            error: {
-              code: 'FILE_UPLOAD_ERROR',
-              message: `Failed to upload ${file.originalname}: ${fileError.message}`,
-            },
-          });
+        if (!this.validateFileMagicBytes(file.buffer, file.mimetype)) {
+          throw new ValidationError(`File ${file.originalname} has invalid content type`);
         }
+
+        const result = await this.uploadService.uploadFile(
+          file.buffer,
+          file.originalname,
+          serviceId,
+          req.user!.id
+        );
+        results.push(result);
       }
 
-      res.status(201).json({
-        message: 'Files uploaded successfully',
-        files: results,
-      });
-    } catch (error: any) {
-      res.status(500).json({
-        error: {
-          code: 'UPLOAD_ERROR',
-          message: 'Upload failed',
-        },
-      });
+      res.status(201).json(successResponse({ files: results }));
+    } catch (error) {
+      next(error);
     }
   };
 
-  getServiceFiles = async (req: AuthRequest, res: Response) => {
+  getServiceFiles = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const serviceId = parseInt(req.params.serviceId);
-      const userId = req.user!.id;
 
       if (!serviceId || isNaN(serviceId)) {
-        return res.status(400).json({
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Valid service ID required',
-          },
-        });
+        throw new ValidationError('Valid service ID required');
       }
 
       const files = await this.uploadService.getServiceFiles(serviceId);
-      res.json(files);
-    } catch (error: any) {
-      res.status(500).json({
-        error: {
-          code: 'SERVICE_ERROR',
-          message: 'Failed to retrieve files',
-        },
-      });
+      res.json(successResponse({ files }));
+    } catch (error) {
+      next(error);
     }
   };
 
-  deleteFile = async (req: AuthRequest, res: Response) => {
+  deleteFile = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const fileId = req.params.fileId;
 
       if (!fileId || typeof fileId !== 'string') {
-        return res.status(400).json({
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Valid file ID required',
-          },
-        });
+        throw new ValidationError('Valid file ID required');
       }
 
       await this.uploadService.deleteFile(fileId, req.user!.id);
       res.status(204).send();
-    } catch (error: any) {
-      const statusCode = error.message.includes('not found') ? 404 : 500;
-      res.status(statusCode).json({
-        error: {
-          code: statusCode === 404 ? 'RESOURCE_NOT_FOUND' : 'DELETE_ERROR',
-          message: statusCode === 404 ? 'File not found' : 'Failed to delete file',
-        },
-      });
+    } catch (error) {
+      next(error);
     }
   };
 }

@@ -17,7 +17,7 @@ class TTextTheme {
     bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.normal, color: Color(0xFF111827)),
     bodySmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF4B5563)),
 
-    labelLarge: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Color(0xFF111827)), 
+    labelLarge: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Color(0xFF111827)),
     labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Color(0xFF4B5563)),
   );
 
@@ -34,8 +34,7 @@ class TTextTheme {
     bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.normal, color: Color(0xFFF9FAFB)),
     bodySmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF9CA3AF)),
 
-    labelLarge: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Color(0xFFF9FAFB)), 
+    labelLarge: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Color(0xFFF9FAFB)),
     labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Color(0xFF9CA3AF)),
   );
 }
-

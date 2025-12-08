@@ -42,12 +42,12 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
     } catch (e) {
       // Controller não encontrado, não faz nada
     }
-    
+
     // Carregar categorias se estiver vazio
     if (homeController.categories.isEmpty) {
       homeController.loadCategories();
     }
-    
+
     // Se está editando, preencher os campos
     if (widget.serviceToEdit != null) {
       final service = widget.serviceToEdit!;
@@ -62,9 +62,7 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
     } else if (widget.preselectedCategory != null) {
       _selectedCategoryName = widget.preselectedCategory;
       // Encontrar o ID da categoria correspondente
-      final category = homeController.categories.firstWhereOrNull(
-        (cat) => cat.nome == widget.preselectedCategory,
-      );
+      final category = homeController.categories.firstWhereOrNull((cat) => cat.nome == widget.preselectedCategory);
       _selectedCategoryId = category?.id;
     }
   }
@@ -126,9 +124,7 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
             controller: _descriptionController,
             maxLines: 4,
             style: const TextStyle(color: ConsColors.blackText),
-            decoration: const InputDecoration(
-              labelText: TTexts.descriptionService,
-            ),
+            decoration: const InputDecoration(labelText: TTexts.descriptionService),
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return TTexts.descriptionRequired;
@@ -138,29 +134,26 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
           ),
           const SizedBox(height: 16),
 
-          Obx(() => DropdownButtonFormField<int>(
-            value: _selectedCategoryId,
-            decoration: const InputDecoration(
-              labelText: TTexts.category,
+          Obx(
+            () => DropdownButtonFormField<int>(
+              value: _selectedCategoryId,
+              decoration: const InputDecoration(labelText: TTexts.category),
+              items: homeController.categories.map((category) {
+                return DropdownMenuItem<int>(value: category.id, child: Text(category.nome));
+              }).toList(),
+              onChanged: (value) {
+                setState(() {
+                  _selectedCategoryId = value;
+                });
+              },
+              validator: (value) {
+                if (value == null) {
+                  return TTexts.categoryRequired;
+                }
+                return null;
+              },
             ),
-            items: homeController.categories.map((category) {
-              return DropdownMenuItem<int>(
-                value: category.id,
-                child: Text(category.nome),
-              );
-            }).toList(),
-            onChanged: (value) {
-              setState(() {
-                _selectedCategoryId = value;
-              });
-            },
-            validator: (value) {
-              if (value == null) {
-                return TTexts.categoryRequired;
-              }
-              return null;
-            },
-          )),
+          ),
           const SizedBox(height: 16),
 
           CustomTextField(
@@ -199,14 +192,9 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Localização do Serviço',
-                        style: TextStyle(fontWeight: FontWeight.w500),
-                      ),
+                      const Text('Localização do Serviço', style: TextStyle(fontWeight: FontWeight.w500)),
                       Text(
-                        _locationEnabled 
-                            ? 'Localização capturada ✓' 
-                            : 'Opcional - para clientes próximos',
+                        _locationEnabled ? 'Localização capturada ✓' : 'Opcional - para clientes próximos',
                         style: TextStyle(
                           fontSize: 12,
                           color: _locationEnabled ? ConsColors.success : ConsColors.greyShade600,
@@ -215,10 +203,7 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
                     ],
                   ),
                 ),
-                Switch(
-                  value: _locationEnabled,
-                  onChanged: (value) => _toggleLocation(),
-                ),
+                Switch(value: _locationEnabled, onChanged: (value) => _toggleLocation()),
               ],
             ),
           ),
@@ -231,48 +216,50 @@ class _MakeServiceFormState extends State<MakeServiceForm> {
             final controller = Get.find<ServiceController>();
             return CustomButton(
               text: widget.serviceToEdit != null ? 'Atualizar Serviço' : TTexts.publishService,
-              onPressed: controller.isCreating.value ? null : () async {
-                if (_formKey.currentState!.validate()) {
-                  double? precoEstimado;
-                  if (_priceController.text.isNotEmpty) {
-                    precoEstimado = double.tryParse(_priceController.text.replaceAll(',', '.'));
-                  }
-                  
-                  if (widget.serviceToEdit != null) {
-                    // Editar serviço existente
-                    final serviceData = {
-                      'titulo': _titleController.text.trim(),
-                      'descricao': _descriptionController.text.trim(),
-                      'categoria_id': _selectedCategoryId!,
-                      'endereco_texto': _addressController.text.trim(),
-                      'latitude': _latitude,
-                      'longitude': _longitude,
-                      'preco_estimado': precoEstimado,
-                    };
-                    await controller.updateService(widget.serviceToEdit!['id'], serviceData);
-                    Get.offAllNamed('/navigation');
-                    Future.delayed(const Duration(milliseconds: 100), () {
-                      try {
-                        final navController = Get.find<NavigationController>();
-                        navController.selectedIndex.value = 2;
-                      } catch (e) {
-                        print('Erro ao mudar aba: $e');
+              onPressed: controller.isCreating.value
+                  ? null
+                  : () async {
+                      if (_formKey.currentState!.validate()) {
+                        double? precoEstimado;
+                        if (_priceController.text.isNotEmpty) {
+                          precoEstimado = double.tryParse(_priceController.text.replaceAll(',', '.'));
+                        }
+
+                        if (widget.serviceToEdit != null) {
+                          // Editar serviço existente
+                          final serviceData = {
+                            'titulo': _titleController.text.trim(),
+                            'descricao': _descriptionController.text.trim(),
+                            'categoria_id': _selectedCategoryId!,
+                            'endereco_texto': _addressController.text.trim(),
+                            'latitude': _latitude,
+                            'longitude': _longitude,
+                            'preco_estimado': precoEstimado,
+                          };
+                          await controller.updateService(widget.serviceToEdit!['id'], serviceData);
+                          Get.offAllNamed('/navigation');
+                          Future.delayed(const Duration(milliseconds: 100), () {
+                            try {
+                              final navController = Get.find<NavigationController>();
+                              navController.selectedIndex.value = 2;
+                            } catch (e) {
+                              print('Erro ao mudar aba: $e');
+                            }
+                          });
+                        } else {
+                          // Criar novo serviço
+                          await controller.createService(
+                            titulo: _titleController.text.trim(),
+                            descricao: _descriptionController.text.trim(),
+                            categoriaId: _selectedCategoryId!,
+                            enderecoTexto: _addressController.text.trim(),
+                            latitude: _latitude,
+                            longitude: _longitude,
+                            precoEstimado: precoEstimado,
+                          );
+                        }
                       }
-                    });
-                  } else {
-                    // Criar novo serviço
-                    await controller.createService(
-                      titulo: _titleController.text.trim(),
-                      descricao: _descriptionController.text.trim(),
-                      categoriaId: _selectedCategoryId!,
-                      enderecoTexto: _addressController.text.trim(),
-                      latitude: _latitude,
-                      longitude: _longitude,
-                      precoEstimado: precoEstimado,
-                    );
-                  }
-                }
-              },
+                    },
             );
           }),
         ],

@@ -41,16 +41,13 @@ class _EditPhoneFormState extends State<EditPhoneForm> {
             },
           ),
           const SizedBox(height: 32),
-          
+
           CustomButton(
             text: TTexts.saveChanges,
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(TTexts.phoneUpdatedSuccessfully),
-                    backgroundColor: ConsColors.primary,
-                  ),
+                  const SnackBar(content: Text(TTexts.phoneUpdatedSuccessfully), backgroundColor: ConsColors.primary),
                 );
                 Navigator.pop(context);
               }

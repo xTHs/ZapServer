@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:front_end/utils/theme/app_colors.dart';
 
 class PromoBanner extends StatelessWidget {
-  const PromoBanner({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-  });
+  const PromoBanner({super.key, required this.title, required this.subtitle, this.onTap});
 
   final String title;
   final String subtitle;
@@ -36,10 +31,7 @@ class PromoBanner extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(
-                color: primary.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: primary.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
               child: Icon(Icons.work_outline, color: primary, size: 28),
             ),
             const SizedBox(width: 16),
@@ -49,20 +41,10 @@ class PromoBanner extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: textPrimary,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: textPrimary),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: textSecondary,
-                    ),
-                  ),
+                  Text(subtitle, style: TextStyle(fontSize: 13, color: textSecondary)),
                 ],
               ),
             ),

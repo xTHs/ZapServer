@@ -13,25 +13,16 @@ class MakeServicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final serviceToEdit = Get.arguments;
     final isEditing = serviceToEdit != null;
-    
+
     return Scaffold(
-      backgroundColor: ConsColors.background,
       appBar: AppBar(
-        backgroundColor: ConsColors.primary,
         title: Text(
           isEditing ? 'Editar Pedido' : TTexts.createService,
-          style: const TextStyle(
-            color: ConsColors.blackText,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        iconTheme: const IconThemeData(color: ConsColors.blackText),
       ),
       body: SafeArea(
-        child: MakeServiceForm(
-          preselectedCategory: preselectedCategory,
-          serviceToEdit: serviceToEdit,
-        ),
+        child: MakeServiceForm(preselectedCategory: preselectedCategory, serviceToEdit: serviceToEdit),
       ),
     );
   }

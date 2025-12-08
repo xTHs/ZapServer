@@ -37,11 +37,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
           padding: EdgeInsets.all(16.0),
           child: Row(
             children: [
-              SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+              SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
               SizedBox(width: 12),
               Text('Verificando API...'),
             ],
@@ -81,11 +77,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: _checkApiStatus,
-                  iconSize: 20,
-                ),
+                IconButton(icon: const Icon(Icons.refresh), onPressed: _checkApiStatus, iconSize: 20),
               ],
             ),
             if (!isConnected) ...[

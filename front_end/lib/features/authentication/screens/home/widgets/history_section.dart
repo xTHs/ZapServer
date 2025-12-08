@@ -15,41 +15,32 @@ class HistorySection extends StatelessWidget {
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
 
-    return Obx(() => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          TTexts.history,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: textPrimary,
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            TTexts.history,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: textPrimary),
           ),
-        ),
-        const SizedBox(height: 14),
-        homeController.userHistory.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(
-                    'Você ainda não possui histórico de serviços',
-                    style: TextStyle(color: textSecondary),
+          const SizedBox(height: 14),
+          homeController.userHistory.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('Você ainda não possui histórico de serviços', style: TextStyle(color: textSecondary)),
                   ),
+                )
+              : Column(
+                  children: homeController.userHistory.take(3).map((service) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: HistoryTile(title: service.titulo, description: service.descricao, onTap: () {}),
+                    );
+                  }).toList(),
                 ),
-              )
-            : Column(
-                children: homeController.userHistory.take(3).map((service) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: HistoryTile(
-                      title: service.titulo,
-                      description: service.descricao,
-                      onTap: () {},
-                    ),
-                  );
-                }).toList(),
-              ),
-      ],
-    ));
+        ],
+      ),
+    );
   }
 }

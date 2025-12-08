@@ -1,141 +1,73 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '@/services/AuthService';
 import { AuthRequest } from '@/middlewares/auth';
 import { logger } from '@/utils/logger';
-
-class AuthControllerError extends Error {
-  constructor(
-    message: string,
-    public _code: string,
-    public _statusCode: number = 400
-  ) {
-    super(message);
-    this.name = 'AuthControllerError';
-  }
-}
+import { successResponse } from '@/utils/response';
 
 export class AuthController {
   private authService = new AuthService();
 
-  register = async (req: Request, res: Response) => {
+  register = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      // Validate required fields
-      const { nome, email, telefone, senha, tipo } = req.body;
-      if (!nome || !email || !telefone || !senha || !tipo) {
-        throw new AuthControllerError('All fields are required', 'MISSING_FIELDS');
-      }
-
       const result = await this.authService.register(req.body);
-
-      logger.info('User registered successfully', { email, tipo });
-      res.status(201).json(result);
-    } catch (error: any) {
-      logger.error('Registration failed', { error: error.message, email: req.body?.email });
-
-      const statusCode = error.statusCode || (error.message.includes('already exists') ? 409 : 400);
-      res.status(statusCode).json({
-        error: {
-          code: error.code || 'REGISTRATION_ERROR',
-          message: error.message || 'Registration failed',
-        },
-      });
+      logger.info('User registered', { email: req.body.email });
+      res.status(201).json(successResponse(result));
+    } catch (error) {
+      next(error);
     }
   };
 
-  login = async (req: Request, res: Response) => {
+  login = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { email, senha } = req.body;
-
-      if (!email || !senha) {
-        throw new AuthControllerError(
-          'Email and password are required',
-          'MISSING_CREDENTIALS',
-          400
-        );
-      }
-
-      const result = await this.authService.login(email, senha);
-
-      logger.info('User logged in successfully', { email });
-      res.json(result);
-    } catch (error: any) {
-      logger.warn('Login failed', { error: error.message, email: req.body?.email });
-
-      res.status(401).json({
-        error: {
-          code: 'UNAUTHORIZED',
-          message: 'Invalid credentials',
-        },
-      });
+      const result = await this.authService.login(req.body.email, req.body.senha);
+      logger.info('User logged in', { email: req.body.email });
+      res.json(successResponse(result));
+    } catch (error) {
+      next(error);
     }
   };
 
-  refresh = async (req: Request, res: Response) => {
+  refresh = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { refreshToken } = req.body;
-
-      if (!refreshToken) {
-        throw new AuthControllerError('Refresh token is required', 'MISSING_REFRESH_TOKEN', 400);
-      }
-
-      const result = await this.authService.refresh(refreshToken);
-      res.json(result);
-    } catch (error: any) {
-      logger.warn('Token refresh failed', { error: error.message });
-
-      res.status(401).json({
-        error: {
-          code: 'UNAUTHORIZED',
-          message: 'Invalid or expired refresh token',
-        },
-      });
+      const result = await this.authService.refresh(req.body.refreshToken);
+      res.json(successResponse(result));
+    } catch (error) {
+      next(error);
     }
   };
 
-  logout = async (req: AuthRequest, res: Response) => {
+  logout = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization?.replace('Bearer ', '');
-
-      if (!token) {
-        throw new AuthControllerError('Authorization token is required', 'MISSING_TOKEN');
-      }
-
+      const token = req.headers.authorization?.replace('Bearer ', '') || '';
       await this.authService.logout(req.user!.id, token);
-
-      logger.info('User logged out successfully', { userId: req.user!.id });
+      logger.info('User logged out', { userId: req.user!.id });
       res.status(204).send();
-    } catch (error: any) {
-      logger.error('Logout failed', { error: error.message, userId: req.user?.id });
-
-      res.status(400).json({
-        error: {
-          code: 'LOGOUT_ERROR',
-          message: 'Logout failed',
-        },
-      });
+    } catch (error) {
+      next(error);
     }
   };
 
-  me = async (req: AuthRequest, res: Response) => {
+  me = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      if (!req.user) {
-        throw new AuthControllerError('User not found in request', 'USER_NOT_FOUND', 401);
+      const { id, nome, tipo, email } = req.user as any;
+      res.json(successResponse({ id, nome, tipo, email }));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  switchProfile = async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const { tipo } = req.body;
+      if (!tipo || !['cliente', 'prestador'].includes(tipo)) {
+        return res.status(400).json({ error: 'Invalid tipo' });
       }
 
-      // Return user info without sensitive data (email removed for security)
-      const { id, nome, tipo, createdAt } = req.user as any;
-      res.json({
-        user: { id, nome, tipo, createdAt },
-      });
-    } catch (error: any) {
-      logger.error('Failed to get user info', { error: error.message, userId: req.user?.id });
-
-      res.status(500).json({
-        error: {
-          code: 'USER_INFO_ERROR',
-          message: 'Failed to retrieve user information',
-        },
-      });
+      const result = await this.authService.switchProfile(req.user!.id, tipo);
+      logger.info('User switched profile', { userId: req.user!.id, tipo });
+      res.json(successResponse(result));
+    } catch (error) {
+      next(error);
     }
   };
 }

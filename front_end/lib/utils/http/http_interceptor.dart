@@ -15,7 +15,7 @@ class HttpInterceptor {
         if (refreshToken != null) {
           // Tentar renovar o token
           await _authService.refreshToken();
-          
+
           // Reenviar a requisição original com o novo token
           // Nota: Isso seria mais complexo em uma implementação real
           // Aqui apenas retornamos a resposta original
@@ -27,15 +27,12 @@ class HttpInterceptor {
         Get.offAllNamed('/login');
       }
     }
-    
+
     return response;
   }
 
   static Future<Map<String, String>> getAuthHeaders() async {
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
+    final headers = <String, String>{'Content-Type': 'application/json', 'Accept': 'application/json'};
 
     final token = _storage.read('access_token');
     if (token != null) {
