@@ -11,18 +11,15 @@ class AuthService {
   // Login
   Future<AuthResponseModel> login(LoginRequest request) async {
     try {
-      final data = await _apiClient.post<Map<String, dynamic>>(
-        '/auth/login',
-        body: request.toJson(),
-      );
+      final data = await _apiClient.post<Map<String, dynamic>>('/auth/login', body: request.toJson());
 
       final authResponse = AuthResponseModel.fromJson(data);
-      
+
       // Salvar tokens no storage
       await _storage.write(ApiConstants.accessTokenKey, authResponse.accessToken);
       await _storage.write(ApiConstants.refreshTokenKey, authResponse.refreshToken);
       await _storage.write(ApiConstants.userDataKey, authResponse.user.toJson());
-      
+
       return authResponse;
     } catch (e) {
       throw Exception('Erro ao fazer login: $e');
@@ -32,18 +29,15 @@ class AuthService {
   // Registro
   Future<AuthResponseModel> register(RegisterRequest request) async {
     try {
-      final data = await _apiClient.post<Map<String, dynamic>>(
-        '/auth/register',
-        body: request.toJson(),
-      );
+      final data = await _apiClient.post<Map<String, dynamic>>('/auth/register', body: request.toJson());
 
       final authResponse = AuthResponseModel.fromJson(data);
-      
+
       // Salvar tokens no storage
       await _storage.write(ApiConstants.accessTokenKey, authResponse.accessToken);
       await _storage.write(ApiConstants.refreshTokenKey, authResponse.refreshToken);
       await _storage.write(ApiConstants.userDataKey, authResponse.user.toJson());
-      
+
       return authResponse;
     } catch (e) {
       throw Exception('Erro ao registrar: $e');
@@ -58,18 +52,15 @@ class AuthService {
         throw Exception('Token de refresh não encontrado');
       }
 
-      final data = await _apiClient.post<Map<String, dynamic>>(
-        '/auth/refresh',
-        body: {'refreshToken': refreshToken},
-      );
+      final data = await _apiClient.post<Map<String, dynamic>>('/auth/refresh', body: {'refreshToken': refreshToken});
 
       final authResponse = AuthResponseModel.fromJson(data);
-      
+
       // Atualizar tokens no storage
       await _storage.write(ApiConstants.accessTokenKey, authResponse.accessToken);
       await _storage.write(ApiConstants.refreshTokenKey, authResponse.refreshToken);
       await _storage.write(ApiConstants.userDataKey, authResponse.user.toJson());
-      
+
       return authResponse;
     } catch (e) {
       throw Exception('Erro ao renovar token: $e');
@@ -109,16 +100,13 @@ class AuthService {
   // Obter dados do usuário da API
   Future<UserModel> getMe() async {
     try {
-      final data = await _apiClient.get<Map<String, dynamic>>(
-        '/auth/me',
-        requiresAuth: true,
-      );
+      final data = await _apiClient.get<Map<String, dynamic>>('/auth/me', requiresAuth: true);
 
       final user = UserModel.fromJson(data['user']);
-      
+
       // Atualizar dados locais
       await _storage.write(ApiConstants.userDataKey, user.toJson());
-      
+
       return user;
     } catch (e) {
       throw Exception('Erro ao obter dados do usuário: $e');

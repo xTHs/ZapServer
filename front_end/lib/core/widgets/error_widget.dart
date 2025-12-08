@@ -3,12 +3,7 @@ import '../../utils/constants/colors.dart';
 import '../widgets/base_widget.dart';
 
 class ErrorDisplayWidget extends BaseWidget {
-  const ErrorDisplayWidget({
-    super.key,
-    required this.message,
-    this.onRetry,
-    this.icon = Icons.error_outline,
-  });
+  const ErrorDisplayWidget({super.key, required this.message, this.onRetry, this.icon = Icons.error_outline});
 
   final String message;
   final VoidCallback? onRetry;
@@ -22,27 +17,18 @@ class ErrorDisplayWidget extends BaseWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 64,
-              color: ConsColors.red,
-            ),
+            Icon(icon, size: 64, color: ConsColors.red),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                color: ConsColors.blackText,
-              ),
+              style: const TextStyle(fontSize: 16, color: ConsColors.blackText),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: onRetry,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ConsColors.primary,
-                ),
+                style: ElevatedButton.styleFrom(backgroundColor: ConsColors.primary),
                 child: const Text('Tentar Novamente'),
               ),
             ],

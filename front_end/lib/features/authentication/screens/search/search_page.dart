@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../core/design_system/design_system.dart';
 import 'package:front_end/common/widgets/search_bar/custom_search_bar.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
 import 'package:front_end/features/services/controllers/service_controller.dart';
@@ -18,7 +19,7 @@ class SearchScreen extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+          padding: const EdgeInsets.fromLTRB(ZapSpacing.l, 12, ZapSpacing.l, ZapSpacing.l),
           children: [
             CustomSearchBar(
               hintText: TTexts.searchServices,
@@ -30,10 +31,10 @@ class SearchScreen extends StatelessWidget {
                 }
               },
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: ZapSpacing.l),
 
             const RecommendedSection(),
-            const SizedBox(height: 28),
+            const SizedBox(height: ZapSpacing.l),
 
             const AllCategoriesSection(),
 
@@ -44,5 +45,3 @@ class SearchScreen extends StatelessWidget {
     );
   }
 }
-
-

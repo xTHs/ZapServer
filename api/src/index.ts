@@ -1,12 +1,9 @@
 import 'reflect-metadata';
 import 'dotenv/config';
-import { validateEnvVars } from '@/utils/validation';
-import { validateEnvironment } from '@/config/env-validator';
+import { validateAndGetEnv } from '@/shared/config/env';
 
-// Validate environment variables on startup
 try {
-  validateEnvVars();
-  validateEnvironment(); // Additional security validation
+  validateAndGetEnv();
 } catch (error) {
   console.error('Environment validation failed:', error);
   process.exit(1);
@@ -105,10 +102,9 @@ app.use(auditLog);
 app.use(sanitizeInput);
 app.use(generateCsrfToken);
 
-// Health check (no rate limit)
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
+import { healthCheck } from '@/middlewares/healthCheck';
+
+app.get('/health', healthCheck);
 
 // Apply rate limit only to API routes
 app.use('/api/v1', generalRateLimit);
@@ -157,10 +153,11 @@ async function bootstrap() {
     }
 
     // Start server
-    server.listen(PORT, () => {
+    server.listen(Number(PORT), '0.0.0.0', () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`API Documentation: http://localhost:${PORT}/docs`);
       console.log(`Health check: http://localhost:${PORT}/health`);
+      console.log(`Network access: http://192.168.100.82:${PORT}`);
     });
   } catch (error) {
     console.error('Failed to start server:', error);

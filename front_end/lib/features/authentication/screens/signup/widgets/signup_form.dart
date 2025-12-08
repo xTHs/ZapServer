@@ -76,7 +76,7 @@ class _SignUpFormState extends State<SignUpForm> {
   void _toggleLocation() async {
     if (!_locationEnabled) {
       final locationData = await LocationHelper.getLocationData();
-      if (locationData != null) {
+      if (locationData != null && mounted) {
         setState(() {
           _latitude = locationData['latitude'];
           _longitude = locationData['longitude'];
@@ -90,11 +90,13 @@ class _SignUpFormState extends State<SignUpForm> {
         );
       }
     } else {
-      setState(() {
-        _latitude = null;
-        _longitude = null;
-        _locationEnabled = false;
-      });
+      if (mounted) {
+        setState(() {
+          _latitude = null;
+          _longitude = null;
+          _locationEnabled = false;
+        });
+      }
     }
   }
 
@@ -218,28 +220,16 @@ class _SignUpFormState extends State<SignUpForm> {
                     children: [
                       Text(
                         'Compartilhar Localização',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          color: textPrimary,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.w500, color: textPrimary),
                       ),
                       Text(
-                        _locationEnabled 
-                            ? 'Localização capturada ✓' 
-                            : 'Opcional - para encontrar serviços próximos',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _locationEnabled ? AppColors.success : textSecondary,
-                        ),
+                        _locationEnabled ? 'Localização capturada ✓' : 'Opcional - para encontrar serviços próximos',
+                        style: TextStyle(fontSize: 12, color: _locationEnabled ? AppColors.success : textSecondary),
                       ),
                     ],
                   ),
                 ),
-                Switch(
-                  value: _locationEnabled,
-                  onChanged: (value) => _toggleLocation(),
-                  activeColor: primary,
-                ),
+                Switch(value: _locationEnabled, onChanged: (value) => _toggleLocation(), activeColor: primary),
               ],
             ),
           ),
@@ -272,11 +262,7 @@ class _SignUpFormState extends State<SignUpForm> {
                       ),
                       TextSpan(
                         text: TTexts.privacyPolicy,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: primary,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: TextStyle(fontSize: 13, color: primary, decoration: TextDecoration.underline),
                       ),
                       TextSpan(
                         text: ' ${TTexts.and} ',
@@ -284,11 +270,7 @@ class _SignUpFormState extends State<SignUpForm> {
                       ),
                       TextSpan(
                         text: TTexts.termsOfUse,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: primary,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: TextStyle(fontSize: 13, color: primary, decoration: TextDecoration.underline),
                       ),
                     ],
                   ),
@@ -299,31 +281,30 @@ class _SignUpFormState extends State<SignUpForm> {
 
           const SizedBox(height: TSizes.spaceBtwSections),
 
-          Obx(() => SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _authController.isLoading ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: AppColors.black,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          Obx(
+            () => SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _authController.isLoading ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: AppColors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: _authController.isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.black),
+                        ),
+                      )
+                    : const Text(TTexts.createAccount, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
-              child: _authController.isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.black),
-                      ),
-                    )
-                  : const Text(
-                      TTexts.createAccount,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
             ),
-          )),
+          ),
         ],
       ),
     );

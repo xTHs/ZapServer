@@ -16,10 +16,9 @@ class UploadController extends BaseController {
   Future<void> pickImages({int maxImages = 5}) async {
     try {
       final List<XFile> images = await _imagePicker.pickMultiImage();
-      
+
       if (images.length > maxImages) {
-        Get.snackbar('Aviso', 'Máximo de $maxImages imagens permitidas',
-            snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar('Aviso', 'Máximo de $maxImages imagens permitidas', snackPosition: SnackPosition.BOTTOM);
         return;
       }
 
@@ -39,8 +38,7 @@ class UploadController extends BaseController {
 
       if (result != null) {
         if (result.files.length > maxFiles) {
-          Get.snackbar('Aviso', 'Máximo de $maxFiles arquivos permitidos',
-              snackPosition: SnackPosition.BOTTOM);
+          Get.snackbar('Aviso', 'Máximo de $maxFiles arquivos permitidos', snackPosition: SnackPosition.BOTTOM);
           return;
         }
 
@@ -53,22 +51,17 @@ class UploadController extends BaseController {
 
   Future<void> uploadFiles(int serviceId) async {
     if (selectedFiles.isEmpty) {
-      Get.snackbar('Aviso', 'Selecione arquivos para enviar',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Aviso', 'Selecione arquivos para enviar', snackPosition: SnackPosition.BOTTOM);
       return;
     }
 
     await withLoading(() async {
-      final files = await _uploadService.uploadFiles(
-        files: selectedFiles,
-        serviceId: serviceId,
-      );
+      final files = await _uploadService.uploadFiles(files: selectedFiles, serviceId: serviceId);
 
       uploadedFiles.addAll(files);
       selectedFiles.clear();
-      
-      Get.snackbar('Sucesso', '${files.length} arquivo(s) enviado(s)',
-          snackPosition: SnackPosition.BOTTOM);
+
+      Get.snackbar('Sucesso', '${files.length} arquivo(s) enviado(s)', snackPosition: SnackPosition.BOTTOM);
     });
   }
 
@@ -83,9 +76,8 @@ class UploadController extends BaseController {
     await withLoading(() async {
       await _uploadService.deleteFile(fileId);
       await loadServiceFiles(serviceId);
-      
-      Get.snackbar('Sucesso', 'Arquivo removido',
-          snackPosition: SnackPosition.BOTTOM);
+
+      Get.snackbar('Sucesso', 'Arquivo removido', snackPosition: SnackPosition.BOTTOM);
     });
   }
 

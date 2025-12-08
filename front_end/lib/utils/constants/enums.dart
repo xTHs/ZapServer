@@ -4,14 +4,4 @@ enum TextSizes { small, medium, large }
 
 enum ServiceStatus { open, process, closed, cancelled }
 
-enum PaymentMethods {
-  paypal,
-  googlePay,
-  applePay,
-  visa,
-  masterCard,
-  creditCard,
-  paystack,
-  razorPay,
-  paytm,
-}
+enum PaymentMethods { paypal, googlePay, applePay, visa, masterCard, creditCard, paystack, razorPay, paytm }

@@ -64,18 +64,12 @@ class LocationHelper {
   static Future<Map<String, double>?> getLocationData() async {
     final position = await getCurrentLocation();
     if (position != null) {
-      return {
-        'latitude': position.latitude,
-        'longitude': position.longitude,
-      };
+      return {'latitude': position.latitude, 'longitude': position.longitude};
     }
     return null;
   }
 
-  static double calculateDistance(
-    double lat1, double lon1, 
-    double lat2, double lon2
-  ) {
+  static double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
     return Geolocator.distanceBetween(lat1, lon1, lat2, lon2) / 1000; // km
   }
 }

@@ -31,19 +31,13 @@ class SettingsContent extends StatelessWidget {
         title: const Text(TTexts.deleteAccount),
         content: const Text(TTexts.deleteAccountConfirmation),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(TTexts.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text(TTexts.cancel)),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               // TODO: Implementar exclusão da conta
             },
-            child: const Text(
-              TTexts.delete,
-              style: TextStyle(color: ConsColors.red),
-            ),
+            child: const Text(TTexts.delete, style: TextStyle(color: ConsColors.red)),
           ),
         ],
       ),

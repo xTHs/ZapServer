@@ -14,56 +14,26 @@ class PrivacyContent extends StatelessWidget {
         children: [
           Text(
             TTexts.dataCollection,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: ConsColors.blackText,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: ConsColors.blackText),
           ),
           SizedBox(height: 8),
-          Text(
-            TTexts.dataCollectionText,
-            style: TextStyle(
-              fontSize: 14,
-              color: ConsColors.textGrey,
-            ),
-          ),
+          Text(TTexts.dataCollectionText, style: TextStyle(fontSize: 14, color: ConsColors.textGrey)),
           SizedBox(height: 16),
-          
+
           Text(
             TTexts.dataUsage,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: ConsColors.blackText,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: ConsColors.blackText),
           ),
           SizedBox(height: 8),
-          Text(
-            TTexts.dataUsageText,
-            style: TextStyle(
-              fontSize: 14,
-              color: ConsColors.textGrey,
-            ),
-          ),
+          Text(TTexts.dataUsageText, style: TextStyle(fontSize: 14, color: ConsColors.textGrey)),
           SizedBox(height: 16),
-          
+
           Text(
             TTexts.dataProtection,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: ConsColors.blackText,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: ConsColors.blackText),
           ),
           SizedBox(height: 8),
-          Text(
-            TTexts.dataProtectionText,
-            style: TextStyle(
-              fontSize: 14,
-              color: ConsColors.textGrey,
-            ),
-          ),
+          Text(TTexts.dataProtectionText, style: TextStyle(fontSize: 14, color: ConsColors.textGrey)),
         ],
       ),
     );

@@ -4,7 +4,6 @@ import '../mixins/loading_mixin.dart';
 import '../../utils/constants/colors.dart';
 
 abstract class BaseController extends GetxController with LoadingMixin {
-  
   void showSuccessMessage(String message) {
     Get.snackbar(
       'Sucesso',
@@ -14,7 +13,7 @@ abstract class BaseController extends GetxController with LoadingMixin {
       duration: const Duration(seconds: 3),
     );
   }
-  
+
   void showErrorMessage(String message) {
     Get.snackbar(
       'Erro',
@@ -24,10 +23,10 @@ abstract class BaseController extends GetxController with LoadingMixin {
       duration: const Duration(seconds: 5),
     );
   }
-  
+
   void handleError(dynamic error, [String? defaultMessage]) {
     String message = defaultMessage ?? 'Erro inesperado';
-    
+
     if (error is NetworkException) {
       message = '${error.message}\n\n💡 Verifique sua conexão';
     } else if (error is UnauthorizedException) {
@@ -35,7 +34,7 @@ abstract class BaseController extends GetxController with LoadingMixin {
     } else if (error is AppException) {
       message = error.message;
     }
-    
+
     showErrorMessage(message);
   }
 }

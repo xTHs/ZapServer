@@ -105,25 +105,16 @@ class _EditProfileFormState extends State<EditProfileForm> {
                 controller: _dobController,
                 labelText: TTexts.dateOfBirth,
                 prefixIcon: const Icon(Icons.calendar_today_outlined),
-                suffixIcon: IconButton(
-                  onPressed: _selectDate,
-                  icon: const Icon(Icons.event),
-                ),
+                suffixIcon: IconButton(onPressed: _selectDate, icon: const Icon(Icons.event)),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          PasswordField(
-            controller: _currentPasswordController,
-            labelText: TTexts.password,
-          ),
+          PasswordField(controller: _currentPasswordController, labelText: TTexts.password),
           const SizedBox(height: 16),
 
-          PasswordField(
-            controller: _newPasswordController,
-            labelText: TTexts.newPassword,
-          ),
+          PasswordField(controller: _newPasswordController, labelText: TTexts.newPassword),
           const SizedBox(height: 32),
 
           CustomButton(
@@ -131,10 +122,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(TTexts.profileUpdatedSuccessfully),
-                    backgroundColor: ConsColors.primary,
-                  ),
+                  const SnackBar(content: Text(TTexts.profileUpdatedSuccessfully), backgroundColor: ConsColors.primary),
                 );
                 Navigator.pop(context);
               }

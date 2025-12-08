@@ -32,11 +32,7 @@ class CustomTextField extends BaseWidget {
       obscureText: obscureText,
       onChanged: onChanged,
       style: const TextStyle(color: ConsColors.blackText),
-      decoration: InputDecoration(
-        labelText: labelText,
-        prefixIcon: prefixIcon,
-        suffixIcon: suffixIcon,
-      ),
+      decoration: InputDecoration(labelText: labelText, prefixIcon: prefixIcon, suffixIcon: suffixIcon),
       validator: validator,
     );
   }

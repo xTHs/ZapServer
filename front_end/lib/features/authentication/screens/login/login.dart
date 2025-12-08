@@ -17,9 +17,10 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final bgColor = isDark ? const Color(0xFF121212) : Colors.white;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: bgColor,
       body: SingleChildScrollView(
         child: Padding(
           padding: TSpacingStyle.paddingWithAppBarHeight,
@@ -37,10 +38,7 @@ class LoginScreen extends StatelessWidget {
                 onPressed: () => Navigator.pushNamed(context, '/provider-signup'),
                 child: Text(
                   TTexts.providerRegistrationLink,
-                  style: TextStyle(
-                    decoration: TextDecoration.underline,
-                    color: primary,
-                  ),
+                  style: TextStyle(decoration: TextDecoration.underline, color: primary),
                 ),
               ),
             ],

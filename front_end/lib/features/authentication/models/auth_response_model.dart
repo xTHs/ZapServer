@@ -5,29 +5,22 @@ class AuthResponseModel {
   final String accessToken;
   final String refreshToken;
 
-  AuthResponseModel({
-    required this.user,
-    required this.accessToken,
-    required this.refreshToken,
-  });
+  AuthResponseModel({required this.user, required this.accessToken, required this.refreshToken});
 
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] ?? json;
     print('AuthResponseModel.fromJson: $json');
-    print('accessToken: ${json['accessToken']}');
-    print('refreshToken: ${json['refreshToken']}');
+    print('accessToken: ${data['accessToken']}');
+    print('refreshToken: ${data['refreshToken']}');
     return AuthResponseModel(
-      user: UserModel.fromJson(json['user']),
-      accessToken: json['accessToken'],
-      refreshToken: json['refreshToken'],
+      user: UserModel.fromJson(data['user']),
+      accessToken: data['accessToken'],
+      refreshToken: data['refreshToken'],
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'user': user.toJson(),
-      'accessToken': accessToken,
-      'refreshToken': refreshToken,
-    };
+    return {'user': user.toJson(), 'accessToken': accessToken, 'refreshToken': refreshToken};
   }
 }
 
@@ -35,16 +28,10 @@ class LoginRequest {
   final String email;
   final String senha;
 
-  LoginRequest({
-    required this.email,
-    required this.senha,
-  });
+  LoginRequest({required this.email, required this.senha});
 
   Map<String, dynamic> toJson() {
-    return {
-      'email': email,
-      'senha': senha,
-    };
+    return {'email': email, 'senha': senha};
   }
 }
 

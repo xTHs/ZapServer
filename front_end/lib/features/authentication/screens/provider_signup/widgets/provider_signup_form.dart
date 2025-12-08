@@ -1,6 +1,7 @@
 import 'package:front_end/utils/constants/colors.dart';
 import 'package:front_end/utils/constants/sizes.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
+import 'package:front_end/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -58,42 +59,33 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textPrimary = isDark ? ZapColors.darkTextPrimary : ZapColors.lightTextPrimary;
+
     return Form(
       key: _formKey,
       child: Column(
         children: [
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: TTexts.name,
-              prefixIcon: Icon(Iconsax.user),
-            ),
+            decoration: const InputDecoration(labelText: TTexts.name, prefixIcon: Icon(Iconsax.user)),
             validator: (value) => TValidator.validateEmptyText(TTexts.name, value),
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
-
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: TTexts.email,
-              prefixIcon: Icon(Iconsax.direct),
-            ),
+            decoration: const InputDecoration(labelText: TTexts.email, prefixIcon: Icon(Iconsax.direct)),
             validator: TValidator.validateEmail,
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
-
           TextFormField(
             controller: _phoneController,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: TTexts.phoneNumber,
-              prefixIcon: Icon(Iconsax.call),
-            ),
+            decoration: const InputDecoration(labelText: TTexts.phoneNumber, prefixIcon: Icon(Iconsax.call)),
             validator: TValidator.validatePhoneNumber,
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
-
           TextFormField(
             controller: _passwordController,
             obscureText: _obscurePassword,
@@ -108,7 +100,6 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
             validator: TValidator.validatePassword,
           ),
           const SizedBox(height: TSizes.spaceBtwInputFields),
-
           Row(
             children: [
               SizedBox(
@@ -124,16 +115,13 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
                 child: Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(
-                        text: '${TTexts.iAgreeTo} ',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      TextSpan(text: '${TTexts.iAgreeTo} ', style: Theme.of(context).textTheme.bodySmall),
                       TextSpan(
                         text: TTexts.termsOfUse,
                         style: Theme.of(context).textTheme.bodyMedium!.apply(
-                              color: ConsColors.blackText,
-                              decoration: TextDecoration.underline,
-                            ),
+                          color: textPrimary,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ],
                   ),
@@ -141,22 +129,18 @@ class _ProviderSignupFormState extends State<ProviderSignupForm> {
               ),
             ],
           ),
-
           const SizedBox(height: TSizes.spaceBtwSections),
-
-          Obx(() => SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _authController.isLoading ? null : _submit,
-              child: _authController.isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Cadastrar como Prestador'),
+          Obx(
+            () => SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _authController.isLoading ? null : _submit,
+                child: _authController.isLoading
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Cadastrar como Prestador'),
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );

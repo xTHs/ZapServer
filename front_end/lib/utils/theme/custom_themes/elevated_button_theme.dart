@@ -13,9 +13,7 @@ class TElevatedButtonTheme {
       disabledForegroundColor: AppColors.lightTextTertiary,
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       padding: const EdgeInsets.symmetric(vertical: 18),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   );
 
@@ -28,9 +26,7 @@ class TElevatedButtonTheme {
       disabledForegroundColor: AppColors.darkTextTertiary,
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       padding: const EdgeInsets.symmetric(vertical: 18),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   );
 }

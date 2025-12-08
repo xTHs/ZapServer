@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 import '../../../controllers/auth_controller.dart';
 import 'package:front_end/utils/validators/form_validators.dart';
 
-
 class TLoginForm extends StatefulWidget {
   const TLoginForm({super.key, this.onSubmit, this.onForgotPassword});
 
@@ -37,6 +36,12 @@ class _TLoginFormState extends State<TLoginForm> {
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       _authController.login(_email.text.trim(), _password.text);
+    }
+  }
+
+  void _submitDev() {
+    if (_email.text.isNotEmpty) {
+      _authController.loginDev(_email.text.trim());
     }
   }
 
@@ -129,31 +134,48 @@ class _TLoginFormState extends State<TLoginForm> {
 
             const SizedBox(height: TSizes.spaceBtwSections),
 
-            Obx(() => SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _authController.isLoading ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
-                  foregroundColor: AppColors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            Obx(
+              () => SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _authController.isLoading ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primary,
+                    foregroundColor: AppColors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: _authController.isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.black),
+                          ),
+                        )
+                      : const Text(TTexts.signIn, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
-                child: _authController.isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.black),
-                        ),
-                      )
-                    : const Text(
-                        TTexts.signIn,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                      ),
               ),
-            )),
+            ),
+
+            const SizedBox(height: TSizes.spaceBtwItems),
+
+            Obx(
+              () => SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _authController.isLoading ? null : _submitDev,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: AppColors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Login Dev (sem senha)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
 
             const SizedBox(height: TSizes.spaceBtwItems),
 
@@ -167,10 +189,7 @@ class _TLoginFormState extends State<TLoginForm> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text(
-                  TTexts.createAccount,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
+                child: const Text(TTexts.createAccount, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             ),
           ],

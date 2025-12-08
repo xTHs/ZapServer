@@ -19,28 +19,20 @@ class PaymentMethodService {
         'expiry_year': expiryYear,
         'cvv': cvv,
       },
+      requiresAuth: true,
     );
   }
 
-  Future<Map<String, dynamic>> addPixKey({
-    required String pixKey,
-    required String pixType,
-  }) async {
-    return await _apiClient.post(
-      '/payment-methods/pix',
-      body: {
-        'pix_key': pixKey,
-        'pix_type': pixType,
-      },
-    );
+  Future<Map<String, dynamic>> addPixKey({required String pixKey, required String pixType}) async {
+    return await _apiClient.post('/payment-methods/pix', body: {'pix_key': pixKey, 'pix_type': pixType}, requiresAuth: true);
   }
 
   Future<List<Map<String, dynamic>>> getPaymentMethods() async {
-    final response = await _apiClient.get('/payment-methods');
+    final response = await _apiClient.get('/payment-methods', requiresAuth: true);
     return List<Map<String, dynamic>>.from(response['methods'] ?? []);
   }
 
   Future<void> deletePaymentMethod(int id) async {
-    await _apiClient.delete('/payment-methods/$id');
+    await _apiClient.delete('/payment-methods/$id', requiresAuth: true);
   }
 }

@@ -20,5 +20,3 @@ class TChipTheme {
     checkmarkColor: AppColors.black,
   );
 }
-
-

@@ -25,30 +25,19 @@ class TLoginHeader extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: primary, width: 3),
             ),
-            child: const Image(
-              height: 100,
-              width: 100,
-              image: AssetImage(TImages.lightAppLogo),
-            ),
+            child: const Image(height: 100, width: 100, image: AssetImage(TImages.lightAppLogo)),
           ),
           const SizedBox(height: TSizes.spaceBtwItems),
           Text(
             TTexts.loginTitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: textPrimary,
-            ),
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: textPrimary),
           ),
           const SizedBox(height: TSizes.sm),
           Text(
             TTexts.loginSubTitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: textSecondary,
-            ),
+            style: TextStyle(fontSize: 14, color: textSecondary),
           ),
         ],
       ),

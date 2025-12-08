@@ -33,21 +33,14 @@ class _ContactFormState extends State<ContactForm> {
         children: [
           TextFormField(
             controller: _nameCtrl,
-            decoration: const InputDecoration(
-              labelText: TTexts.name,
-              filled: true,
-            ),
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? TTexts.nameIsRequired : null,
+            decoration: const InputDecoration(labelText: TTexts.name, filled: true),
+            validator: (v) => (v == null || v.trim().isEmpty) ? TTexts.nameIsRequired : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: TTexts.email,
-              filled: true,
-            ),
+            decoration: const InputDecoration(labelText: TTexts.email, filled: true),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return TTexts.emailIsRequired;
               final ok = RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(v.trim());
@@ -58,13 +51,8 @@ class _ContactFormState extends State<ContactForm> {
           TextFormField(
             controller: _msgCtrl,
             maxLines: 6,
-            decoration: const InputDecoration(
-              labelText: TTexts.message,
-              alignLabelWithHint: true,
-              filled: true,
-            ),
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? TTexts.tapToWriteMessage : null,
+            decoration: const InputDecoration(labelText: TTexts.message, alignLabelWithHint: true, filled: true),
+            validator: (v) => (v == null || v.trim().isEmpty) ? TTexts.tapToWriteMessage : null,
           ),
           const SizedBox(height: 24),
           CustomButton(
@@ -72,10 +60,7 @@ class _ContactFormState extends State<ContactForm> {
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(TTexts.phoneUpdatedSuccessfully),
-                    backgroundColor: ConsColors.primary,
-                  ),
+                  const SnackBar(content: Text(TTexts.phoneUpdatedSuccessfully), backgroundColor: ConsColors.primary),
                 );
                 Navigator.pop(context);
               }

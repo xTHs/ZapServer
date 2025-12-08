@@ -24,12 +24,7 @@ class HomeController extends BaseController {
   // Carregar dados da home
   Future<void> loadHomeData() async {
     await withLoading(() async {
-      await Future.wait([
-        loadCategories(),
-        loadFeaturedServices(),
-        loadUserHistory(),
-        loadLandingData(),
-      ]);
+      await Future.wait([loadCategories(), loadFeaturedServices(), loadUserHistory(), loadLandingData()]);
     }).catchError((e) {
       handleError(e, 'Erro ao carregar dados da home');
       return null;
@@ -40,40 +35,14 @@ class HomeController extends BaseController {
   Future<void> loadCategories() async {
     try {
       final categoriesData = await _publicService.getCategories();
-      categories.value = categoriesData
-          .map((json) => CategoryModel.fromJson(json))
-          .toList();
+      categories.value = categoriesData.map((json) => CategoryModel.fromJson(json)).toList();
     } catch (e) {
       // Usar categorias padrão em caso de erro
       categories.value = [
-        CategoryModel(
-          id: 1,
-          nome: 'Limpeza',
-          icone: 'cleaning_services',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-        CategoryModel(
-          id: 2,
-          nome: 'Elétrica',
-          icone: 'electrical_services',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-        CategoryModel(
-          id: 3,
-          nome: 'Encanamento',
-          icone: 'plumbing',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
-        CategoryModel(
-          id: 4,
-          nome: 'Jardinagem',
-          icone: 'grass',
-          ativo: true,
-          createdAt: DateTime.now(),
-        ),
+        CategoryModel(id: 1, nome: 'Limpeza', icone: 'cleaning_services', ativo: true, createdAt: DateTime.now()),
+        CategoryModel(id: 2, nome: 'Elétrica', icone: 'electrical_services', ativo: true, createdAt: DateTime.now()),
+        CategoryModel(id: 3, nome: 'Encanamento', icone: 'plumbing', ativo: true, createdAt: DateTime.now()),
+        CategoryModel(id: 4, nome: 'Jardinagem', icone: 'grass', ativo: true, createdAt: DateTime.now()),
       ];
     }
   }
@@ -82,9 +51,7 @@ class HomeController extends BaseController {
   Future<void> loadFeaturedServices() async {
     try {
       final servicesData = await _publicService.getCarouselServices();
-      featuredServices.value = servicesData
-          .map((json) => ServiceModel.fromJson(json))
-          .toList();
+      featuredServices.value = servicesData.map((json) => ServiceModel.fromJson(json)).toList();
     } catch (e) {
       // Em caso de erro, manter lista vazia
       featuredServices.value = [];
