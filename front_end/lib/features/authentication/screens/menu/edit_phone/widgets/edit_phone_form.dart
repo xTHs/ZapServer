@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:get/get.dart';
 import 'package:front_end/utils/constants/text_strings.dart';
-import 'package:front_end/utils/constants/colors.dart';
 import '../../../../../../common/widgets/form_fields/custom_text_field.dart';
 import '../../../../../../common/widgets/buttons/custom_button.dart';
 

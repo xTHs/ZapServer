@@ -5,7 +5,6 @@ import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 import '../screens/navigation/navigation_menu.dart';
 import '../screens/login/login.dart';
-import '../../../features/services/controllers/service_controller.dart';
 
 class AuthController extends BaseController {
   static AuthController get instance => Get.find();

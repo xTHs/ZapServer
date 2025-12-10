@@ -9,6 +9,7 @@ import scheduleRoutes from './schedule';
 import paymentRoutes from './payments';
 import paymentMethodRoutes from './paymentMethods';
 import uploadRoutes from './uploads';
+import ofertaRoutes from './ofertas';
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.use('/auth', authRoutes);
 
 // Service-related routes
 router.use('/services', serviceRoutes);
+router.use('/ofertas', ofertaRoutes);
 router.use('/messages', messageRoutes); // Fixed: separate messages from services
 router.use('/schedule', scheduleRoutes);
 router.use('/uploads', uploadRoutes);

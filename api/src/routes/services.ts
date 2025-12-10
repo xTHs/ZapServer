@@ -21,11 +21,18 @@ router.post(
   serviceController.create
 );
 
-router.put('/:id/status', authenticate, serviceController.updateStatus);
-
 router.put('/:id', authenticate, checkClientOwnership, serviceController.update);
 
-// Prestadores podem atualizar status do serviço
+// DEPRECATED: Old accept flow - use /ofertas instead
+router.post('/:id/accept', authenticate, (req, res) => {
+  res.status(410).json({
+    error: {
+      code: 'DEPRECATED_ENDPOINT',
+      message: 'Use POST /ofertas to create offers instead of direct acceptance'
+    }
+  });
+});
+
 router.put('/:id/status', authenticate, serviceController.updateStatus);
 
 router.delete('/:id', authenticate, checkClientOwnership, serviceController.delete);

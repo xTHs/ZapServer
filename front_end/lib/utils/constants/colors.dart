@@ -43,6 +43,8 @@ class ConsColors {
   // Standard Flutter Colors equivalents
   static const Color blue = Color(0xFF2196F3);
   static const Color orange = Color(0xFFFF9800);
+  static const Color purple = Color(0xFF9C27B0);
+  static const Color amber = Color(0xFFFFC107);
   static const Color transparent = Color(0x00000000);
   
   // Additional colors for snackbars and notifications

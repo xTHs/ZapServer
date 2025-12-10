@@ -1,15 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:front_end/features/home/controllers/home_controller.dart';
 import 'package:get/get.dart';
+import 'package:collection/collection.dart';
 import 'package:front_end/utils/constants/colors.dart';
-import 'package:front_end/utils/constants/text_strings.dart';
-import '../../../../features/services/controllers/service_controller.dart';
+import '../../../../features/services/controllers/oferta_controller.dart';
 import '../../../authentication/controllers/auth_controller.dart';
 
-class ServiceDetailPage extends StatelessWidget {
+class ServiceDetailPage extends StatefulWidget {
   final Map<String, dynamic> service;
 
   const ServiceDetailPage({super.key, required this.service});
+
+  @override
+  State<ServiceDetailPage> createState() => _ServiceDetailPageState();
+}
+
+class _ServiceDetailPageState extends State<ServiceDetailPage> {
+  final ofertaController = Get.find<OfertaController>();
+  final authController = Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    ofertaController.getOfertasByService(widget.service['id']);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,112 +38,80 @@ class ServiceDetailPage extends StatelessWidget {
           ),
         ),
         iconTheme: const IconThemeData(color: ConsColors.blackText),
-        actions: [
-          // Só mostra menu para o dono do serviço e se não estiver concluído
-          if (_isServiceOwner() && _canEdit())
-            PopupMenuButton<String>(
-              onSelected: (value) => _handleMenuAction(context, value),
-              itemBuilder: (context) => [
-                const PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(Icons.edit, color: ConsColors.primary),
-                      SizedBox(width: 8),
-                      Text('Editar'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: 'delete',
-                  child: Row(
-                    children: [
-                      Icon(Icons.delete, color: ConsColors.error),
-                      SizedBox(width: 8),
-                      Text('Deletar'),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              service['title'] ?? 'Título não disponível',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: _getStatusColor(service['status']),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                service['status'] ?? 'Status não disponível',
-                style: const TextStyle(
-                  color: ConsColors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            
+            _buildServiceInfo(),
             const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
-            
-            _buildInfoRow(
-              Icons.description,
-              'Descrição',
-              service['description'] ?? 'Descrição não disponível',
-            ),
-            const SizedBox(height: 16),
-            
-            if (service['address'] != null && service['address'].toString().isNotEmpty)
-              _buildInfoRow(
-                Icons.location_on,
-                'Endereço',
-                service['address'] ?? 'Endereço não disponível',
-              ),
-            if (service['address'] != null && service['address'].toString().isNotEmpty)
-              const SizedBox(height: 16),
-            
-            if (service['price'] != null)
-              _buildInfoRow(
-                Icons.attach_money,
-                'Preço Estimado',
-                'R\$ ${service['price'].toStringAsFixed(2)}',
-              ),
-            if (service['price'] != null)
-              const SizedBox(height: 16),
-            
-            if (service['createdAt'] != null)
-              _buildInfoRow(
-                Icons.calendar_today,
-                'Criado em',
-                _formatDate(service['createdAt']),
-              ),
-            if (service['createdAt'] != null)
-              const SizedBox(height: 16),
-            
-            // 🔥 Aqui aplicamos a lógica de converter ID -> nome da categoria
-            _buildInfoRow(
-              Icons.category,
-              'Categoria',
-              _getCategoryName(),
-            ),
+            _buildOffersSection(),
+            const SizedBox(height: 24),
+            _buildActionButtons(),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildServiceInfo() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.service['title'] ?? 'Título não disponível',
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: _getStatusColor(widget.service['status']),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            _getStatusText(widget.service['status']),
+            style: const TextStyle(
+              color: ConsColors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Divider(),
+        const SizedBox(height: 16),
+        _buildInfoRow(
+          Icons.description,
+          'Descrição',
+          widget.service['description'] ?? 'Descrição não disponível',
+        ),
+        const SizedBox(height: 16),
+        if (widget.service['address'] != null) ...[
+          _buildInfoRow(
+            Icons.location_on,
+            'Endereço',
+            widget.service['address'],
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (widget.service['price'] != null) ...[
+          _buildInfoRow(
+            Icons.attach_money,
+            'Preço Estimado',
+            'R\$ ${widget.service['price'].toStringAsFixed(2)}',
+          ),
+          const SizedBox(height: 16),
+        ],
+        _buildInfoRow(
+          Icons.category,
+          'Categoria',
+          widget.service['category'] ?? 'Não informado',
+        ),
+      ],
     );
   }
 
@@ -167,146 +148,232 @@ class ServiceDetailPage extends StatelessWidget {
     );
   }
 
-  /// Converte o que veio em [service['category']] ou [service['categoria_id']]
-  /// para o NOME da categoria usando o HomeController.
-  String _getCategoryName() {
-    // 1) Se já vier o nome pronto no map, usamos direto
-    if (service['categoryName'] is String &&
-        (service['categoryName'] as String).trim().isNotEmpty) {
-      return service['categoryName'] as String;
-    }
-
-    // 2) Pega o valor bruto da categoria (pode ser id ou já ser nome)
-    final dynamic raw = service['category'] ?? service['categoria_id'];
-
-    // Se já for String não numérica, consideramos que é nome
-    if (raw is String && raw.trim().isNotEmpty && int.tryParse(raw) == null) {
-      return raw;
-    }
-
-    // 3) Tentar extrair ID (int)
-    int? id;
-    if (raw is int) {
-      id = raw;
-    } else if (raw is String) {
-      id = int.tryParse(raw);
-    }
-
-    if (id == null) {
-      return 'Categoria não disponível';
-    }
-
-    // 4) Buscar no HomeController pelo ID
-    try {
-      final homeController = Get.find<HomeController>();
-      final category = homeController.categories.firstWhereOrNull(
-        (c) => c.id == id,
-      );
-      if (category != null && category.nome.isNotEmpty) {
-        return category.nome;
-      }
-    } catch (_) {
-      // Se não tiver HomeController registrado ou der erro, cai no fallback
-    }
-
-    // 5) Fallback
-    return 'Categoria $id';
-  }
-
-  Color _getStatusColor(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'aberto':
-        return ConsColors.blue;
-      case 'em andamento':
-        return ConsColors.orange;
-      case 'concluído':
-      case 'concluido':
-        return ConsColors.green;
-      default:
-        return ConsColors.gray;
-    }
-  }
-
-  void _handleMenuAction(BuildContext context, String action) async {
-    if (action == 'edit') {
-      final controller = Get.find<ServiceController>();
-      final fullService = await controller.getServiceById(service['id']);
-      
-      if (fullService != null) {
-        final serviceData = {
-          'id': fullService.id,
-          'titulo': fullService.titulo,
-          'descricao': fullService.descricao,
-          'categoria_id': fullService.categoriaId,
-          'endereco_texto': fullService.enderecoTexto,
-          'latitude': fullService.latitude,
-          'longitude': fullService.longitude,
-          'preco_estimado': fullService.precoEstimado,
-        };
-        final result = await Get.toNamed('/edit-service', arguments: serviceData);
-        if (result == true) {
-          Get.back(result: true);
-        }
-      }
-    } else if (action == 'delete') {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Confirmar exclusão'),
-          content: const Text('Deseja realmente deletar este pedido?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
+  Widget _buildOffersSection() {
+    return Obx(() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Ofertas', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        if (ofertaController.ofertas.isEmpty)
+          const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Nenhuma oferta ainda')))
+        else
+          ...ofertaController.ofertas.map((oferta) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Prestador: ${oferta.prestadorNome ?? 'N/A'}'),
+                  Text('Preço inicial: R\$ ${oferta.precoInicial.toStringAsFixed(2)}'),
+                  if (oferta.precoFinal != null)
+                    Text('Preço final: R\$ ${oferta.precoFinal!.toStringAsFixed(2)}'),
+                  Text('Status: ${oferta.statusText}'),
+                  const SizedBox(height: 8),
+                  _buildOfferActions(oferta),
+                ],
+              ),
             ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Deletar', style: TextStyle(color: ConsColors.error)),
+          )),
+      ],
+    ));
+  }
+
+  Widget _buildOfferActions(oferta) {
+    final userType = authController.user.value?.tipo;
+    final userId = authController.user.value?.id;
+
+    if (userType == 'cliente' && widget.service['clienteId'] == userId) {
+      if (oferta.status == 'pending') {
+        return ElevatedButton(
+          onPressed: () => ofertaController.acceptOferta(oferta.id),
+          child: const Text('Aceitar Oferta'),
+        );
+      } else if (oferta.status == 'final_price_sent') {
+        return ElevatedButton(
+          onPressed: () => ofertaController.acceptFinalPrice(oferta.id),
+          child: const Text('Aceitar Preço Final'),
+        );
+      }
+    } else if (userType == 'prestador' && oferta.prestadorId == userId) {
+      if (oferta.status == 'accepted') {
+        return ElevatedButton(
+          onPressed: () => _showFinalPriceDialog(oferta.id),
+          child: const Text('Enviar Preço Final'),
+        );
+      }
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildActionButtons() {
+    final userType = authController.user.value?.tipo;
+    final status = widget.service['status'];
+    final userId = authController.user.value?.id;
+    final clienteId = widget.service['clienteId'];
+
+    print('DEBUG: _buildActionButtons - userType: $userType, status: $status, userId: $userId, clienteId: $clienteId');
+
+    if (userType == 'prestador' && status == 'open' && clienteId != userId) {
+      return SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: () {
+            print('DEBUG: Botão Fazer Oferta clicado');
+            _showCreateOfferDialog();
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: ConsColors.primary,
+            foregroundColor: ConsColors.blackText,
+          ),
+          child: const Text('Fazer Oferta'),
+        ),
+      );
+    }
+
+    // Botão para enviar preço final se o prestador tem oferta aceita
+    if (userType == 'prestador' && status == 'in_progress') {
+      return Obx(() {
+        final myAcceptedOffer = ofertaController.ofertas.firstWhereOrNull(
+          (oferta) => oferta.prestadorId == userId && oferta.status == 'accepted'
+        );
+        
+        if (myAcceptedOffer != null) {
+          return SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => _showFinalPriceDialog(myAcceptedOffer.id),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ConsColors.orange,
+                foregroundColor: ConsColors.white,
+              ),
+              child: const Text('Enviar Preço Final'),
+            ),
+          );
+        }
+        return const SizedBox.shrink();
+      });
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  void _showCreateOfferDialog() {
+    final precoController = TextEditingController();
+    final descricaoController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Fazer Oferta'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: precoController,
+              decoration: const InputDecoration(labelText: 'Preço (R\$)'),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: descricaoController,
+              decoration: const InputDecoration(labelText: 'Descrição (opcional)'),
+              maxLines: 3,
             ),
           ],
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final preco = double.tryParse(precoController.text);
+              if (preco != null && preco > 0) {
+                print('DEBUG: Tela - Criando oferta com preço $preco');
+                try {
+                  await ofertaController.createOferta(
+                    servicoId: widget.service['id'],
+                    precoInicial: preco,
+                    descricao: descricaoController.text.isEmpty ? null : descricaoController.text,
+                  );
+                  Navigator.pop(context);
+                } catch (e) {
+                  print('DEBUG: Tela - Erro ao criar oferta: $e');
+                }
+              } else {
+                print('DEBUG: Tela - Preço inválido: ${precoController.text}');
+              }
+            },
+            child: const Text('Enviar Oferta'),
+          ),
+        ],
+      ),
+    );
+  }
 
-      if (confirm == true && context.mounted) {
-        final controller = Get.find<ServiceController>();
-        await controller.deleteService(service['id']);
-        if (context.mounted) Get.back(result: true);
-      }
+  void _showFinalPriceDialog(int ofertaId) {
+    final precoController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Preço Final'),
+        content: TextField(
+          controller: precoController,
+          decoration: const InputDecoration(labelText: 'Preço Final (R\$)'),
+          keyboardType: TextInputType.number,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final preco = double.tryParse(precoController.text);
+              if (preco != null && preco > 0) {
+                print('DEBUG: Tela - Enviando preço final $preco para oferta $ofertaId');
+                try {
+                  await ofertaController.sendFinalPrice(ofertaId, preco);
+                  Navigator.pop(context);
+                } catch (e) {
+                  print('DEBUG: Tela - Erro ao enviar preço final: $e');
+                }
+              } else {
+                print('DEBUG: Tela - Preço final inválido: ${precoController.text}');
+              }
+            },
+            child: const Text('Enviar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getStatusText(String? status) {
+    switch (status) {
+      case 'draft': return 'Rascunho';
+      case 'open': return 'Aberto';
+      case 'with_offers': return 'Com Ofertas';
+      case 'in_progress': return 'Em Progresso';
+      case 'awaiting_final_payment': return 'Aguardando Pagamento Final';
+      case 'completed': return 'Concluído';
+      case 'cancelled': return 'Cancelado';
+      default: return status ?? 'Status não disponível';
     }
   }
 
-  bool _isServiceOwner() {
-    final currentUser = Get.find<AuthController>().user.value;
-    if (currentUser == null || currentUser.tipo != 'cliente') {
-      return false;
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case 'open': return ConsColors.blue;
+      case 'with_offers': return ConsColors.orange;
+      case 'in_progress': return ConsColors.purple;
+      case 'awaiting_final_payment': return ConsColors.amber;
+      case 'completed': return ConsColors.green;
+      case 'cancelled': return ConsColors.red;
+      default: return ConsColors.gray;
     }
-    
-    // Try different possible field names for client ID
-    final clientId = service['clienteId'] ?? service['cliente_id'] ?? service['clientId'];
-    return clientId == currentUser.id;
-  }
-
-  bool _canEdit() {
-    final status = service['status']?.toString().toLowerCase() ?? '';
-    return status != 'completed' && status != 'cancelled' && status != 'concluído' && status != 'cancelado';
-  }
-
-  String _formatDate(dynamic date) {
-    if (date == null) return 'Data não disponível';
-    
-    DateTime dateTime;
-    if (date is String) {
-      try {
-        dateTime = DateTime.parse(date);
-      } catch (e) {
-        return 'Data inválida';
-      }
-    } else if (date is DateTime) {
-      dateTime = date;
-    } else {
-      return 'Data não disponível';
-    }
-    
-    return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year} às ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 }

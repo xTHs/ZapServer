@@ -53,7 +53,10 @@ export class Servico {
   horarioPrevisto?: Date;
 
   @Column({ type: 'varchar', length: 20, default: 'open' })
-  status!: 'draft' | 'open' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+  status!: 'draft' | 'open' | 'with_offers' | 'in_progress' | 'awaiting_final_payment' | 'completed' | 'cancelled';
+
+  @Column({ name: 'oferta_aceita_id', type: 'int', nullable: true })
+  ofertaAceitaId?: number;
 
   @Column({ name: 'posted_at', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
   postedAt!: Date;

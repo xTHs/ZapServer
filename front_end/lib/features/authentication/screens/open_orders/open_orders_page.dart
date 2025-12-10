@@ -125,8 +125,10 @@ class _OpenOrdersPageState extends State<OpenOrdersPage> {
                     return false;
                   }
                 } else {
-                  // Prestador: mostrar pedidos abertos e em andamento
-                  if (service.status != 'open' && service.status != 'in_progress') return false;
+                  // Prestador: mostrar TODOS os pedidos abertos (de outros clientes)
+                  if (service.status != 'open') return false;
+                  // Prestador não deve ver seus próprios pedidos como cliente
+                  if (service.clienteId == currentUser?.id) return false;
                 }
 
                 // 0 = todas as categorias (sem filtro)

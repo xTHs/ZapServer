@@ -1,6 +1,4 @@
 import 'package:front_end/utils/helpers/app_logger_helper.dart';
-import 'package:get_storage/get_storage.dart';
-
 import '../../core/network/api_client.dart';
 import '../../features/services/models/service_model.dart';
 
@@ -119,6 +117,7 @@ class ServiceRepository implements IServiceRepository {
     await _apiClient.delete('/services/$id', requiresAuth: true);
   }
 
+  @override
   Future<ServiceModel> updateServiceStatus(int id, String status) async {
     AppLogger.i('updateServiceStatus called: id=$id, status=$status');
     try {

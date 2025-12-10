@@ -59,7 +59,7 @@ class ApiClient {
           .timeout(ApiConstants.connectTimeout);
 
       return _handleResponse<T>(response);
-    } on UnauthorizedException catch (e) {
+    } on UnauthorizedException {
       // Auto-refresh token se 401 e tem refresh token
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
@@ -101,7 +101,7 @@ class ApiClient {
           .timeout(ApiConstants.connectTimeout);
 
       return _handleResponse<T>(response);
-    } on UnauthorizedException catch (e) {
+    } on UnauthorizedException {
       // Auto-refresh token se 401 e tem refresh token
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
@@ -143,7 +143,7 @@ class ApiClient {
           .timeout(ApiConstants.connectTimeout);
 
       return _handleResponse<T>(response);
-    } on UnauthorizedException catch (e) {
+    } on UnauthorizedException {
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
         if (refreshed) {
@@ -190,7 +190,7 @@ class ApiClient {
 
       AppLogger.i('PATCH Response: ${response.statusCode} - ${response.body}');
       return _handleResponse<T>(response);
-    } on UnauthorizedException catch (e) {
+    } on UnauthorizedException {
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
         if (refreshed) {
@@ -226,7 +226,7 @@ class ApiClient {
           .timeout(ApiConstants.connectTimeout);
 
       _handleResponse(response);
-    } on UnauthorizedException catch (e) {
+    } on UnauthorizedException {
       if (requiresAuth && retryCount < 1) {
         final refreshed = await _tryRefreshToken();
         if (refreshed) {

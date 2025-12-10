@@ -14,68 +14,43 @@ class OrderCard extends StatelessWidget {
     final service = order['service'];
     final status = service?.status ?? order['status'] ?? 'open';
     
-    // Se o pedido está aberto, mostrar botão de aceitar
+    // Se o pedido está aberto, mostrar botão de fazer oferta
     if (status == 'open') {
       return SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          onPressed: () async {
-            try {
-              final serviceController = Get.find<ServiceController>();
-              await serviceController.updateServiceStatus(order['id'], 'in_progress');
-              Get.snackbar(
-                'Sucesso',
-                'Pedido aceito! Agora está em andamento.',
-                backgroundColor: ConsColors.primary,
-                colorText: ConsColors.blackText,
-              );
-            } catch (e) {
-              Get.snackbar(
-                'Erro',
-                'Erro ao aceitar pedido',
-                backgroundColor: ConsColors.red,
-                colorText: ConsColors.white,
-              );
-            }
+          onPressed: () {
+            // Navegar para tela de detalhes onde pode fazer oferta
+            Navigator.push(
+              Get.context!,
+              MaterialPageRoute(
+                builder: (context) => ServiceDetailPage(service: order),
+              ),
+            );
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: ConsColors.primary,
             foregroundColor: ConsColors.blackText,
           ),
-          child: const Text('Aceitar Pedido'),
+          child: const Text('Fazer Oferta'),
         ),
       );
     }
     
-    // Se o pedido está em andamento, mostrar botão de concluir
-    if (status == 'in_progress') {
+    // Para outros status, mostrar apenas visualização
+    if (status == 'with_offers' || status == 'in_progress' || status == 'awaiting_final_payment') {
       return SizedBox(
         width: double.infinity,
-        child: ElevatedButton(
-          onPressed: () async {
-            try {
-              final serviceController = Get.find<ServiceController>();
-              await serviceController.updateServiceStatus(order['id'], 'completed');
-              Get.snackbar(
-                'Sucesso',
-                'Pedido concluído!',
-                backgroundColor: ConsColors.green,
-                colorText: ConsColors.white,
-              );
-            } catch (e) {
-              Get.snackbar(
-                'Erro',
-                'Erro ao concluir pedido',
-                backgroundColor: ConsColors.red,
-                colorText: ConsColors.white,
-              );
-            }
+        child: OutlinedButton(
+          onPressed: () {
+            Navigator.push(
+              Get.context!,
+              MaterialPageRoute(
+                builder: (context) => ServiceDetailPage(service: order),
+              ),
+            );
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: ConsColors.green,
-            foregroundColor: ConsColors.white,
-          ),
-          child: const Text('Concluir Pedido'),
+          child: const Text('Ver Detalhes'),
         ),
       );
     }

@@ -1,156 +1,217 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../features/services/controllers/service_controller.dart';
-import '../../../../../features/services/models/service_model.dart';
+import 'package:front_end/utils/constants/colors.dart';
+import '../../../../services/controllers/oferta_controller.dart';
+import '../../../controllers/auth_controller.dart';
+import '../../service_detail/service_detail_page.dart';
 
-class ClientOrderCard extends StatelessWidget {
-  final ServiceModel service;
-  final int? currentUserId;
+class ClientOrderCard extends StatefulWidget {
+  final Map<String, dynamic> order;
 
-  const ClientOrderCard({
-    super.key,
-    required this.service,
-    this.currentUserId,
-  });
+  const ClientOrderCard({super.key, required this.order});
+
+  @override
+  State<ClientOrderCard> createState() => _ClientOrderCardState();
+}
+
+class _ClientOrderCardState extends State<ClientOrderCard> {
+  final ofertaController = Get.find<OfertaController>();
+  final authController = Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    ofertaController.getOfertasByService(widget.order['id']);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final status = service.status ?? '';
-    final titulo = service.titulo ?? 'Sem título';
-    final descricao = service.descricao ?? '';
-    final preco = service.precoEstimado ?? 0.0;
-    final prestadorNome = service.prestador?.nome ?? 'Aguardando prestador';
-
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    titulo,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                _buildStatusChip(status),
-              ],
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ServiceDetailPage(service: widget.order),
             ),
-            const SizedBox(height: 8),
-            Text('Prestador: $prestadorNome'),
-            const SizedBox(height: 8),
-            Text(descricao),
-            const SizedBox(height: 8),
-            Text(
-              'R\$ ${preco.toStringAsFixed(2)}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.green,
-              ),
-            ),
-            if (_isServiceOwner() && _canEdit()) ...[
-              const SizedBox(height: 12),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _editService(context),
-                      icon: const Icon(Icons.edit),
-                      label: const Text('Editar'),
+                    child: Text(
+                      widget.order['title'],
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _deleteService(context),
-                      icon: const Icon(Icons.delete),
-                      label: const Text('Excluir'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(widget.order['service']?.status),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _getStatusText(widget.order['service']?.status),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.white,
                       ),
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Text(
+                widget.order['description'],
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: ConsColors.gray,
+                ),
+              ),
+              const SizedBox(height: 8),
+              _buildOffersSection(),
+              const SizedBox(height: 12),
+              _buildActionButton(),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildStatusChip(String status) {
-    Color color;
-    String label;
+  Widget _buildOffersSection() {
+    return Obx(() {
+      if (ofertaController.ofertas.isEmpty) {
+        return const Text(
+          'Nenhuma oferta recebida ainda',
+          style: TextStyle(fontSize: 12, color: ConsColors.gray),
+        );
+      }
 
-    switch (status) {
-      case 'open':
-        color = Colors.blue;
-        label = 'Aberto';
-        break;
-      case 'in_progress':
-        color = Colors.orange;
-        label = 'Em Andamento';
-        break;
-      case 'completed':
-        color = Colors.green;
-        label = 'Concluído';
-        break;
-      case 'cancelled':
-        color = Colors.red;
-        label = 'Cancelado';
-        break;
-      default:
-        color = Colors.grey;
-        label = status;
-    }
+      final pendingOffers = ofertaController.ofertas.where((o) => o.status == 'pending').length;
+      final acceptedOffers = ofertaController.ofertas.where((o) => o.status == 'accepted').length;
+      final finalPriceOffers = ofertaController.ofertas.where((o) => o.status == 'final_price_sent').length;
 
-    return Chip(
-      label: Text(label, style: const TextStyle(color: Colors.white)),
-      backgroundColor: color,
-    );
-  }
-
-  bool _isServiceOwner() {
-    return service.clienteId == currentUserId;
-  }
-
-  bool _canEdit() {
-    final status = service.status ?? '';
-    return status != 'completed' && status != 'cancelled';
-  }
-
-  void _editService(BuildContext context) {
-    Get.toNamed('/edit-service', arguments: service);
-  }
-
-  void _deleteService(BuildContext context) {
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Confirmar exclusão'),
-        content: const Text('Deseja realmente excluir este pedido?'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              Get.find<ServiceController>().deleteService(service.id);
-            },
-            child: const Text('Excluir', style: TextStyle(color: Colors.red)),
-          ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (pendingOffers > 0)
+            Text(
+              '$pendingOffers oferta(s) pendente(s)',
+              style: const TextStyle(fontSize: 12, color: ConsColors.orange, fontWeight: FontWeight.w500),
+            ),
+          if (acceptedOffers > 0)
+            Text(
+              '$acceptedOffers oferta(s) aceita(s)',
+              style: const TextStyle(fontSize: 12, color: ConsColors.green, fontWeight: FontWeight.w500),
+            ),
+          if (finalPriceOffers > 0)
+            Text(
+              '$finalPriceOffers preço(s) final(is) recebido(s)',
+              style: const TextStyle(fontSize: 12, color: ConsColors.blue, fontWeight: FontWeight.w500),
+            ),
         ],
-      ),
-    );
+      );
+    });
+  }
+
+  Widget _buildActionButton() {
+    final status = widget.order['service']?.status;
+
+    return Obx(() {
+      final pendingOffers = ofertaController.ofertas.where((o) => o.status == 'pending').length;
+      final finalPriceOffers = ofertaController.ofertas.where((o) => o.status == 'final_price_sent').length;
+
+      if (pendingOffers > 0) {
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ServiceDetailPage(service: widget.order),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ConsColors.orange,
+              foregroundColor: Colors.white,
+            ),
+            child: Text('Ver $pendingOffers Oferta(s)'),
+          ),
+        );
+      }
+
+      if (finalPriceOffers > 0) {
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ServiceDetailPage(service: widget.order),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ConsColors.blue,
+              foregroundColor: Colors.white,
+            ),
+            child: Text('Ver Preço(s) Final(is)'),
+          ),
+        );
+      }
+
+      return SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ServiceDetailPage(service: widget.order),
+              ),
+            );
+          },
+          child: const Text('Ver Detalhes'),
+        ),
+      );
+    });
+  }
+
+  String _getStatusText(String? status) {
+    switch (status) {
+      case 'open': return 'Aberto';
+      case 'with_offers': return 'Com Ofertas';
+      case 'in_progress': return 'Em Progresso';
+      case 'awaiting_final_payment': return 'Aguardando Pagamento';
+      case 'completed': return 'Concluído';
+      case 'cancelled': return 'Cancelado';
+      default: return 'Aberto';
+    }
+  }
+
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case 'open': return ConsColors.blue;
+      case 'with_offers': return ConsColors.orange;
+      case 'in_progress': return ConsColors.purple;
+      case 'awaiting_final_payment': return ConsColors.amber;
+      case 'completed': return ConsColors.green;
+      case 'cancelled': return ConsColors.red;
+      default: return ConsColors.gray;
+    }
   }
 }

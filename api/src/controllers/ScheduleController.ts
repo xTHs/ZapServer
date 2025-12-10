@@ -134,7 +134,7 @@ export class ScheduleController {
         .createQueryBuilder('servico')
         .where('servico.prestadorId = :prestadorId', { prestadorId: prestador_id || service.prestadorId })
         .andWhere('servico.horarioPrevisto = :horarioPrevisto', { horarioPrevisto: scheduledTime })
-        .andWhere('servico.status IN (:...statuses)', { statuses: ['assigned', 'in_progress'] })
+        .andWhere('servico.status IN (:...statuses)', { statuses: ['in_progress'] })
         .andWhere('servico.id != :serviceId', { serviceId: servico_id })
         .getCount();
 
@@ -149,7 +149,7 @@ export class ScheduleController {
       // Update service with booking information
       const updateData: Partial<Servico> = {
         horarioPrevisto: scheduledTime,
-        status: prestador_id ? 'assigned' : 'open',
+        status: prestador_id ? 'in_progress' : 'open',
       };
 
       if (prestador_id) {

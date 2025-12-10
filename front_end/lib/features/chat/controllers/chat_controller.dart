@@ -3,7 +3,6 @@ import 'package:front_end/core/base/base_controller.dart';
 import 'package:front_end/data/services/chat_service.dart';
 import 'package:front_end/data/services/websocket_service.dart';
 import 'package:front_end/features/chat/models/message_model.dart';
-import 'package:front_end/features/authentication/controllers/auth_controller.dart';
 import 'package:get_storage/get_storage.dart';
 
 class ChatController extends BaseController {

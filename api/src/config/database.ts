@@ -8,6 +8,7 @@ import { MensagemRead } from '@/models/entities/MensagemRead';
 import { Avaliacao } from '@/models/entities/Avaliacao';
 import { Midia } from '@/models/entities/Midia';
 import { PaymentMethod } from '@/models/entities/PaymentMethod';
+import { Oferta } from '@/models/entities/Oferta';
 
 export const AppDataSource = new DataSource({
   type: 'sqlite',
@@ -24,6 +25,7 @@ export const AppDataSource = new DataSource({
     Avaliacao,
     Midia,
     PaymentMethod,
+    Oferta,
   ],
   migrations: [],
   subscribers: [],

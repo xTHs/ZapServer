@@ -5,7 +5,7 @@ import 'package:front_end/utils/constants/colors.dart';
 import 'package:get/get.dart';
 import '../../../../features/services/controllers/service_controller.dart';
 import '../../controllers/auth_controller.dart';
-import '../open_orders/widgets/order_card.dart';
+import 'widgets/client_order_card.dart';
 
 class ClientOrdersPage extends StatelessWidget {
   const ClientOrdersPage({super.key});
@@ -50,7 +50,7 @@ class ClientOrdersPage extends StatelessWidget {
 
           final activeOrders = myOrders.where((service) {
             final status = service.status ?? '';
-            return status == 'open' || status == 'in_progress';
+            return status == 'open' || status == 'with_offers' || status == 'in_progress' || status == 'awaiting_final_payment';
           }).toList();
 
           final completedOrders = myOrders.where((service) {
@@ -89,7 +89,7 @@ class ClientOrdersPage extends StatelessWidget {
         );
         final categoryName = category?.nome ?? 'Categoria ${service.categoriaId}';
 
-        return OrderCard(
+        return ClientOrderCard(
           order: {
             'id': service.id,
             'title': service.titulo,
@@ -100,6 +100,8 @@ class ClientOrdersPage extends StatelessWidget {
             'clientName': service.cliente?.nome ?? 'Cliente',
             'createdAt': service.postedAt,
             'service': service,
+            'clienteId': service.clienteId,
+            'status': service.status,
           },
         );
       },

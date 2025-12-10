@@ -5,9 +5,10 @@ import 'package:get_storage/get_storage.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+  // Carregar variáveis de ambiente
   // Inicializar GetStorage
   await GetStorage.init();
-  
+
   runApp(const App());
 }
