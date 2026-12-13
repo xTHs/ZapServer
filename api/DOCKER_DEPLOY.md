@@ -12,18 +12,18 @@ git clone https://github.com/xTHs/ZapServer.git
 cd ZapServer/api
 
 # 2. Configure secrets (IMPORTANTE!)
-cp .env.docker .env.docker.local
-# Edite .env.docker.local e mude os secrets
+cp .env.docker.example .env.docker
+# Edite .env.docker e preencha os secrets (veja abaixo)
 
 # 3. Inicie tudo
-docker-compose up -d
+docker-compose --env-file .env.docker up -d
 
 # 4. Pronto! API rodando em http://localhost:8847
 ```
 
 ## 🔒 Configuração de Segurança
 
-**ANTES de rodar em produção, mude no `.env.docker.local`:**
+**ANTES de rodar em produção, mude no `.env.docker`:**
 
 ```bash
 # Gerar secrets seguros
@@ -69,7 +69,7 @@ docker-compose down
 docker-compose restart
 
 # Rebuild (após mudanças no código)
-docker-compose up -d --build
+docker-compose --env-file .env.docker up -d --build
 
 # Ver status
 docker-compose ps
@@ -98,7 +98,7 @@ tar -czf backup.tar.gz data/ uploads/
 git pull
 
 # 2. Rebuild e restart
-docker-compose up -d --build
+docker-compose --env-file .env.docker up -d --build
 
 # Pronto!
 ```
@@ -118,11 +118,11 @@ sudo apt install docker-compose
 # 3. Clone e configure
 git clone https://github.com/xTHs/ZapServer.git
 cd ZapServer/api
-cp .env.docker .env.docker.local
-nano .env.docker.local  # Edite os secrets
+cp .env.docker.example .env.docker
+nano .env.docker  # Preencha os secrets
 
 # 4. Inicie
-docker-compose up -d
+docker-compose --env-file .env.docker up -d
 
 # 5. Configure firewall
 sudo ufw allow 8847
@@ -150,7 +150,7 @@ server {
 
 ### Porta 8847 já em uso
 ```bash
-# Mudar porta no .env.docker.local
+# Mudar porta no .env.docker
 PORT=8848
 
 # Atualizar docker-compose.yml
@@ -163,7 +163,7 @@ ports:
 # Verificar volume
 docker-compose down
 docker volume ls
-docker-compose up -d
+docker-compose --env-file .env.docker up -d
 ```
 
 ### Redis não conecta
@@ -178,7 +178,7 @@ docker-compose exec redis redis-cli -a secure_redis_password ping
 ## 📝 Checklist de Deploy
 
 - [ ] Docker e Docker Compose instalados
-- [ ] `.env.docker.local` criado com secrets seguros
+- [ ] `.env.docker` criado com secrets seguros
 - [ ] Firewall configurado (porta 8847)
 - [ ] Backup automático configurado
 - [ ] Logs sendo monitorados
@@ -186,7 +186,7 @@ docker-compose exec redis redis-cli -a secure_redis_password ping
 
 ## 🎯 Resultado
 
-Após `docker-compose up -d`:
+Após `docker-compose --env-file .env.docker up -d`:
 
 - 🌐 API: http://localhost:8847
 - 📚 Docs: http://localhost:8847/docs
